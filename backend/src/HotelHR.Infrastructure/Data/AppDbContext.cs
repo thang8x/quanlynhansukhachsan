@@ -1,0 +1,126 @@
+using System.Linq.Expressions;
+using HotelHR.Domain.Common;
+using HotelHR.Domain.Entities;
+using HotelHR.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+namespace HotelHR.Infrastructure.Data;
+
+public class AppDbContext(DbContextOptions<AppDbContext> options)
+    : IdentityDbContext<NguoiDung, VaiTro, int>(options)
+{
+    public DbSet<ThamSoHeThong> ThamSoHeThong => Set<ThamSoHeThong>();
+    public DbSet<AuditLog> AuditLog => Set<AuditLog>();
+    public DbSet<RefreshToken> RefreshToken => Set<RefreshToken>();
+
+    // Tổ chức & nhân sự (PRD §3)
+    public DbSet<BoPhan> BoPhan => Set<BoPhan>();
+    public DbSet<ChucDanh> ChucDanh => Set<ChucDanh>();
+    public DbSet<CapBac> CapBac => Set<CapBac>();
+    public DbSet<NhanVien> NhanVien => Set<NhanVien>();
+    public DbSet<NguoiPhuThuoc> NguoiPhuThuoc => Set<NguoiPhuThuoc>();
+    public DbSet<ChungChi> ChungChi => Set<ChungChi>();
+    public DbSet<TaiLieu> TaiLieu => Set<TaiLieu>();
+    public DbSet<LichSuCongTac> LichSuCongTac => Set<LichSuCongTac>();
+
+    // Hợp đồng (PRD §4)
+    public DbSet<LoaiPhuCap> LoaiPhuCap => Set<LoaiPhuCap>();
+    public DbSet<HopDong> HopDong => Set<HopDong>();
+    public DbSet<PhuLucHopDong> PhuLucHopDong => Set<PhuLucHopDong>();
+    public DbSet<HopDongPhuCap> HopDongPhuCap => Set<HopDongPhuCap>();
+
+    // Ca, lịch & chấm công (PRD §5)
+    public DbSet<Ca> Ca => Set<Ca>();
+    public DbSet<CaDoanGio> CaDoanGio => Set<CaDoanGio>();
+    public DbSet<MauXoayVong> MauXoayVong => Set<MauXoayVong>();
+    public DbSet<MauXoayVongChiTiet> MauXoayVongChiTiet => Set<MauXoayVongChiTiet>();
+    public DbSet<Kip> Kip => Set<Kip>();
+    public DbSet<NgayLe> NgayLe => Set<NgayLe>();
+    public DbSet<DinhBien> DinhBien => Set<DinhBien>();
+    public DbSet<LichLamViec> LichLamViec => Set<LichLamViec>();
+    public DbSet<LichSuImportChamCong> LichSuImportChamCong => Set<LichSuImportChamCong>();
+    public DbSet<LogChamCong> LogChamCong => Set<LogChamCong>();
+    public DbSet<NgayCong> NgayCong => Set<NgayCong>();
+
+    // Đơn từ, nghỉ & OT (PRD §6) – DonTu TPH
+    public DbSet<DonTu> DonTu => Set<DonTu>();
+    public DbSet<DonNghiPhep> DonNghiPhep => Set<DonNghiPhep>();
+    public DbSet<PhieuOT> PhieuOT => Set<PhieuOT>();
+    public DbSet<DonDoiCa> DonDoiCa => Set<DonDoiCa>();
+    public DbSet<DonGiaiTrinhChamCong> DonGiaiTrinhChamCong => Set<DonGiaiTrinhChamCong>();
+    public DbSet<LichSuDuyet> LichSuDuyet => Set<LichSuDuyet>();
+    public DbSet<SoDuNghi> SoDuNghi => Set<SoDuNghi>();
+
+    // Lương (PRD §7)
+    public DbSet<KyLuong> KyLuong => Set<KyLuong>();
+    public DbSet<XacNhanBangCongBoPhan> XacNhanBangCongBoPhan => Set<XacNhanBangCongBoPhan>();
+    public DbSet<BangCong> BangCong => Set<BangCong>();
+    public DbSet<KhoanLuong> KhoanLuong => Set<KhoanLuong>();
+    public DbSet<BienDongLuong> BienDongLuong => Set<BienDongLuong>();
+    public DbSet<BangLuong> BangLuong => Set<BangLuong>();
+    public DbSet<BangLuongChiTiet> BangLuongChiTiet => Set<BangLuongChiTiet>();
+    public DbSet<KhoanLuongDong> KhoanLuongDong => Set<KhoanLuongDong>();
+    public DbSet<BieuThueTNCN> BieuThueTNCN => Set<BieuThueTNCN>();
+
+    // Danh mục dùng chung, phân quyền & tài khoản (PRD §2.4, §3.5)
+    public DbSet<LoaiDanhMuc> LoaiDanhMuc => Set<LoaiDanhMuc>();
+    public DbSet<DanhMuc> DanhMuc => Set<DanhMuc>();
+    public DbSet<Quyen> Quyen => Set<Quyen>();
+    public DbSet<VaiTroQuyen> VaiTroQuyen => Set<VaiTroQuyen>();
+    public DbSet<NhatKyDangNhap> NhatKyDangNhap => Set<NhatKyDangNhap>();
+
+    // Quyết định nhân sự, bảo hiểm, thuế, hồ sơ kê khai (PRD §3.6, §7.5–§7.7)
+    public DbSet<ChucVu> ChucVu => Set<ChucVu>();
+    public DbSet<QuyetDinhNhanSu> QuyetDinhNhanSu => Set<QuyetDinhNhanSu>();
+    public DbSet<QuyetDinhPhuCap> QuyetDinhPhuCap => Set<QuyetDinhPhuCap>();
+    public DbSet<BoNhiemChucVu> BoNhiemChucVu => Set<BoNhiemChucVu>();
+    public DbSet<HoSoKeKhai> HoSoKeKhai => Set<HoSoKeKhai>();
+    public DbSet<BienDongBaoHiem> BienDongBaoHiem => Set<BienDongBaoHiem>();
+    public DbSet<BangDongBaoHiem> BangDongBaoHiem => Set<BangDongBaoHiem>();
+    public DbSet<BangDongBaoHiemChiTiet> BangDongBaoHiemChiTiet => Set<BangDongBaoHiemChiTiet>();
+    public DbSet<HoSoHuongCheDo> HoSoHuongCheDo => Set<HoSoHuongCheDo>();
+    public DbSet<HoSoThueNam> HoSoThueNam => Set<HoSoThueNam>();
+    public DbSet<QuyetToanThueChiTiet> QuyetToanThueChiTiet => Set<QuyetToanThueChiTiet>();
+    public DbSet<ChungTuKhauTruThue> ChungTuKhauTruThue => Set<ChungTuKhauTruThue>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder builder)
+    {
+        // Tiền tệ & số lượng: decimal(18,2) toàn hệ thống (PRD §8).
+        builder.Properties<decimal>().HavePrecision(18, 2);
+    }
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+        builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+
+        var laSqlServer = Database.IsSqlServer();
+        foreach (var entityType in builder.Model.GetEntityTypes().Where(t => t.BaseType is null))
+        {
+            var clr = entityType.ClrType;
+
+            if (typeof(BaseEntity).IsAssignableFrom(clr))
+            {
+                var e = builder.Entity(clr);
+                e.Property(nameof(BaseEntity.NguoiTao)).HasMaxLength(256);
+                e.Property(nameof(BaseEntity.NguoiCapNhat)).HasMaxLength(256);
+
+                // rowversion chỉ được SQL Server tự sinh; provider khác (SQLite trong test) bỏ qua concurrency token.
+                if (laSqlServer)
+                    e.Property(nameof(BaseEntity.RowVersion)).IsRowVersion();
+                else
+                    e.Ignore(nameof(BaseEntity.RowVersion));
+            }
+
+            if (typeof(ISoftDelete).IsAssignableFrom(clr))
+            {
+                // Global filter: e => !e.DaXoa
+                var p = Expression.Parameter(clr, "e");
+                var body = Expression.Not(Expression.Property(p, nameof(ISoftDelete.DaXoa)));
+                builder.Entity(clr).HasQueryFilter(Expression.Lambda(body, p));
+            }
+        }
+    }
+}

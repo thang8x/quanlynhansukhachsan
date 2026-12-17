@@ -1,0 +1,234 @@
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+type Query {
+  tongQuanDashboard: TongQuanDashboard! @authorize @cost(weight: "10")
+  phienBanHeThong: ThongTinHeThong! @cost(weight: "10")
+  toi: ThongTinNguoiDung @authorize @cost(weight: "10")
+}
+
+type Mutation {
+  dangNhap(input: DangNhapInput!): DangNhapPayload! @cost(weight: "10")
+  lamMoiToken(input: LamMoiTokenInput!): LamMoiTokenPayload! @cost(weight: "10")
+  dangXuat(input: DangXuatInput!): DangXuatPayload! @cost(weight: "10")
+}
+
+type CanhBaoHopDong {
+  daTrienKhai: Boolean!
+  soNgayCanhBao: Int!
+  danhSach: [MucCanhBao!]!
+}
+
+type DangNhapPayload {
+  ketQua: KetQuaDangNhap
+  loi: [DangNhapError!]
+}
+
+type DangXuatPayload {
+  ketQua: Boolean
+}
+
+type HangChoDuyet {
+  daTrienKhai: Boolean!
+  cheDo: CheDoHangCho!
+  tongSo: Int!
+  theoLoai: [SoLuongChoDuyet!]!
+  danhSach: [MucChoDuyet!]!
+}
+
+type KetQuaDangNhap {
+  accessToken: String!
+  accessTokenHetHanLuc: DateTime!
+  refreshToken: String!
+  refreshTokenHetHanLuc: DateTime!
+  nguoiDung: ThongTinNguoiDung!
+}
+
+type KpiNhanSu {
+  daTrienKhai: Boolean!
+  tongNhanVienDangLam: Int!
+  nhanVienMoiTrongThang: Int!
+  nghiViecTrongThang: Int!
+  tyLeNghiViec: Decimal!
+  dangThuViec: Int!
+  theoBoPhan: [SoLuongTheoNhom!]!
+  theoNhomLaoDong: [SoLuongTheoNhom!]!
+}
+
+type LamMoiTokenPayload {
+  ketQua: KetQuaDangNhap
+  loi: [LamMoiTokenError!]
+}
+
+type LoiNghiepVu implements Error {
+  ma: String!
+  message: String!
+}
+
+type MucCanhBao {
+  loai: LoaiCanhBao!
+  mucDo: MucDoCanhBao!
+  nhanVienId: Int!
+  hoTen: String!
+  boPhan: String
+  noiDung: String!
+  ngayHetHan: LocalDate!
+}
+
+type MucChoDuyet {
+  id: Int!
+  loai: LoaiYeuCauDuyet!
+  tieuDe: String!
+  nguoiGui: String!
+  ngayGui: DateTime!
+  hanDuyet: LocalDate
+  trangThai: String!
+}
+
+type SoLuongChoDuyet {
+  loai: LoaiYeuCauDuyet!
+  soLuong: Int!
+}
+
+type SoLuongTheoNhom {
+  ten: String!
+  soLuong: Int!
+}
+
+type TheCaNhan {
+  daTrienKhai: Boolean!
+  boPhan: String
+  chucDanh: String
+  ngayVaoLam: LocalDate
+  soNgayPhepConLai: Decimal
+  soGioNghiBuConLai: Decimal
+}
+
+type ThongTinHeThong {
+  tenUngDung: String!
+  phienBan: String!
+  moiTruong: String!
+  thoiGianMayChu: DateTime!
+}
+
+type ThongTinNguoiDung {
+  id: Int!
+  tenDangNhap: String!
+  hoTen: String!
+  vaiTro: [String!]!
+  nhomGiaoDien: NhomGiaoDien!
+}
+
+type TongQuanDashboard {
+  kpiNhanSu: KpiNhanSu @cost(weight: "10")
+  theCaNhan: TheCaNhan @cost(weight: "10")
+  canhBaoHopDong: CanhBaoHopDong @cost(weight: "10")
+  hangChoDuyet: HangChoDuyet @cost(weight: "10")
+  phamVi: PhamViDuLieu!
+  nhomGiaoDien: NhomGiaoDien!
+}
+
+interface Error {
+  message: String!
+}
+
+union DangNhapError = LoiNghiepVu
+
+union LamMoiTokenError = LoiNghiepVu
+
+input DangNhapInput {
+  tenDangNhap: String!
+  matKhau: String!
+}
+
+input DangXuatInput {
+  refreshToken: String!
+}
+
+input LamMoiTokenInput {
+  refreshToken: String!
+}
+
+"Defines when a policy shall be executed."
+enum ApplyPolicy {
+  "Before the resolver was executed."
+  BEFORE_RESOLVER
+  "After the resolver was executed."
+  AFTER_RESOLVER
+  "The policy is applied in the validation step before the execution."
+  VALIDATION
+}
+
+enum CheDoHangCho {
+  CAN_TOI_DUYET
+  DON_CUA_TOI
+}
+
+enum LoaiCanhBao {
+  HOP_DONG_SAP_HET_HAN
+  THU_VIEC_SAP_KET_THUC
+  HOP_DONG_QUA_HAN
+  CHUNG_CHI_SAP_HET_HAN
+}
+
+enum LoaiYeuCauDuyet {
+  NGHI_PHEP
+  TANG_CA
+  DOI_CA
+  GIAI_TRINH_CHAM_CONG
+  BANG_CONG
+  BANG_LUONG
+}
+
+enum MucDoCanhBao {
+  SAP_HET_HAN
+  DA_HET_HAN
+}
+
+enum NhomGiaoDien {
+  NHAN_VIEN
+  QUAN_LY
+  QUAN_TRI
+}
+
+enum PhamViDuLieu {
+  CA_NHAN
+  BO_PHAN
+  TOAN_KHACH_SAN
+}
+
+"The `DateTime` scalar type represents a date and time with time zone offset information."
+scalar DateTime
+  @specifiedBy(url: "https://scalars.graphql.org/chillicream/date-time.html")
+
+"The `Decimal` scalar type represents a decimal floating-point number with high precision."
+scalar Decimal
+  @specifiedBy(url: "https://scalars.graphql.org/chillicream/decimal.html")
+
+"The `LocalDate` scalar type represents a date without time or time zone information."
+scalar LocalDate
+  @specifiedBy(url: "https://scalars.graphql.org/chillicream/local-date.html")
+
+"The authorize directive."
+directive @authorize(
+  "The name of the authorization policy that determines access to the annotated resource."
+  policy: String
+  "Roles that are allowed to access the annotated resource."
+  roles: [String!]
+  "Defines when the authorize directive shall be applied. By default the authorize directive is applied before the resolver is executed."
+  apply: ApplyPolicy! = BEFORE_RESOLVER
+) repeatable on OBJECT | FIELD_DEFINITION
+
+"The purpose of the `cost` directive is to define a `weight` for GraphQL types, fields, and arguments. Static analysis can use these weights when calculating the overall cost of a query or response."
+directive @cost(
+  "The `weight` argument defines what value to add to the overall cost for every appearance, or possible appearance, of a type, field, argument, etc."
+  weight: String!
+) on
+  | SCALAR
+  | OBJECT
+  | FIELD_DEFINITION
+  | ARGUMENT_DEFINITION
+  | ENUM
+  | INPUT_FIELD_DEFINITION

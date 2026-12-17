@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <PackageReference Include="HotChocolate.AspNetCore" Version="16.8.2" />
+    <PackageReference Include="HotChocolate.AspNetCore.Authorization" Version="16.8.2" />
+    <PackageReference Include="HotChocolate.AspNetCore.CommandLine" Version="16.8.2" />
+    <PackageReference Include="HotChocolate.Data" Version="16.8.2" />
+    <PackageReference Include="HotChocolate.Types.Analyzers" Version="16.8.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HotelHR.Infrastructure\HotelHR.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="HotelHR.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,26 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+# HotChocolate schema export (chỉ dùng cho Fusion)
+schema-settings.json
+# Cấu hình bí mật cục bộ
+appsettings.*.local.json
+*.env.local
+
+# Node / Vue
+node_modules/
+dist/
+.vite/
+*.local
+
+# IDE / OS
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code (cục bộ)
+.claude/settings.local.json

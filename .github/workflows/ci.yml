@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore
+      - run: dotnet build --no-restore -c Release
+      - run: dotnet test --no-build -c Release
+      - name: Kiểm tra migration khớp model
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes -p src/HotelHR.Infrastructure -s src/HotelHR.Api
+
+  # TODO(M1 – frontend): thêm job `frontend` (npm ci, npm run codegen, npm run build) khi /frontend được dựng.

@@ -1,0 +1,57 @@
+using HotelHR.Application.Services.XacThuc;
+using HotelHR.Infrastructure.Identity;
+using HotelHR.Infrastructure.Data;
+using HotelHR.Infrastructure.Data.Interceptors;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace HotelHR.Infrastructure;
+
+public static class DependencyInjection
+{
+    /// <param name="cauHinhDb">Ghi đè provider (dùng trong test); mặc định SQL Server với chuỗi kết nối "HotelHR".</param>
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        Action<DbContextOptionsBuilder>? cauHinhDb = null)
+    {
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<AuditableEntityInterceptor>();
+
+        // Factory (singleton) + DbContext scoped: resolver GraphQL chạy song song dùng factory, service nghiệp vụ dùng scoped.
+        services.AddDbContextFactory<AppDbContext>((sp, options) =>
+        {
+            if (cauHinhDb is not null)
+                cauHinhDb(options);
+            else
+                options.UseSqlServer(
+                    configuration.GetConnectionString("HotelHR")
+                        ?? throw new InvalidOperationException("Thiếu ConnectionStrings:HotelHR."),
+                    sql => sql.EnableRetryOnFailure());
+
+            options.AddInterceptors(sp.GetRequiredService<AuditableEntityInterceptor>());
+        });
+
+        services.AddIdentityCore<NguoiDung>(o =>
+            {
+                o.Password.RequiredLength = 8;
+                o.Password.RequireNonAlphanumeric = false;
+                o.Lockout.MaxFailedAccessAttempts = 5;
+                o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+                o.User.RequireUniqueEmail = false;
+            })
+            .AddRoles<VaiTro>()
+            .AddEntityFrameworkStores<AppDbContext>();
+
+        services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.Section));
+        services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.Section));
+        services.AddSingleton<IJwtTokenService, JwtTokenService>();
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<DbInitializer>();
+
+        return services;
+    }
+}
