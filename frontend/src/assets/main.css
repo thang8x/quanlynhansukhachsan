@@ -1,0 +1,182 @@
+@import 'tailwindcss';
+
+/* Dark mode bật bằng class `.dark` trên <html> (xem composables/useCheDoGiaoDien.ts) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design token Windows 11 Fluent (skill win11-fluent-ui).
+ * Giá trị thật nằm ở biến --win-* bên dưới để đổi theo Light/Dark;
+ * @theme ánh xạ sang utility Tailwind: bg-mica, bg-card, border-stroke, text-fg, bg-accent…
+ */
+@theme inline {
+  --font-sans: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  --color-mica: var(--win-mica);
+  --color-card: var(--win-card);
+  --color-card-hover: var(--win-card-hover);
+  --color-subtle: var(--win-subtle);
+  --color-subtle-hover: var(--win-subtle-hover);
+  --color-acrylic: var(--win-acrylic);
+  --color-stroke: var(--win-stroke);
+  --color-stroke-strong: var(--win-stroke-strong);
+  --color-control: var(--win-control);
+  --color-control-hover: var(--win-control-hover);
+
+  --color-fg: var(--win-fg);
+  --color-fg-muted: var(--win-fg-muted);
+  --color-fg-subtle: var(--win-fg-subtle);
+  --color-fg-on-accent: #ffffff;
+
+  --color-accent: var(--win-accent);
+  --color-accent-hover: var(--win-accent-hover);
+  --color-accent-soft: var(--win-accent-soft);
+  --color-brass: #d97706;
+
+  /* Badge trạng thái: nền pastel + chữ đậm cùng tông */
+  --color-success-bg: var(--win-success-bg);
+  --color-success-fg: var(--win-success-fg);
+  --color-warning-bg: var(--win-warning-bg);
+  --color-warning-fg: var(--win-warning-fg);
+  --color-danger-bg: var(--win-danger-bg);
+  --color-danger-fg: var(--win-danger-fg);
+  --color-info-bg: var(--win-info-bg);
+  --color-info-fg: var(--win-info-fg);
+  --color-brass-bg: var(--win-brass-bg);
+  --color-brass-fg: var(--win-brass-fg);
+
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-flyout: 0 8px 32px rgba(0, 0, 0, 0.14);
+}
+
+:root {
+  --win-mica: #f3f3f3;
+  --win-card: #ffffff;
+  --win-card-hover: #fafafa;
+  --win-subtle: rgba(0, 0, 0, 0.037);
+  --win-subtle-hover: rgba(0, 0, 0, 0.06);
+  --win-acrylic: rgba(243, 243, 243, 0.8);
+  --win-stroke: rgba(0, 0, 0, 0.06);
+  --win-stroke-strong: rgba(0, 0, 0, 0.16);
+  --win-control: rgba(255, 255, 255, 0.7);
+  --win-control-hover: rgba(249, 249, 249, 0.5);
+
+  --win-fg: #1b1b1b;
+  --win-fg-muted: #5c5c5c;
+  --win-fg-subtle: #8a8a8a;
+
+  --win-accent: #0067c0;
+  --win-accent-hover: #005a9e;
+  --win-accent-soft: rgba(0, 103, 192, 0.1);
+
+  --win-success-bg: #dff6dd;
+  --win-success-fg: #107c10;
+  --win-warning-bg: #fff4ce;
+  --win-warning-fg: #9d5d00;
+  --win-danger-bg: #fde7e9;
+  --win-danger-fg: #c42b1c;
+  --win-info-bg: #e5f1fb;
+  --win-info-fg: #005a9e;
+  --win-brass-bg: #fdf0dc;
+  --win-brass-fg: #9a5200;
+
+  color-scheme: light;
+}
+
+.dark {
+  --win-mica: #202020;
+  --win-card: #2b2b2b;
+  --win-card-hover: #323232;
+  --win-subtle: rgba(255, 255, 255, 0.06);
+  --win-subtle-hover: rgba(255, 255, 255, 0.09);
+  --win-acrylic: rgba(44, 44, 44, 0.8);
+  --win-stroke: rgba(255, 255, 255, 0.08);
+  --win-stroke-strong: rgba(255, 255, 255, 0.2);
+  --win-control: rgba(255, 255, 255, 0.06);
+  --win-control-hover: rgba(255, 255, 255, 0.08);
+
+  --win-fg: #ffffff;
+  --win-fg-muted: #c5c5c5;
+  --win-fg-subtle: #9d9d9d;
+
+  --win-accent: #4cc2ff;
+  --win-accent-hover: #47b1e8;
+  --win-accent-soft: rgba(76, 194, 255, 0.14);
+
+  --win-success-bg: #393d1b;
+  --win-success-fg: #6ccb5f;
+  --win-warning-bg: #433519;
+  --win-warning-fg: #fce100;
+  --win-danger-bg: #442726;
+  --win-danger-fg: #ff99a4;
+  --win-info-bg: #1f3446;
+  --win-info-fg: #99d3ff;
+  --win-brass-bg: #46321a;
+  --win-brass-fg: #f4b56a;
+
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-mica font-sans text-sm text-fg antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--win-accent);
+    outline-offset: 1px;
+  }
+}
+
+@layer components {
+  /* Hiệu ứng kính mờ Acrylic: sidebar, header, modal, dropdown */
+  .win-acrylic {
+    background-color: var(--win-acrylic);
+    backdrop-filter: blur(20px) saturate(125%);
+    -webkit-backdrop-filter: blur(20px) saturate(125%);
+  }
+
+  /* Thẻ nội dung (Layer Card) */
+  .win-layer {
+    @apply rounded-lg border border-stroke bg-card shadow-card;
+  }
+
+  /* Vạch chỉ báo active (Win11 pill indicator) – đặt trên phần tử position:relative */
+  .win-pill {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 3px;
+    height: 16px;
+    border-radius: 99px;
+    background: var(--win-accent);
+    transform: translateY(-50%);
+  }
+
+  /* Ô nhập Fluent (TextBox, ComboBox, DatePicker): viền đáy 1px đậm hơn, focus → 2px accent, lỗi → đỏ */
+  .win-textbox::after {
+    content: "";
+    position: absolute;
+    inset: auto -1px -1px -1px;
+    height: 1px;
+    border-radius: 0 0 4px 4px;
+    background: var(--win-stroke-strong);
+    pointer-events: none;
+  }
+  .win-textbox:focus-within::after {
+    height: 2px;
+    background: var(--win-accent);
+  }
+  .win-textbox--loi::after,
+  .win-textbox--loi:focus-within::after {
+    background: var(--win-danger-fg);
+  }
+  .win-textbox input:focus-visible {
+    outline: none;
+  }
+}

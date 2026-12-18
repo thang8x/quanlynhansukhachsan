@@ -1,5 +1,6 @@
 using HotChocolate.Execution.Configuration;
 using HotChocolate.Types;
+using HotChocolate.Types.Descriptors;
 
 namespace HotelHR.Api.GraphQL;
 
@@ -10,6 +11,9 @@ public static class GraphQLSetup
         return services
             .AddGraphQLServer()
             .AddHotelHRTypes()
+            .AddConvention<INamingConventions, HotelHRNamingConventions>()
+            // Scalar Upload (multipart request spec) cho tải tệp hồ sơ – PRD §9.1, D5.
+            .AddUploadType()
             .AddAuthorization()
             .AddFiltering()
             .AddSorting()

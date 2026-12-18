@@ -1,3 +1,5 @@
+using HotelHR.Application.Common;
+
 namespace HotelHR.Application.Services.Dashboard;
 
 /// <summary>
@@ -6,7 +8,8 @@ namespace HotelHR.Application.Services.Dashboard;
 /// </summary>
 public interface IDashboardService
 {
-    TongQuanDashboard TaoTongQuan(int? nguoiDungId, IReadOnlyList<string> vaiTro);
+    /// <summary>Phạm vi = phạm vi của quyền DASHBOARD.XEM, nhóm = nhóm trong token (không suy từ tên vai trò).</summary>
+    TongQuanDashboard TaoTongQuan(ICurrentUser user);
 
     /// <returns>null khi phạm vi là cá nhân (thay bằng <see cref="LayTheCaNhanAsync"/>).</returns>
     Task<KpiNhanSu?> LayKpiNhanSuAsync(TongQuanDashboard tongQuan, CancellationToken ct = default);
@@ -16,5 +19,6 @@ public interface IDashboardService
 
     Task<CanhBaoHopDong> LayCanhBaoHopDongAsync(TongQuanDashboard tongQuan, CancellationToken ct = default);
 
-    Task<HangChoDuyet> LayHangChoDuyetAsync(TongQuanDashboard tongQuan, CancellationToken ct = default);
+    /// <returns>null khi người xem không có quyền duyệt và không có quyền tạo đơn.</returns>
+    Task<HangChoDuyet?> LayHangChoDuyetAsync(TongQuanDashboard tongQuan, CancellationToken ct = default);
 }

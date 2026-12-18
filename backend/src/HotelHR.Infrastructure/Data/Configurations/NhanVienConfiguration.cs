@@ -31,6 +31,8 @@ internal sealed class NhanVienConfiguration : IEntityTypeConfiguration<NhanVien>
         b.Property(x => x.SoTaiKhoan).HasMaxLength(30);
         b.Property(x => x.ChuTaiKhoan).HasMaxLength(200);
         b.Property(x => x.QueQuan).HasMaxLength(500);
+        b.Property(x => x.TenKhongDau).HasMaxLength(200).IsRequired().HasDefaultValue(string.Empty);
+        b.Property(x => x.NoiSinhChiTiet).HasMaxLength(200);
         b.Property(x => x.GhiChuNghiViec).HasMaxLength(500);
 
         // PRD §3.4: Mã NV, CCCD, MST là duy nhất.
@@ -39,6 +41,7 @@ internal sealed class NhanVienConfiguration : IEntityTypeConfiguration<NhanVien>
         b.HasIndex(x => x.MaSoThue).IsUnique().HasFilter(KhacNullChuaXoa(nameof(NhanVien.MaSoThue)));
         b.HasIndex(x => x.MaSoBHXH).IsUnique().HasFilter(KhacNullChuaXoa(nameof(NhanVien.MaSoBHXH)));
         b.HasIndex(x => new { x.BoPhanId, x.TrangThai });
+        b.HasIndex(x => x.TenKhongDau);
 
         b.HasOne(x => x.BoPhan).WithMany(x => x.NhanVien).HasForeignKey(x => x.BoPhanId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.ChucDanh).WithMany().HasForeignKey(x => x.ChucDanhId).OnDelete(DeleteBehavior.Restrict);
@@ -52,6 +55,8 @@ internal sealed class NhanVienConfiguration : IEntityTypeConfiguration<NhanVien>
         b.HasOne(x => x.QuocTich).WithMany().HasForeignKey(x => x.QuocTichId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.TrinhDoHocVan).WithMany().HasForeignKey(x => x.TrinhDoHocVanId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.NganHang).WithMany().HasForeignKey(x => x.NganHangId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne(x => x.NoiSinhTinhThanh).WithMany().HasForeignKey(x => x.NoiSinhTinhThanhId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne(x => x.QueQuanTinhThanh).WithMany().HasForeignKey(x => x.QueQuanTinhThanhId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.LyDoNghiViec).WithMany().HasForeignKey(x => x.LyDoNghiViecId).OnDelete(DeleteBehavior.Restrict);
     }
 }

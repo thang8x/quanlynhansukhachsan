@@ -1,0 +1,153 @@
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { taoRouteSapCo, timMucTheoRoute } from '@/config/menu'
+import { useXacThucStore } from '@/stores/useXacThucStore'
+import { duongDanQuayLai, thoaMan } from '@/utils/quyen'
+
+/** `meta` của route ứng với một mục menu – điều kiện lấy từ registry, không khai báo lại. */
+function metaTuMenu(routeName: string) {
+  const muc = timMucTheoRoute(routeName)
+  return { tieuDe: muc?.ten, dieuKien: muc?.dieuKien }
+}
+
+const routes: RouteRecordRaw[] = [
+  {
+    path: '/dang-nhap',
+    name: 'dang-nhap',
+    component: () => import('@/views/xac-thuc/DangNhapView.vue'),
+    meta: { tieuDe: 'Đăng nhập', congKhai: true, chiKhach: true },
+  },
+  {
+    // Một view cho cả 2 chế độ: bắt buộc (sau đăng nhập, không có menu) và tự nguyện (từ flyout tài khoản).
+    path: '/doi-mat-khau',
+    name: 'doi-mat-khau',
+    component: () => import('@/views/xac-thuc/DoiMatKhauView.vue'),
+    meta: { tieuDe: 'Đổi mật khẩu' },
+  },
+  {
+    path: '/',
+    component: () => import('@/layouts/AppLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'tong-quan',
+        component: () => import('@/views/DashboardView.vue'),
+        meta: { ...metaTuMenu('tong-quan'), anTieuDe: true },
+      },
+      {
+        path: 'he-thong/thong-tin',
+        name: 'he-thong.thong-tin',
+        component: () => import('@/views/he-thong/ThongTinHeThongView.vue'),
+        meta: metaTuMenu('he-thong.thong-tin'),
+      },
+      {
+        path: 'nhan-su/to-chuc',
+        name: 'nhan-su.to-chuc',
+        component: () => import('@/views/nhan-su/ToChucView.vue'),
+        meta: metaTuMenu('nhan-su.to-chuc'),
+      },
+      {
+        path: 'nhan-su/nhan-vien',
+        name: 'nhan-su.nhan-vien',
+        component: () => import('@/views/nhan-su/NhanVienView.vue'),
+        meta: metaTuMenu('nhan-su.nhan-vien'),
+      },
+      {
+        // Đặt trước `:id` để "tao" không bị hiểu là id.
+        path: 'nhan-su/nhan-vien/tao',
+        name: 'nhan-su.nhan-vien.tao',
+        component: () => import('@/views/nhan-su/TaoNhanVienView.vue'),
+        meta: { tieuDe: 'Thêm nhân viên', dieuKien: { quyen: ['NHAN_VIEN.TAO'] } },
+      },
+      {
+        path: 'nhan-su/nhan-vien/:id(\\d+)',
+        name: 'nhan-su.nhan-vien.chi-tiet',
+        component: () => import('@/views/nhan-su/ChiTietNhanVienView.vue'),
+        props: (route) => ({ id: Number(route.params.id) }),
+        // Phạm vi từng hồ sơ do backend kiểm (KHONG_DU_QUYEN) – guard chỉ cần quyền xem tối thiểu.
+        meta: { tieuDe: 'Hồ sơ nhân viên', dieuKien: { quyen: ['NHAN_VIEN.XEM'], phamViToiThieu: 'BO_PHAN' as const } },
+      },
+      {
+        path: 'ca-nhan/ho-so',
+        name: 'ca-nhan.ho-so',
+        component: () => import('@/views/ca-nhan/HoSoCuaToiView.vue'),
+        meta: metaTuMenu('ca-nhan.ho-so'),
+      },
+      {
+        path: 'he-thong/tai-khoan',
+        name: 'he-thong.tai-khoan',
+        component: () => import('@/views/he-thong/TaiKhoanView.vue'),
+        meta: metaTuMenu('he-thong.tai-khoan'),
+      },
+      {
+        path: 'he-thong/vai-tro',
+        name: 'he-thong.vai-tro',
+        component: () => import('@/views/he-thong/VaiTroView.vue'),
+        meta: metaTuMenu('he-thong.vai-tro'),
+      },
+      {
+        path: 'he-thong/danh-muc',
+        name: 'he-thong.danh-muc',
+        component: () => import('@/views/he-thong/DanhMucView.vue'),
+        meta: metaTuMenu('he-thong.danh-muc'),
+      },
+      {
+        path: '403',
+        name: 'khong-co-quyen',
+        component: () => import('@/views/KhongCoQuyenView.vue'),
+        meta: { tieuDe: 'Không có quyền truy cập', anTieuDe: true },
+      },
+      ...taoRouteSapCo(),
+    ],
+  },
+  {
+    path: '/:duongDan(.*)*',
+    name: 'khong-tim-thay',
+    component: () => import('@/views/KhongTimThayView.vue'),
+    meta: { tieuDe: 'Không tìm thấy trang', congKhai: true },
+  },
+]
+
+// Trang xem nhanh bộ component Win* – chỉ có khi chạy dev
+if (import.meta.env.DEV) {
+  routes.unshift({
+    path: '/thu-vien-giao-dien',
+    name: 'thu-vien-giao-dien',
+    component: () => import('@/views/ThuVienGiaoDienView.vue'),
+    meta: { tieuDe: 'Thư viện giao diện', congKhai: true },
+  })
+}
+
+export const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes,
+  scrollBehavior: () => ({ top: 0 }),
+})
+
+/**
+ * Thứ tự guard (docs/module-0/04-frontend.md F4): khôi phục phiên → công khai → chưa đăng nhập
+ * → bắt buộc đổi mật khẩu → quyền → cho qua. Menu và guard dùng CHUNG `thoaMan` + registry.
+ */
+router.beforeEach(async (to) => {
+  const xacThuc = useXacThucStore()
+  await xacThuc.khoiTao()
+
+  if (to.meta.congKhai) {
+    return to.meta.chiKhach && xacThuc.daDangNhap ? duongDanQuayLai(to.query.quayLai) : true
+  }
+  if (!xacThuc.daDangNhap) {
+    return { name: 'dang-nhap', query: to.fullPath === '/' ? {} : { quayLai: to.fullPath } }
+  }
+  if (xacThuc.batBuocDoiMatKhau) {
+    return to.name === 'doi-mat-khau' ? true : { name: 'doi-mat-khau' }
+  }
+  if (!thoaMan(to.meta.dieuKien, xacThuc.nguoiDung)) {
+    return { name: 'khong-co-quyen', query: { tu: to.fullPath } }
+  }
+  return true
+})
+
+const TEN_UNG_DUNG = import.meta.env.VITE_TEN_KHACH_SAN || 'Hotel HR'
+
+router.afterEach((to) => {
+  document.title = to.meta.tieuDe ? `${to.meta.tieuDe} · ${TEN_UNG_DUNG}` : TEN_UNG_DUNG
+})

@@ -1,3 +1,4 @@
+using HotelHR.Application;
 using HotelHR.Application.Common;
 using HotelHR.Infrastructure;
 using HotelHR.Infrastructure.Data;
@@ -15,6 +16,9 @@ public sealed class SqliteTestHost : IAsyncDisposable
     public const string SigningKey = "test-signing-key-0123456789-abcdefghijklmnop";
 
     private readonly SqliteConnection _connection;
+
+    /// <summary>Thư mục tệp tải lên riêng cho mỗi host – xóa khi dispose.</summary>
+    public string ThuMucTep { get; } = Path.Combine(Path.GetTempPath(), "hotelhr-test-tep", Guid.NewGuid().ToString("N"));
     public ServiceProvider Services { get; }
     public FakeCurrentUser CurrentUser { get; } = new();
     public FakeTimeProvider Time { get; } = new(new DateTimeOffset(2026, 12, 17, 8, 0, 0, TimeSpan.Zero));
@@ -28,12 +32,15 @@ public sealed class SqliteTestHost : IAsyncDisposable
         {
             ["Jwt:SigningKey"] = SigningKey,
             ["Seed:AdminMatKhau"] = AdminMatKhau,
+            ["LuuTruTep:ThuMucGoc"] = ThuMucTep,
         }).AddInMemoryCollection(cauHinhThem ?? new Dictionary<string, string?>()).Build();
 
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton<TimeProvider>(Time);
         services.AddSingleton<ICurrentUser>(CurrentUser);
+        services.AddSingleton<IThongTinYeuCau, FakeThongTinYeuCau>();
+        services.AddApplication();
         services.AddInfrastructure(config, o => o.UseSqlite(_connection));
         Services = services.BuildServiceProvider(validateScopes: true);
     }
@@ -53,5 +60,6 @@ public sealed class SqliteTestHost : IAsyncDisposable
     {
         await Services.DisposeAsync();
         await _connection.DisposeAsync();
+        if (Directory.Exists(ThuMucTep)) Directory.Delete(ThuMucTep, recursive: true);
     }
 }

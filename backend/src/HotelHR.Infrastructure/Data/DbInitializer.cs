@@ -1,6 +1,8 @@
+using HotelHR.Application.Common;
 using HotelHR.Domain.Common;
 using HotelHR.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -26,12 +28,15 @@ public sealed class TaiKhoanMau
     public string HoTen { get; set; } = string.Empty;
     public string MatKhau { get; set; } = string.Empty;
     public List<string> VaiTro { get; set; } = [];
+    /// <summary>Bật để demo/kiểm thử luồng bắt buộc đổi mật khẩu (PRD §2.2).</summary>
+    public bool BatBuocDoiMatKhau { get; set; }
 }
 
 /// <summary>Seed dữ liệu tối thiểu, chạy lặp lại an toàn (idempotent).</summary>
 public sealed class DbInitializer(
     RoleManager<VaiTro> roleManager,
     UserManager<NguoiDung> userManager,
+    AppDbContext db,
     IOptions<SeedOptions> options,
     TimeProvider time,
     ILogger<DbInitializer> logger)
@@ -53,10 +58,26 @@ public sealed class DbInitializer(
             await TaoNeuChuaCoAsync(opt.AdminTenDangNhap, opt.AdminHoTen, opt.AdminMatKhau, [VaiTroHeThong.Admin]);
 
         foreach (var tk in opt.TaiKhoanMau)
-            await TaoNeuChuaCoAsync(tk.TenDangNhap, tk.HoTen, tk.MatKhau, tk.VaiTro);
+            await TaoNeuChuaCoAsync(tk.TenDangNhap, tk.HoTen, tk.MatKhau, tk.VaiTro, tk.BatBuocDoiMatKhau);
+
+        await BuTenKhongDauAsync();
     }
 
-    private async Task TaoNeuChuaCoAsync(string tenDangNhap, string hoTen, string matKhau, IReadOnlyCollection<string> vaiTro)
+    /// <summary>
+    /// Migration ThemTinhThanh thêm cột TenKhongDau =  cho NV đã có (SQL không bỏ dấu được) ⇒ tính bù ở đây (module-2/03 §3.2).
+    /// </summary>
+    private async Task BuTenKhongDauAsync()
+    {
+        var dsThieu = await db.NhanVien.IgnoreQueryFilters().Where(nv => nv.TenKhongDau == "").ToListAsync();
+        if (dsThieu.Count == 0) return;
+
+        foreach (var nv in dsThieu) nv.TenKhongDau = ChuoiTiengViet.TaoKhoaTimKiem(nv.HoTen);
+        await db.SaveChangesAsync();
+        logger.LogInformation("Đã tính TenKhongDau cho {SoNhanVien} nhân viên.", dsThieu.Count);
+    }
+
+    private async Task TaoNeuChuaCoAsync(
+        string tenDangNhap, string hoTen, string matKhau, IReadOnlyCollection<string> vaiTro, bool batBuocDoiMatKhau = false)
     {
         if (await userManager.FindByNameAsync(tenDangNhap) is not null) return;
 
@@ -66,7 +87,11 @@ public sealed class DbInitializer(
                 $"Seed tài khoản '{tenDangNhap}': vai trò không hợp lệ [{string.Join(", ", khongHopLe)}]; " +
                 $"hợp lệ: {string.Join(", ", VaiTroHeThong.TatCa)}.");
 
-        var user = new NguoiDung { UserName = tenDangNhap, HoTen = hoTen, NgayTao = time.GetUtcNow().UtcDateTime };
+        var user = new NguoiDung
+        {
+            UserName = tenDangNhap, HoTen = hoTen, NgayTao = time.GetUtcNow().UtcDateTime,
+            BatBuocDoiMatKhau = batBuocDoiMatKhau,
+        };
         DamBao(await userManager.CreateAsync(user, matKhau), $"tạo tài khoản {tenDangNhap}");
         DamBao(await userManager.AddToRolesAsync(user, vaiTro), $"gán vai trò cho {tenDangNhap}");
         logger.LogInformation("Đã tạo tài khoản '{TenDangNhap}' ({VaiTro}).", tenDangNhap, string.Join(", ", vaiTro));

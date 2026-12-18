@@ -2,6 +2,7 @@
 
 > Phiên bản 2.0 · 2026-12-17 · Migration: `KhoiTao` → `ThemMoHinhDuLieuCotLoi` → `ThemTaiKhoanVaDanhMuc` → `ThemQuyetDinhBaoHiemThue`
 > Tham chiếu: [PRD.md](PRD.md) §2–§8 · Script: [`/database/init_schema.sql`](../database/init_schema.sql) (tạo mới) và [`/database/schema.sql`](../database/schema.sql) (idempotent)
+> **Thay đổi M2 đã thiết kế, chưa migration** (`TinhThanh`, cột mới trên `NhanVien`, 8 bảng tuyển dụng, 2 view): xem [module-2/03-thiet-ke-csdl.md](module-2/03-thiet-ke-csdl.md). Tài liệu này sẽ cập nhật đầy đủ khi chạy các migration M2.
 
 Tổng cộng **63 bảng** (kể cả `__EFMigrationsHistory`):
 

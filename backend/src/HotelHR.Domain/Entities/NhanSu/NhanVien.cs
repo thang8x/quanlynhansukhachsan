@@ -10,6 +10,8 @@ public class NhanVien : BaseEntity
     /// <summary>Mã tự sinh dạng NV000123 (sinh ở tầng Application).</summary>
     public required string MaNhanVien { get; set; }
     public required string HoTen { get; set; }
+    /// <summary>Họ tên bỏ dấu, chữ thường – tìm kiếm không dấu (D8). Service cập nhật mỗi khi lưu HoTen.</summary>
+    public string TenKhongDau { get; set; } = string.Empty;
     public GioiTinh GioiTinh { get; set; }
     public DateOnly NgaySinh { get; set; }
     public string? AnhDaiDien { get; set; }
@@ -25,7 +27,16 @@ public class NhanVien : BaseEntity
     public int? TrinhDoHocVanId { get; set; }
     public DanhMuc? TrinhDoHocVan { get; set; }
     public TinhTrangHonNhan? TinhTrangHonNhan { get; set; }
+    /// <summary>Chi tiết quê quán (xã/huyện…); tỉnh/thành ở <see cref="QueQuanTinhThanhId"/>.</summary>
     public string? QueQuan { get; set; }
+    /// <summary>Tỉnh/thành quê quán – được chọn cả tên cũ trước sắp xếp 2025 (PRD §3.5).</summary>
+    public int? QueQuanTinhThanhId { get; set; }
+    public TinhThanh? QueQuanTinhThanh { get; set; }
+    /// <summary>Tỉnh/thành nơi sinh – được chọn cả tên cũ (PRD §3.3, §11.2 #12).</summary>
+    public int? NoiSinhTinhThanhId { get; set; }
+    public TinhThanh? NoiSinhTinhThanh { get; set; }
+    /// <summary>Xã/phường, hoặc quốc gia/thành phố nếu sinh ở nước ngoài.</summary>
+    public string? NoiSinhChiTiet { get; set; }
 
     // Giấy tờ
     public string? SoCCCD { get; set; }

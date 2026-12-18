@@ -10,7 +10,10 @@ namespace HotelHR.Api.GraphQL.Types;
 public static partial class TongQuanDashboardType
 {
     static partial void Configure(IObjectTypeDescriptor<TongQuanDashboard> descriptor)
-        => descriptor.Ignore(x => x.NguoiDungId); // nội bộ, dùng lọc dữ liệu cá nhân
+    {
+        descriptor.Ignore(x => x.NguoiDungId); // nội bộ, dùng lọc dữ liệu cá nhân
+        descriptor.Ignore(x => x.CheDoHangCho); // nội bộ, lộ qua hangChoDuyet.cheDo
+    }
 
     public static Task<KpiNhanSu?> GetKpiNhanSuAsync(
         [Parent] TongQuanDashboard d, IDashboardService s, CancellationToken ct) => s.LayKpiNhanSuAsync(d, ct);
@@ -21,6 +24,7 @@ public static partial class TongQuanDashboardType
     public static async Task<CanhBaoHopDong?> GetCanhBaoHopDongAsync(
         [Parent] TongQuanDashboard d, IDashboardService s, CancellationToken ct) => await s.LayCanhBaoHopDongAsync(d, ct);
 
+    /// <summary>null khi người xem không có quyền duyệt lẫn tạo đơn (vd. Admin, Kế toán) ⇒ FE ẩn khối.</summary>
     public static async Task<HangChoDuyet?> GetHangChoDuyetAsync(
         [Parent] TongQuanDashboard d, IDashboardService s, CancellationToken ct) => await s.LayHangChoDuyetAsync(d, ct);
 }

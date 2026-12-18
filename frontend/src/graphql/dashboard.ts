@@ -1,0 +1,91 @@
+import { graphql } from '@/graphql/generated'
+
+/*
+ * Dashboard: MỖI KHỐI MỘT QUERY (quyết định D7) – lỗi/chậm một khối không ảnh hưởng khối khác.
+ * `TongQuanDashboard` là singleton trong cache (typePolicies ở plugins/apollo.ts) nên các query gộp an toàn.
+ */
+
+export const DashboardPhamViQuery = graphql(`
+  query DashboardPhamVi {
+    tongQuanDashboard {
+      phamVi
+      nhomGiaoDien
+    }
+  }
+`)
+
+export const DashboardKpiQuery = graphql(`
+  query DashboardKpi {
+    tongQuanDashboard {
+      kpiNhanSu {
+        daTrienKhai
+        tongNhanVienDangLam
+        nhanVienMoiTrongThang
+        nghiViecTrongThang
+        tyLeNghiViec
+        dangThuViec
+        theoBoPhan {
+          ten
+          soLuong
+        }
+        theoNhomLaoDong {
+          ten
+          soLuong
+        }
+      }
+      theCaNhan {
+        daTrienKhai
+        boPhan
+        chucDanh
+        ngayVaoLam
+        soNgayPhepConLai
+        soGioNghiBuConLai
+      }
+    }
+  }
+`)
+
+export const DashboardCanhBaoQuery = graphql(`
+  query DashboardCanhBao {
+    tongQuanDashboard {
+      canhBaoHopDong {
+        daTrienKhai
+        soNgayCanhBao
+        danhSach {
+          loai
+          mucDo
+          nhanVienId
+          hoTen
+          boPhan
+          noiDung
+          ngayHetHan
+        }
+      }
+    }
+  }
+`)
+
+export const DashboardHangChoQuery = graphql(`
+  query DashboardHangCho {
+    tongQuanDashboard {
+      hangChoDuyet {
+        daTrienKhai
+        cheDo
+        tongSo
+        theoLoai {
+          loai
+          soLuong
+        }
+        danhSach {
+          id
+          loai
+          tieuDe
+          nguoiGui
+          ngayGui
+          hanDuyet
+          trangThai
+        }
+      }
+    }
+  }
+`)

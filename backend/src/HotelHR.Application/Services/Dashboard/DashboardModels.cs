@@ -2,8 +2,12 @@ using HotelHR.Domain.Enums;
 
 namespace HotelHR.Application.Services.Dashboard;
 
-/// <summary>Gốc của Dashboard: phạm vi dữ liệu và nhóm giao diện của người xem (PRD §2.3).</summary>
-public sealed record TongQuanDashboard(int? NguoiDungId, PhamViDuLieu PhamVi, NhomGiaoDien NhomGiaoDien);
+/// <summary>
+/// Gốc của Dashboard: phạm vi dữ liệu và nhóm giao diện của người xem (PRD §2.3).
+/// <see cref="CheDoHangCho"/> nội bộ (null ⇒ ẩn khối hàng chờ), lộ ra qua <c>hangChoDuyet.cheDo</c>.
+/// </summary>
+public sealed record TongQuanDashboard(
+    int? NguoiDungId, PhamViDuLieu PhamVi, NhomGiaoDien NhomGiaoDien, CheDoHangCho? CheDoHangCho);
 
 /// <summary>
 /// Mọi khối Dashboard có cờ <c>DaTrienKhai</c>: false khi phân hệ cung cấp dữ liệu chưa được triển khai

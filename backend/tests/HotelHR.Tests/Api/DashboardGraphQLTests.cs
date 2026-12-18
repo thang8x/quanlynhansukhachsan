@@ -36,12 +36,14 @@ public class DashboardGraphQLTests(HotelHRApiFactory factory) : IClassFixture<Ho
         """;
 
     [Theory]
-    [InlineData("admin", SqliteTestHost.AdminMatKhau, "QUAN_TRI", "TOAN_KHACH_SAN", "CAN_TOI_DUYET")]
+    [InlineData("admin", SqliteTestHost.AdminMatKhau, "QUAN_TRI", "TOAN_KHACH_SAN", null)] // không có quyền duyệt
     [InlineData("hr.demo", TaiKhoanDemo.MatKhau, "QUAN_TRI", "TOAN_KHACH_SAN", "CAN_TOI_DUYET")]
     [InlineData("tbp.demo", TaiKhoanDemo.MatKhau, "QUAN_LY", "BO_PHAN", "CAN_TOI_DUYET")]
+    [InlineData("kt.demo", TaiKhoanDemo.MatKhau, "QUAN_LY", "TOAN_KHACH_SAN", null)]      // không có quyền duyệt
+    [InlineData("gm.demo", TaiKhoanDemo.MatKhau, "QUAN_LY", "TOAN_KHACH_SAN", "CAN_TOI_DUYET")]
     [InlineData("nv.demo", TaiKhoanDemo.MatKhau, "NHAN_VIEN", "CA_NHAN", "DON_CUA_TOI")]
     public async Task Moi_tai_khoan_thay_dung_nhom_va_dashboard_theo_pham_vi(
-        string ten, string matKhau, string nhom, string phamVi, string cheDoHangCho)
+        string ten, string matKhau, string nhom, string phamVi, string? cheDoHangCho)
     {
         var (token, nguoiDung) = await DangNhapAsync(ten, matKhau);
         Assert.Equal(nhom, nguoiDung.GetProperty("nhomGiaoDien").GetString());
@@ -55,16 +57,61 @@ public class DashboardGraphQLTests(HotelHRApiFactory factory) : IClassFixture<Ho
         var d = data.GetProperty("tongQuanDashboard");
         Assert.Equal(phamVi, d.GetProperty("phamVi").GetString());
         Assert.Equal(nhom, d.GetProperty("nhomGiaoDien").GetString());
-        Assert.Equal(cheDoHangCho, d.GetProperty("hangChoDuyet").GetProperty("cheDo").GetString());
+        var hangCho = d.GetProperty("hangChoDuyet");
+        if (cheDoHangCho is null)
+            Assert.Equal(JsonValueKind.Null, hangCho.ValueKind);
+        else
+        {
+            Assert.Equal(cheDoHangCho, hangCho.GetProperty("cheDo").GetString());
+            Assert.False(hangCho.GetProperty("daTrienKhai").GetBoolean()); // M1: chưa triển khai
+        }
         Assert.Equal(30, d.GetProperty("canhBaoHopDong").GetProperty("soNgayCanhBao").GetInt32());
 
         var laCaNhan = phamVi == "CA_NHAN";
         Assert.Equal(laCaNhan, d.GetProperty("kpiNhanSu").ValueKind == JsonValueKind.Null);
         Assert.Equal(laCaNhan, d.GetProperty("theCaNhan").ValueKind != JsonValueKind.Null);
-
-        // M1: mọi khối báo chưa triển khai.
         Assert.False(d.GetProperty("canhBaoHopDong").GetProperty("daTrienKhai").GetBoolean());
-        Assert.False(d.GetProperty("hangChoDuyet").GetProperty("daTrienKhai").GetBoolean());
+    }
+
+    [Fact]
+    public async Task Toi_tra_quyen_trong_token_va_ho_so_hien_thi()
+    {
+        var (token, _) = await DangNhapAsync("tbp.demo", TaiKhoanDemo.MatKhau);
+        var json = await GuiAsync("""
+            { toi { vaiTro vaiTroHienThi batBuocDoiMatKhau nhanVienId tenBoPhan quyen { ma phamVi } } }
+            """, token);
+        Assert.False(json.TryGetProperty("errors", out var errors), errors.ToString());
+
+        var toi = json.GetProperty("data").GetProperty("toi");
+        Assert.Equal("Trưởng bộ phận", toi.GetProperty("vaiTroHienThi")[0].GetString());
+        Assert.False(toi.GetProperty("batBuocDoiMatKhau").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, toi.GetProperty("nhanVienId").ValueKind); // demo chưa liên kết NV (M2.1)
+        Assert.Contains(toi.GetProperty("quyen").EnumerateArray(), q =>
+            q.GetProperty("ma").GetString() == "DASHBOARD.XEM" && q.GetProperty("phamVi").GetString() == "BO_PHAN");
+    }
+
+    [Fact]
+    public async Task Toi_cua_tai_khoan_bat_buoc_doi_mat_khau_khong_co_quyen()
+    {
+        var (token, _) = await DangNhapAsync("moi.demo", TaiKhoanDemo.MatKhau);
+        var json = await GuiAsync("{ toi { batBuocDoiMatKhau quyen { ma } } }", token);
+        var toi = json.GetProperty("data").GetProperty("toi");
+        Assert.True(toi.GetProperty("batBuocDoiMatKhau").GetBoolean());
+        Assert.Equal(0, toi.GetProperty("quyen").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task Tai_khoan_bat_buoc_doi_mat_khau_khong_xem_duoc_dashboard_nhung_van_goi_duoc_toi()
+    {
+        var (token, _) = await DangNhapAsync("moi.demo", TaiKhoanDemo.MatKhau);
+
+        var dashboard = await GuiAsync("{ tongQuanDashboard { phamVi } }", token);
+        Assert.Equal("AUTH_NOT_AUTHORIZED",
+            dashboard.GetProperty("errors")[0].GetProperty("extensions").GetProperty("code").GetString());
+
+        var toi = await GuiAsync("{ toi { tenDangNhap } }", token);
+        Assert.False(toi.TryGetProperty("errors", out var errors), errors.ToString());
+        Assert.Equal("moi.demo", toi.GetProperty("data").GetProperty("toi").GetProperty("tenDangNhap").GetString());
     }
 
     [Fact]

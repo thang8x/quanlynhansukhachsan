@@ -1,4 +1,5 @@
 using HotelHR.Domain.Entities;
+using HotelHR.Infrastructure.Data.Seed;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -13,6 +14,7 @@ internal sealed class ThamSoHeThongConfiguration : IEntityTypeConfiguration<Tham
         b.Property(x => x.GiaTri).HasMaxLength(1000).IsRequired();
         b.Property(x => x.MoTa).HasMaxLength(500);
         b.HasIndex(x => new { x.Ma, x.NgayHieuLuc }).IsUnique().HasFilter("[DaXoa] = 0");
+        b.HasData(ThamSoMacDinh.TatCa());
     }
 }
 

@@ -21,4 +21,19 @@ public static class TenClaim
     public const string TenDangNhap = "name";
     public const string HoTen = "ho_ten";
     public const string VaiTro = "role";
+
+    /// <summary>Lặp lại, mỗi quyền một claim dạng <c>MA:PHAM_VI</c> (xem <c>MaHoaPhanQuyen</c>). Không có khi bắt buộc đổi mật khẩu.</summary>
+    public const string Quyen = "quyen";
+
+    /// <summary>Nhóm giao diện: <c>QUAN_TRI</c> | <c>QUAN_LY</c> | <c>NHAN_VIEN</c>.</summary>
+    public const string Nhom = "nhom";
+
+    /// <summary>Giá trị <c>1</c> khi tài khoản phải đổi mật khẩu trước khi làm việc khác.</summary>
+    public const string BatBuocDoiMatKhau = "doi_mk";
+
+    /// <summary>Id hồ sơ nhân viên liên kết với tài khoản (D12) – bỏ qua khi tài khoản chưa liên kết.</summary>
+    public const string NhanVien = "nhan_vien";
+
+    /// <summary>Băm ngắn của SecurityStamp (NK-03): đổi khi khóa / đặt lại / đổi mật khẩu ⇒ access token cũ bị từ chối.</summary>
+    public const string DauBaoMat = "ss";
 }

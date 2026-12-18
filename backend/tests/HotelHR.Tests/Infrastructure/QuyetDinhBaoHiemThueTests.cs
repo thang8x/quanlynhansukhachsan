@@ -161,8 +161,8 @@ public class QuyetDinhBaoHiemThueTests
     {
         await using var scope = host.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var boPhan = new BoPhan { Ma = "FO", Ten = "Tiền sảnh" };
-        var chucDanh = new ChucDanh { Ma = "LT", Ten = "Lễ tân", BoPhan = boPhan };
+        var boPhan = new BoPhan { Ma = "T-FO", Ten = "Tiền sảnh" };
+        var chucDanh = new ChucDanh { Ma = "T-LT", Ten = "Lễ tân", BoPhan = boPhan };
         var nv = new NhanVien
         {
             MaNhanVien = "NV000001", HoTen = "Nguyễn Văn A", NgaySinh = new DateOnly(1995, 5, 1), NgayVaoLam = new DateOnly(2026, 1, 5),

@@ -10,6 +10,7 @@ namespace HotelHR.Tests.Infrastructure;
 public class AuditableEntityInterceptorTests
 {
     [Fact]
+    // ThamSoHeThong có seed (HasData) ⇒ luôn lọc theo mã tham số của test.
     public async Task Them_moi_dien_audit_va_ghi_log_voi_khoa_chinh()
     {
         await using var host = await SqliteTestHost.CreateAsync(seed: false);
@@ -28,7 +29,7 @@ public class AuditableEntityInterceptorTests
         await using (var scope = host.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            var ts = await db.ThamSoHeThong.SingleAsync();
+            var ts = await db.ThamSoHeThong.SingleAsync(x => x.Ma == "TRAN_OT_THANG");
             Assert.Equal(host.Time.GetUtcNow().UtcDateTime, ts.NgayTao);
             Assert.Equal("hr01", ts.NguoiTao);
             Assert.Null(ts.NgayCapNhat);
@@ -59,7 +60,7 @@ public class AuditableEntityInterceptorTests
         await using (var scope = host.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            var ts = await db.ThamSoHeThong.SingleAsync();
+            var ts = await db.ThamSoHeThong.SingleAsync(x => x.Ma == "A");
             ts.GiaTri = "2";
             await db.SaveChangesAsync();
         }
@@ -67,7 +68,7 @@ public class AuditableEntityInterceptorTests
         await using (var scope = host.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            var ts = await db.ThamSoHeThong.SingleAsync();
+            var ts = await db.ThamSoHeThong.SingleAsync(x => x.Ma == "A");
             Assert.Equal("hr01", ts.NguoiTao);
             Assert.Equal("ketoan01", ts.NguoiCapNhat);
             Assert.Equal(host.Time.GetUtcNow().UtcDateTime, ts.NgayCapNhat);
@@ -93,15 +94,15 @@ public class AuditableEntityInterceptorTests
         await using (var scope = host.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            db.ThamSoHeThong.Remove(await db.ThamSoHeThong.SingleAsync());
+            db.ThamSoHeThong.Remove(await db.ThamSoHeThong.SingleAsync(x => x.Ma == "A"));
             await db.SaveChangesAsync();
         }
 
         await using (var scope = host.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            Assert.Empty(await db.ThamSoHeThong.ToListAsync());
-            var conLai = await db.ThamSoHeThong.IgnoreQueryFilters().SingleAsync();
+            Assert.Empty(await db.ThamSoHeThong.Where(x => x.Ma == "A").ToListAsync());
+            var conLai = await db.ThamSoHeThong.IgnoreQueryFilters().SingleAsync(x => x.Ma == "A");
             Assert.True(conLai.DaXoa);
             Assert.Single(await db.AuditLog.Where(x => x.HanhDong == HanhDongAudit.Xoa).ToListAsync());
         }

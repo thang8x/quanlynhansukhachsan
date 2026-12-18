@@ -35,14 +35,21 @@ internal sealed class QuyetDinhNhanSuConfiguration : IEntityTypeConfiguration<Qu
             t.HasCheckConstraint("CK_QuyetDinhNhanSu_NgayHetHieuLuc", "[NgayHetHieuLuc] IS NULL OR [NgayHetHieuLuc] >= [NgayHieuLuc]");
             t.HasCheckConstraint("CK_QuyetDinhNhanSu_Luong",
                 "([LuongCoBanMoi] IS NULL OR [LuongCoBanMoi] >= 0) AND ([LuongDongBaoHiemMoi] IS NULL OR [LuongDongBaoHiemMoi] >= 0)");
+            t.HasCheckConstraint("CK_QuyetDinhNhanSu_SoTien", "[SoTien] IS NULL OR [SoTien] >= 0");
+            // Đã ký / đã áp dụng phải có số QĐ và ngày ký (BR-14).
+            t.HasCheckConstraint("CK_QuyetDinhNhanSu_DaKyCoSo",
+                "[TrangThai] NOT IN (2, 3) OR ([SoQuyetDinh] IS NOT NULL AND [NgayKy] IS NOT NULL)");
         });
-        b.Property(x => x.SoQuyetDinh).HasMaxLength(50).IsRequired();
+        b.Property(x => x.SoQuyetDinh).HasMaxLength(50);
         b.Property(x => x.NguoiKy).HasMaxLength(200);
         b.Property(x => x.ChucVuNguoiKy).HasMaxLength(200);
         b.Property(x => x.NoiDung).HasMaxLength(4000);
         b.Property(x => x.DuongDanBanScan).HasMaxLength(500);
+        b.Property(x => x.TenFileBanScan).HasMaxLength(255);
+        b.Property(x => x.LyDoHuy).HasMaxLength(1000);
+        b.Property(x => x.LoiApDung).HasMaxLength(1000);
 
-        b.HasIndex(x => x.SoQuyetDinh).IsUnique().HasFilter(ChuaXoa);
+        b.HasIndex(x => x.SoQuyetDinh).IsUnique().HasFilter("[SoQuyetDinh] IS NOT NULL AND " + ChuaXoa);
         b.HasIndex(x => new { x.NhanVienId, x.NgayHieuLuc });
         b.HasIndex(x => new { x.TrangThai, x.NgayHieuLuc });
 
@@ -51,6 +58,7 @@ internal sealed class QuyetDinhNhanSuConfiguration : IEntityTypeConfiguration<Qu
         b.HasOne(x => x.ChucDanhMoi).WithMany().HasForeignKey(x => x.ChucDanhMoiId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.CapBacMoi).WithMany().HasForeignKey(x => x.CapBacMoiId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.ChucVu).WithMany().HasForeignKey(x => x.ChucVuId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne(x => x.LyDoNghiViec).WithMany().HasForeignKey(x => x.LyDoNghiViecId).OnDelete(DeleteBehavior.Restrict);
         // Quan hệ vòng với PhuLucHopDong.QuyetDinhId – cả hai chiều Restrict, khai báo riêng để EF không ghép 1-1.
         b.HasOne(x => x.PhuLucHopDong).WithMany().HasForeignKey(x => x.PhuLucHopDongId).OnDelete(DeleteBehavior.Restrict);
     }

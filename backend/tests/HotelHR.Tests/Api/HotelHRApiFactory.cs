@@ -17,6 +17,9 @@ public sealed class HotelHRApiFactory : WebApplicationFactory<Program>
 {
     private readonly SqliteConnection _connection = new("DataSource=:memory:");
 
+    /// <summary>Thư mục tệp tải lên riêng cho mỗi factory – xóa khi dispose.</summary>
+    public string ThuMucTep { get; } = Path.Combine(Path.GetTempPath(), "hotelhr-test-tep", Guid.NewGuid().ToString("N"));
+
     public HotelHRApiFactory()
     {
         _connection.Open();
@@ -31,6 +34,8 @@ public sealed class HotelHRApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Jwt:SigningKey", SqliteTestHost.SigningKey);
         builder.UseSetting("Seed:ChayKhiKhoiDong", "true");
         builder.UseSetting("Seed:AdminMatKhau", SqliteTestHost.AdminMatKhau);
+        builder.UseSetting("LuuTruTep:ThuMucGoc", ThuMucTep);
+        builder.UseSetting("QuyetDinh:BatApDungTuDong", "false"); // test gọi thẳng service áp dụng đến hạn
         foreach (var (key, value) in TaiKhoanDemo.CauHinh()) builder.UseSetting(key, value);
 
         builder.ConfigureTestServices(services =>
@@ -46,6 +51,8 @@ public sealed class HotelHRApiFactory : WebApplicationFactory<Program>
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
-        if (disposing) _connection.Dispose();
+        if (!disposing) return;
+        _connection.Dispose();
+        if (Directory.Exists(ThuMucTep)) Directory.Delete(ThuMucTep, recursive: true);
     }
 }

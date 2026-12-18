@@ -33,3 +33,24 @@ internal sealed class DanhMucConfiguration : IEntityTypeConfiguration<DanhMuc>
         b.HasData(DuLieuDanhMuc.DanhMuc());
     }
 }
+
+internal sealed class TinhThanhConfiguration : IEntityTypeConfiguration<TinhThanh>
+{
+    public void Configure(EntityTypeBuilder<TinhThanh> b)
+    {
+        b.ToTable("TinhThanh", t =>
+        {
+            t.HasCheckConstraint("CK_TinhThanh_SapNhap",
+                "([ConHieuLuc] = 1 AND [SapNhapVaoId] IS NULL) OR ([ConHieuLuc] = 0 AND [SapNhapVaoId] IS NOT NULL)");
+            t.HasCheckConstraint("CK_TinhThanh_KhongTuSapNhap", "[SapNhapVaoId] IS NULL OR [SapNhapVaoId] <> [Id]");
+        });
+        b.Property(x => x.Ma).HasMaxLength(5).IsUnicode(false).IsRequired();
+        b.Property(x => x.Ten).HasMaxLength(100).IsRequired();
+        // Tên cũ giữ mã cũ – có mã trùng đơn vị mới (Yên Bái 15 = Lào Cai mới) ⇒ unique chỉ trong đơn vị còn hiệu lực.
+        b.HasIndex(x => x.Ma).IsUnique().HasFilter("[ConHieuLuc] = 1 AND [DaXoa] = 0");
+        b.HasIndex(x => new { x.ConHieuLuc, x.ThuTu });
+        b.HasOne(x => x.SapNhapVao).WithMany(x => x.DonViSapNhap).HasForeignKey(x => x.SapNhapVaoId)
+            .OnDelete(DeleteBehavior.Restrict);
+        b.HasData(DuLieuTinhThanh.TatCa());
+    }
+}

@@ -1,12 +1,21 @@
 namespace HotelHR.Tests.Common;
 
-/// <summary>Cấu hình 3 tài khoản demo giống appsettings.Development.json (dạng key phẳng của IConfiguration).</summary>
+/// <summary>Cấu hình tài khoản demo giống appsettings.Development.json (dạng key phẳng của IConfiguration).</summary>
 public static class TaiKhoanDemo
 {
     public const string MatKhau = "Demo@12345";
 
-    public static readonly (string TenDangNhap, string VaiTro)[] DanhSach =
-        [("hr.demo", "HR"), ("tbp.demo", "TruongBoPhan"), ("nv.demo", "NhanVien")];
+    public sealed record MucDemo(string TenDangNhap, string VaiTro, bool BatBuocDoiMatKhau = false);
+
+    public static readonly MucDemo[] DanhSach =
+    [
+        new("hr.demo", "HR"),
+        new("tbp.demo", "TruongBoPhan"),
+        new("nv.demo", "NhanVien"),
+        new("kt.demo", "KeToan"),
+        new("gm.demo", "GM"),
+        new("moi.demo", "NhanVien", BatBuocDoiMatKhau: true),
+    ];
 
     public static Dictionary<string, string?> CauHinh()
     {
@@ -17,6 +26,7 @@ public static class TaiKhoanDemo
             cfg[$"Seed:TaiKhoanMau:{i}:HoTen"] = $"Demo {DanhSach[i].VaiTro}";
             cfg[$"Seed:TaiKhoanMau:{i}:MatKhau"] = MatKhau;
             cfg[$"Seed:TaiKhoanMau:{i}:VaiTro:0"] = DanhSach[i].VaiTro;
+            cfg[$"Seed:TaiKhoanMau:{i}:BatBuocDoiMatKhau"] = DanhSach[i].BatBuocDoiMatKhau.ToString();
         }
         return cfg;
     }

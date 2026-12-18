@@ -1,4 +1,5 @@
 using HotelHR.Domain.Entities;
+using HotelHR.Infrastructure.Data.Seed;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using static HotelHR.Infrastructure.Data.Configurations.CauHinhChung;
@@ -16,6 +17,7 @@ internal sealed class BoPhanConfiguration : IEntityTypeConfiguration<BoPhan>
 
         b.HasOne(x => x.BoPhanCha).WithMany(x => x.BoPhanCon).HasForeignKey(x => x.BoPhanChaId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.TruongBoPhan).WithMany().HasForeignKey(x => x.TruongBoPhanId).OnDelete(DeleteBehavior.Restrict);
+        b.HasData(ToChucMacDinh.BoPhan());
     }
 }
 
@@ -28,6 +30,7 @@ internal sealed class ChucDanhConfiguration : IEntityTypeConfiguration<ChucDanh>
         b.Property(x => x.Ten).HasMaxLength(200).IsRequired();
         b.HasIndex(x => x.Ma).IsUnique().HasFilter(ChuaXoa);
         b.HasOne(x => x.BoPhan).WithMany(x => x.ChucDanh).HasForeignKey(x => x.BoPhanId).OnDelete(DeleteBehavior.Restrict);
+        b.HasData(ToChucMacDinh.ChucDanh());
     }
 }
 
@@ -45,5 +48,6 @@ internal sealed class CapBacConfiguration : IEntityTypeConfiguration<CapBac>
         b.Property(x => x.Ten).HasMaxLength(100).IsRequired();
         b.HasIndex(x => x.Ma).IsUnique().HasFilter(ChuaXoa);
         b.HasIndex(x => x.Bac).IsUnique().HasFilter(ChuaXoa);
+        b.HasData(ToChucMacDinh.CapBac());
     }
 }

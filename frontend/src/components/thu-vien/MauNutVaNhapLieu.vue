@@ -1,0 +1,63 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { BadgeCheck, Plus, Save, Search, Star, Trash2, UserRound } from 'lucide-vue-next'
+import { WinBadge, WinButton, WinCard, WinCheckbox, WinTextBox } from '@/components/ui'
+
+const hoTen = ref('')
+const timKiem = ref('')
+const matKhau = ref('')
+const ghiNho = ref(true)
+const dangLuu = ref(false)
+
+function luuThu(): void {
+  dangLuu.value = true
+  window.setTimeout(() => (dangLuu.value = false), 1500)
+}
+</script>
+
+<template>
+  <div class="grid gap-4 lg:grid-cols-2">
+    <WinCard title="Nút bấm" subtitle="WinButton – accent / standard / subtle / danger">
+      <div class="flex flex-wrap items-center gap-2">
+        <WinButton variant="accent" :icon="Plus">Thêm nhân viên</WinButton>
+        <WinButton :icon="Save" :loading="dangLuu" @click="luuThu">Lưu</WinButton>
+        <WinButton variant="subtle">Bỏ qua</WinButton>
+        <WinButton variant="danger" :icon="Trash2">Xóa</WinButton>
+        <WinButton icon-only :icon="Star" aria-label="Đánh dấu" />
+      </div>
+      <div class="mt-3 flex flex-wrap items-center gap-2">
+        <WinButton size="sm" variant="accent">Nhỏ</WinButton>
+        <WinButton size="lg" variant="accent">Lớn</WinButton>
+        <WinButton disabled>Vô hiệu</WinButton>
+      </div>
+    </WinCard>
+
+    <WinCard title="Badge trạng thái" subtitle="WinBadge – nền pastel, chữ đậm cùng tông">
+      <div class="flex flex-wrap gap-2">
+        <WinBadge variant="success" dot>Hiệu lực</WinBadge>
+        <WinBadge variant="warning" dot>Sắp hết hạn</WinBadge>
+        <WinBadge variant="danger" dot>Đã hết hạn</WinBadge>
+        <WinBadge variant="info">Thử việc</WinBadge>
+        <WinBadge variant="accent">Xoay ca</WinBadge>
+        <WinBadge variant="brass" :icon="BadgeCheck">Hưởng SVC</WinBadge>
+        <WinBadge>Nháp</WinBadge>
+        <WinBadge size="sm" variant="success">sm</WinBadge>
+      </div>
+    </WinCard>
+
+    <WinCard title="Ô nhập liệu" subtitle="WinTextBox – viền đáy accent khi focus" class="lg:col-span-2">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <WinTextBox v-model="hoTen" label="Họ và tên" placeholder="Nguyễn Văn A" :icon="UserRound" required hint="Theo CCCD" />
+        <WinTextBox v-model="timKiem" type="search" label="Tìm kiếm" placeholder="Tìm nhân viên…" :icon="Search" clearable />
+        <WinTextBox v-model="matKhau" type="password" label="Mật khẩu" autocomplete="new-password" />
+        <WinTextBox model-value="sai@" label="Email" error="Email không hợp lệ" />
+        <WinTextBox model-value="NV-0001" label="Mã nhân viên" readonly />
+        <WinTextBox label="Vô hiệu" disabled placeholder="Không nhập được" />
+      </div>
+      <div class="mt-4 flex gap-6">
+        <WinCheckbox v-model="ghiNho" label="Ghi nhớ đăng nhập" />
+        <WinCheckbox label="Vô hiệu" disabled />
+      </div>
+    </WinCard>
+  </div>
+</template>

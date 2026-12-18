@@ -1,7 +1,13 @@
+using HotelHR.Application.Services.TaiKhoan;
+using HotelHR.Application.Common;
+using HotelHR.Application.Common.Tep;
+using HotelHR.Application.Services.PhanQuyen;
+using HotelHR.Application.Services.QuyetDinh;
 using HotelHR.Application.Services.XacThuc;
 using HotelHR.Infrastructure.Identity;
 using HotelHR.Infrastructure.Data;
 using HotelHR.Infrastructure.Data.Interceptors;
+using HotelHR.Infrastructure.LuuTru;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -50,7 +56,22 @@ public static class DependencyInjection
         services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.Section));
         services.AddSingleton<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IQuyenNguoiDungService, QuyenNguoiDungService>();
+        // Tài khoản & phân quyền (đợt 2C)
+        services.AddMemoryCache();
+        services.AddSingleton<IKiemTraPhienService, KiemTraPhienService>();
+        services.AddScoped<ITaiKhoanService, TaiKhoanService>();
+        services.AddScoped<IVaiTroService, VaiTroService>();
+        // Quyết định nhân sự (2D): thôi việc vô hiệu tài khoản, gợi ý vai trò, job áp dụng
+        services.AddScoped<IThuHoiTaiKhoanNhanVien, ThuHoiTaiKhoanNhanVien>();
+        services.AddScoped<IGoiYVaiTroService, GoiYVaiTroService>();
+        services.Configure<QuyetDinhOptions>(configuration.GetSection(QuyetDinhOptions.Section));
         services.AddScoped<DbInitializer>();
+
+        // Hạ tầng chung M2 (B2A.4): service nghiệp vụ tầng Application truy cập DB qua IAppDbContext.
+        services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
+        services.Configure<LuuTruTepOptions>(configuration.GetSection(LuuTruTepOptions.Section));
+        services.AddSingleton<ILuuTruTep, LuuTruTepCucBo>();
 
         return services;
     }

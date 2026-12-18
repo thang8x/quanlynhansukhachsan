@@ -1,4 +1,5 @@
 using HotelHR.Api.Auth;
+using HotelHR.Api.Endpoints;
 using HotelHR.Api.GraphQL;
 using HotelHR.Api.Hosting;
 using HotelHR.Application;
@@ -6,6 +7,7 @@ using HotelHR.Application.Common;
 using HotelHR.Application.Services.Dashboard;
 using HotelHR.Infrastructure;
 using HotelHR.Infrastructure.Data;
+using Microsoft.AspNetCore.HttpOverrides;
 using Serilog;
 
 Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateBootstrapLogger();
@@ -26,11 +28,20 @@ try
 
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddSingleton<ICurrentUser, HttpCurrentUser>();
+    builder.Services.AddSingleton<IThongTinYeuCau, HttpThongTinYeuCau>();
+    builder.Services.Configure<ForwardedHeadersOptions>(o =>
+    {
+        // Chỉ tin X-Forwarded-For từ proxy khai báo rõ (mặc định: chỉ loopback) – tránh giả mạo IP trong nhật ký.
+        o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        foreach (var ip in builder.Configuration.GetSection("ReverseProxy:KnownProxies").Get<string[]>() ?? [])
+            o.KnownProxies.Add(System.Net.IPAddress.Parse(ip));
+    });
     builder.Services.AddApplication();
     builder.Services.Configure<DashboardOptions>(builder.Configuration.GetSection(DashboardOptions.Section));
     builder.Services.AddInfrastructure(builder.Configuration);
     builder.Services.AddJwtAuthentication();
     builder.Services.AddHostedService<SeedHostedService>();
+    builder.Services.AddHostedService<HotelHR.Infrastructure.Jobs.ApDungQuyetDinhJob>();
 
     var origins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [];
     builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod()));
@@ -40,6 +51,7 @@ try
 
     var app = builder.Build();
 
+    app.UseForwardedHeaders();
     app.UseSerilogRequestLogging();
     app.UseCors();
     app.UseAuthentication();
@@ -47,6 +59,7 @@ try
 
     app.MapHealthChecks("/health");
     app.MapGraphQL();
+    app.MapTepEndpoints();
 
     // Hỗ trợ lệnh: dotnet run -- schema export --output schema.graphql
     await app.RunWithGraphQLCommandsAsync(args);

@@ -5,7 +5,10 @@ using HotelHR.Domain.Common;
 using HotelHR.Infrastructure.Identity;
 using HotelHR.Tests.Common;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.JsonWebTokens;
+using System.Security.Claims;
 
 namespace HotelHR.Tests.Infrastructure;
 
@@ -44,6 +47,53 @@ public class AuthServiceTests
         Assert.Equal(["Admin"], kq.NguoiDung.VaiTro);
         Assert.Equal(host.Time.GetUtcNow().UtcDateTime.AddMinutes(15), kq.AccessTokenHetHanLuc);
     }
+
+    [Fact]
+    public async Task Token_dang_nhap_va_lam_moi_mang_quyen_doc_tu_ma_tran_trong_DB()
+    {
+        await using var host = await SqliteTestHost.CreateAsync();
+        var dangNhap = await TrongScope(host, a => a.DangNhapAsync("admin", SqliteTestHost.AdminMatKhau));
+
+        var claims = DocClaims(dangNhap.AccessToken);
+        Assert.Equal(["QUAN_TRI"], GiaTri(claims, TenClaim.Nhom));
+        Assert.Contains("VAI_TRO.QUAN_LY:TOAN_KHACH_SAN", GiaTri(claims, TenClaim.Quyen));
+        Assert.DoesNotContain(GiaTri(claims, TenClaim.Quyen), q => q.StartsWith("BANG_LUONG.XEM:"));
+
+        // Gỡ một quyền khỏi ma trận ⇒ có hiệu lực ở lần làm mới token kế tiếp.
+        await using (var scope = host.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var dong = await db.VaiTroQuyen.SingleAsync(x => x.VaiTroId == 1 && x.Quyen.Ma == DanhSachQuyen.DanhMucQuanLy);
+            dong.DaXoa = true;
+            await db.SaveChangesAsync();
+        }
+        var lamMoi = await TrongScope(host, a => a.LamMoiTokenAsync(dangNhap.RefreshToken));
+        Assert.DoesNotContain(GiaTri(DocClaims(lamMoi.AccessToken), TenClaim.Quyen), q => q.StartsWith("DANH_MUC.QUAN_LY:"));
+    }
+
+    [Fact]
+    public async Task Tai_khoan_bat_buoc_doi_mat_khau_nhan_token_khong_co_quyen()
+    {
+        await using var host = await SqliteTestHost.CreateAsync();
+        await using (var scope = host.CreateScope())
+        {
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<NguoiDung>>();
+            var admin = (await users.FindByNameAsync("admin"))!;
+            admin.BatBuocDoiMatKhau = true;
+            await users.UpdateAsync(admin);
+        }
+
+        var kq = await TrongScope(host, a => a.DangNhapAsync("admin", SqliteTestHost.AdminMatKhau));
+
+        var claims = DocClaims(kq.AccessToken);
+        Assert.Empty(GiaTri(claims, TenClaim.Quyen));
+        Assert.Equal(["1"], GiaTri(claims, TenClaim.BatBuocDoiMatKhau));
+    }
+
+    private static IEnumerable<Claim> DocClaims(string token) => new JsonWebTokenHandler().ReadJsonWebToken(token).Claims;
+
+    private static string[] GiaTri(IEnumerable<Claim> claims, string loai) =>
+        [.. claims.Where(c => c.Type == loai).Select(c => c.Value)];
 
     [Fact]
     public async Task Dang_nhap_sai_mat_khau_bao_loi_nghiep_vu_va_khoa_sau_5_lan()

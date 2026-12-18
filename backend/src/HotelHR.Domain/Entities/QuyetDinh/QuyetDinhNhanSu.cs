@@ -10,13 +10,15 @@ namespace HotelHR.Domain.Entities;
 /// </summary>
 public class QuyetDinhNhanSu : BaseEntity
 {
-    public required string SoQuyetDinh { get; set; }
+    /// <summary>Null khi còn nháp (sinh từ tiện ích điều chuyển / nghỉ việc) – bắt buộc khi ký.</summary>
+    public string? SoQuyetDinh { get; set; }
     public LoaiQuyetDinh Loai { get; set; }
 
     public int NhanVienId { get; set; }
     public NhanVien NhanVien { get; set; } = null!;
 
-    public DateOnly NgayKy { get; set; }
+    public DateOnly? NgayKy { get; set; }
+    /// <summary>Thôi việc: cũng là ngày nghỉ việc ghi vào hồ sơ NV.</summary>
     public DateOnly NgayHieuLuc { get; set; }
     /// <summary>Bổ nhiệm có thời hạn.</summary>
     public DateOnly? NgayHetHieuLuc { get; set; }
@@ -36,6 +38,12 @@ public class QuyetDinhNhanSu : BaseEntity
     public int? ChucVuId { get; set; }
     public ChucVu? ChucVu { get; set; }
     public bool LaKiemNhiem { get; set; }
+    public NhomLaoDong? NhomLaoDongMoi { get; set; }
+    /// <summary>Thôi việc – danh mục LY_DO_NGHI_VIEC.</summary>
+    public int? LyDoNghiViecId { get; set; }
+    public DanhMuc? LyDoNghiViec { get; set; }
+    /// <summary>Khen thưởng / kỷ luật – chỉ lưu hồ sơ (M5 mới đưa vào lương).</summary>
+    public decimal? SoTien { get; set; }
     public decimal? LuongCoBanMoi { get; set; }
     public decimal? LuongDongBaoHiemMoi { get; set; }
 
@@ -45,6 +53,10 @@ public class QuyetDinhNhanSu : BaseEntity
     /// <summary>Thời điểm áp dụng (UTC).</summary>
     public DateTime? ThoiDiemApDung { get; set; }
     public string? DuongDanBanScan { get; set; }
+    public string? TenFileBanScan { get; set; }
+    public string? LyDoHuy { get; set; }
+    /// <summary>Lỗi lần áp dụng tự động gần nhất (job) – xóa khi áp dụng thành công.</summary>
+    public string? LoiApDung { get; set; }
 
     public ICollection<QuyetDinhPhuCap> PhuCap { get; set; } = [];
 }

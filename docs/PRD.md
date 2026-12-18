@@ -1,6 +1,8 @@
 # PRD – Hệ thống Quản lý Nhân sự Khách sạn (Hotel HR)
 
-> Phiên bản: 0.2 (bổ sung tài khoản & phân quyền động, danh mục dùng chung, quyết định nhân sự, BHXH, thuế TNCN, hồ sơ kê khai) · Ngày: 2026-12-17
+> Phiên bản: 0.4 (Tuyển dụng & tiếp nhận nhân viên mới – §3.7; danh mục tỉnh thành cho nơi sinh/quê quán – §3.5) · Ngày: 2026-12-18 · Thiết kế M2 chi tiết tại [`docs/module-2/`](module-2/README.md)
+> 0.3: Module 0 – đăng nhập, điều hướng & menu theo quyền, Dashboard (chi tiết tại [`docs/module-0/`](module-0/README.md))
+> 0.2: bổ sung tài khoản & phân quyền động, danh mục dùng chung, quyết định nhân sự, BHXH, thuế TNCN, hồ sơ kê khai
 > Stack: Vue 3 + TypeScript · ASP.NET Core + HotChocolate GraphQL · EF Core (Code-First) · SQL Server
 
 ---
@@ -15,7 +17,8 @@
 ### 1.2 Phạm vi
 | Trong phạm vi (MVP) | Ngoài phạm vi (giai đoạn sau) |
 |---|---|
-| Hồ sơ nhân viên, bộ phận, chức danh, **danh mục dùng chung** | Tuyển dụng (ATS), onboarding checklist |
+| Hồ sơ nhân viên, bộ phận, chức danh, **danh mục dùng chung** (gồm **danh mục tỉnh thành**) | Onboarding checklist, đánh giá hội nhập |
+| **Tuyển dụng nội bộ**: phiếu nhu cầu tuyển dụng & phê duyệt, hồ sơ tuyển dụng (ứng viên), phỏng vấn, đề nghị tuyển dụng, **tiếp nhận ứng viên thành nhân viên** | Đăng tin lên kênh tuyển dụng bên ngoài, cổng ứng viên tự nộp hồ sơ online, thi tuyển trực tuyến, gửi thư mời tự động |
 | **Tài khoản người dùng & phân quyền động** (vai trò, quyền, phạm vi dữ liệu) | Đăng nhập một lần (SSO), xác thực 2 lớp |
 | **Quyết định nhân sự**: tiếp nhận, bổ nhiệm/miễn nhiệm, điều chuyển, thay đổi lương, khen thưởng/kỷ luật, thôi việc | Ký số quyết định |
 | Hợp đồng lao động & phụ lục | Đánh giá KPI/hiệu suất |
@@ -42,6 +45,10 @@
 | Service charge (SVC) | Phí phục vụ thu từ khách, phân bổ lại cho nhân viên theo điểm/ngày công |
 | Bảng công | Tổng hợp công, giờ, OT, nghỉ của nhân viên trong kỳ |
 | Kỳ lương | Từ ngày 01 đến ngày cuối cùng của tháng dương lịch |
+| Phiếu nhu cầu tuyển dụng | Đề xuất tuyển người của bộ phận (vị trí, số lượng, lý do, thời hạn) – phải được duyệt mới được tuyển |
+| Hồ sơ tuyển dụng | Hồ sơ của **một ứng viên** ứng tuyển vào một phiếu nhu cầu; bảng riêng, tách khỏi hồ sơ nhân viên |
+| Tiếp nhận | Bước chuyển ứng viên đã nhận việc thành nhân viên: hệ thống tự tạo hồ sơ `NhanVien` từ hồ sơ tuyển dụng |
+| Đơn vị hành chính cấp tỉnh | 34 tỉnh/thành hiện hành (từ 01/07/2025) – danh mục `TinhThanh` có lưu cả 29 tên cũ đã sáp nhập |
 
 ### 1.4 Căn cứ pháp lý – **áp dụng theo luật hiện hành** (đã chốt)
 **Thời giờ làm việc & tăng ca** (Bộ luật Lao động 2019, NĐ 145/2020):
@@ -110,6 +117,7 @@
 | Dashboard tổng quan | R | R | R (dept) | R | R | R (own) |
 | Bộ phận/Chức danh | CRUD | CRUD | R | R | R | – |
 | Hồ sơ nhân viên | R | CRUD | R (dept) | R | R | R/U hạn chế (own) |
+| Tuyển dụng (§3.7) | – | CRU + thẩm định phiếu, tiếp nhận | C/R (dept): lập phiếu nhu cầu, đánh giá phỏng vấn | – | R + **A** (duyệt phiếu, đề nghị lương vượt khung) | – |
 | Hợp đồng | R | CRUD | R (dept) | R | R | R (own) |
 | Ca & mẫu xoay vòng | CRUD | CRUD | CRUD (dept) | R | R | – |
 | Lịch phân ca | R | CRUD | CRUD (dept) | R | R | R (own) |
@@ -131,7 +139,7 @@
 Phân quyền thực thi ở tầng GraphQL bằng **policy theo mã quyền** (`[Authorize(Policy = "NHAN_VIEN.XEM")]`) + **lọc phạm vi dữ liệu** (toàn khách sạn / bộ phận / cá nhân) lấy từ `VaiTroQuyen.PhamVi` – xem §2.4.
 
 ### 2.1 Nhóm giao diện (3 nhóm)
-6 vai trò nghiệp vụ được gom thành **3 nhóm giao diện** để dựng menu, trang chủ và chặn route ở frontend. Nhóm giao diện **không thay thế** phân quyền: mọi thao tác vẫn kiểm tra theo vai trò ở backend.
+Mỗi vai trò thuộc một **nhóm giao diện** (cột `VaiTro.NhomGiaoDien`; vai trò tùy biến tự chọn nhóm khi tạo). Nhóm giao diện **chỉ quyết định bố cục Dashboard / trang chủ** (§2.3). **Menu và quyền vào route** dựa trên **mã quyền + phạm vi** (§2.4, §2.5); mọi thao tác vẫn kiểm tra theo policy mã quyền ở backend.
 
 | Nhóm (`NhomGiaoDien`) | Vai trò | Phạm vi dữ liệu mặc định trên Dashboard |
 |---|---|---|
@@ -140,27 +148,32 @@ Phân quyền thực thi ở tầng GraphQL bằng **policy theo mã quyền** (
 | `NHAN_VIEN` – Nhân viên | Nhân viên | Cá nhân |
 
 - Người có nhiều vai trò lấy nhóm **cao nhất** (Quản trị > Quản lý > Nhân viên).
-- Backend tính `nhomGiaoDien` và trả trong thông tin người dùng (`toi`, kết quả `dangNhap`) – frontend không tự suy luận.
+- Backend đọc nhóm từ bảng `VaiTro` (không ánh xạ cứng theo tên vai trò), tính `nhomGiaoDien` và trả trong thông tin người dùng (`toi`, kết quả `dangNhap`) – frontend không tự suy luận. Bảng trên là cấu hình seed của 6 vai trò hệ thống.
 
 ### 2.2 Đăng nhập & phiên làm việc
 - Đăng nhập bằng **tên đăng nhập + mật khẩu** (ASP.NET Identity). Mật khẩu tối thiểu 8 ký tự, có chữ hoa, chữ thường, chữ số.
-- Sai mật khẩu **5 lần** → khóa tài khoản **15 phút**; tài khoản bị vô hiệu hóa (`DangHoatDong = false`) không đăng nhập được.
-- **Access token** JWT hiệu lực 15 phút (claim: `sub`, `name`, `ho_ten`, `role`); **refresh token** 7 ngày, lưu dạng băm SHA-256, **xoay vòng** mỗi lần làm mới; dùng lại refresh token đã thu hồi ⇒ thu hồi toàn bộ phiên của người dùng.
-- Frontend: access token chỉ giữ trong bộ nhớ; refresh token lưu `localStorage` khi chọn *Ghi nhớ đăng nhập*, ngược lại `sessionStorage`; tự làm mới token khi hết hạn; đăng xuất thu hồi refresh token.
-- Thông báo lỗi theo mã: `DANG_NHAP_THAT_BAI`, `TAI_KHOAN_BI_KHOA`, `REFRESH_TOKEN_KHONG_HOP_LE`.
-- Sau đăng nhập chuyển về Dashboard (hoặc trang định vào trước đó); truy cập route ngoài nhóm giao diện → trang 403.
+- Sai mật khẩu **5 lần** → khóa tài khoản **15 phút**; tài khoản bị vô hiệu hóa (`DangHoatDong = false`) không đăng nhập được (báo chung `DANG_NHAP_THAT_BAI`, không lộ trạng thái tài khoản).
+- **Nhật ký đăng nhập**: mọi lần đăng nhập bằng mật khẩu (thành công/thất bại) ghi `NhatKyDangNhap` với lý do (`DANG_NHAP_THAT_BAI`, `TAI_KHOAN_BI_KHOA`, `TAI_KHOAN_VO_HIEU_HOA`), IP, User-Agent; thành công cập nhật `LanDangNhapCuoi`. Làm mới token không ghi nhật ký.
+- **Access token** JWT hiệu lực 15 phút (claim: `sub`, `name`, `ho_ten`, `role`, **`quyen`** = `MA_QUYEN:PHAM_VI` cho từng quyền, **`nhom`** = nhóm giao diện); quyền đọc lại từ DB mỗi lần phát hành token. **Refresh token** 7 ngày, lưu dạng băm SHA-256, **xoay vòng** mỗi lần làm mới; dùng lại refresh token đã thu hồi ⇒ thu hồi toàn bộ phiên của người dùng.
+- **Bắt buộc đổi mật khẩu**: tài khoản có `BatBuocDoiMatKhau = true` (mới tạo / vừa đặt lại) đăng nhập được nhưng nhận token **không mang quyền nào** (chỉ gọi được `toi`, `doiMatKhau`, `dangXuat`) và bị chuyển tới màn hình đổi mật khẩu. `doiMatKhau` kiểm tra mật khẩu cũ, chính sách mật khẩu, khác mật khẩu cũ; thành công thì tắt cờ, **thu hồi mọi refresh token** (đăng xuất thiết bị khác) và phát hành cặp token mới đủ quyền. Người dùng cũng tự đổi mật khẩu được từ menu tài khoản.
+- Frontend: access token chỉ giữ trong bộ nhớ; refresh token lưu `localStorage` khi chọn *Ghi nhớ đăng nhập*, ngược lại `sessionStorage`; F5 khôi phục phiên bằng `lamMoiToken`; tự làm mới trước khi hết hạn và khi nhận `AUTH_NOT_AUTHENTICATED` (gom request đồng thời, thử lại một lần); **làm mới tuần tự giữa các tab** (Web Locks) để không kích hoạt cơ chế phát hiện dùng lại; đăng xuất thu hồi refresh token và **đồng bộ mọi tab** (BroadcastChannel).
+- Thông báo lỗi theo mã: `DANG_NHAP_THAT_BAI`, `TAI_KHOAN_BI_KHOA`, `REFRESH_TOKEN_KHONG_HOP_LE`, `MAT_KHAU_CU_KHONG_DUNG`, `MAT_KHAU_KHONG_DAT_YEU_CAU`, `MAT_KHAU_MOI_TRUNG_CU`.
+- Sau đăng nhập chuyển về Dashboard hoặc trang định vào trước đó (`quayLai` – **chỉ chấp nhận đường dẫn nội bộ**); truy cập route không đủ quyền → trang 403 (không đăng xuất).
+- Quên mật khẩu: **không tự phục vụ** ở MVP – màn hình đăng nhập hướng dẫn liên hệ phòng Nhân sự để đặt lại (§2.4).
 
 ### 2.3 Màn hình chính – Dashboard
-Trang chủ sau đăng nhập, gồm 3 khối độc lập; dữ liệu **tự lọc theo phạm vi** ở §2.1:
+Trang chủ sau đăng nhập. Đầu trang: **lời chào** theo buổi + ngày hiện tại + **chip phạm vi** (*Toàn khách sạn* / *Bộ phận: …* / *Cá nhân*). Phạm vi dữ liệu lấy từ phạm vi của quyền `DASHBOARD.XEM` (§2.4); **bố cục** theo nhóm giao diện (§2.1). Gồm 3 khối nghiệp vụ độc lập:
 
 | Khối | Nội dung | Nhóm Nhân viên thấy |
 |---|---|---|
 | **KPI nhân sự** | Tổng NV đang làm; NV mới & nghỉ việc trong tháng (tỷ lệ nghỉ việc); số NV thử việc; cơ cấu theo bộ phận và nhóm lao động BO/Xoay ca | Thẻ cá nhân: bộ phận, chức danh, ngày vào làm, số dư phép/nghỉ bù |
 | **Cảnh báo hợp đồng** | HĐ hết hạn trong ≤ 30 ngày (§4.4); thử việc sắp kết thúc; HĐ đã hết hạn chưa xử lý; chứng chỉ bắt buộc hết hạn ≤ 30 ngày (§3.4) | HĐ & chứng chỉ của chính mình |
-| **Hàng chờ duyệt** | Đơn nghỉ, phiếu OT, đổi ca, giải trình chấm công (§6.3); bảng công chờ xác nhận (§5.6); bảng lương chờ duyệt (§7.1) – chỉ hiện mục người dùng **có quyền duyệt**, sắp theo hạn, duyệt/từ chối nhanh | "Đơn của tôi" kèm trạng thái |
+| **Hàng chờ duyệt** | Đơn nghỉ, phiếu OT, đổi ca, giải trình chấm công (§6.3); bảng công chờ xác nhận (§5.6); bảng lương chờ duyệt (§7.1); **phiếu nhu cầu tuyển dụng / đề nghị tuyển dụng chờ duyệt** (§3.7) – chỉ hiện mục người dùng **có quyền duyệt**, sắp theo hạn, duyệt/từ chối nhanh | "Đơn của tôi" kèm trạng thái |
 
-- Khối chưa có dữ liệu (phân hệ chưa triển khai) hiển thị trạng thái rỗng; lỗi một khối không ảnh hưởng các khối khác.
-- Giao diện theo chuẩn Windows 11 Fluent (skill `win11-fluent-ui`); responsive để TBP duyệt đơn trên điện thoại.
+- Hàng chờ ở chế độ **"Cần tôi duyệt"** khi người dùng có một trong các quyền duyệt (`DON.DUYET`, `DON.DUYET_CAP2`, `BANG_CONG.XAC_NHAN`, `BANG_CONG.CHOT`, `BANG_LUONG.DUYET`, `QUYET_DINH.KY`, `TUYEN_DUNG.DUYET` – bổ sung ở M2.11); chỉ có `DON.TAO` → **"Đơn của tôi"**; không có quyền nào → ẩn khối.
+- Khối bổ sung: **Cơ cấu nhân sự** (theo bộ phận, BO/Xoay ca – thanh ngang) và **Lối tắt** (thao tác hay dùng, lọc theo quyền từ cùng cấu hình menu §2.5).
+- Mỗi khối **truy vấn độc lập**, có trạng thái đang tải (skeleton), chưa triển khai (*"Dữ liệu sẽ có khi triển khai phân hệ …"*), rỗng, lỗi + *Thử lại*; lỗi một khối không ảnh hưởng các khối khác.
+- Giao diện theo chuẩn Windows 11 Fluent (skill `win11-fluent-ui`); responsive để TBP duyệt đơn trên điện thoại (mobile: TBP thấy Hàng chờ trước). Wireframe chi tiết: [module-0/01-phan-tich-ux.md](module-0/01-phan-tich-ux.md).
 - Bổ sung cảnh báo (khi M6 hoàn thành): biến động BHXH chưa đưa vào hồ sơ trong tháng; hạn nộp tờ khai thuế/quyết toán; quyết định đã ký chờ áp dụng.
 
 ### 2.4 Tài khoản & phân quyền động
@@ -175,11 +188,31 @@ Trang chủ sau đăng nhập, gồm 3 khối độc lập; dữ liệu **tự l
 - Admin tạo thêm **vai trò tùy biến** (vd. "Giám sát buồng phòng"), chọn nhóm giao diện (§2.1) và tập quyền.
 
 **Quyền (`Quyen`) & ma trận (`VaiTroQuyen`)**
-- Danh mục quyền **cố định trong code** (mã dạng `PHAN_HE.HANH_DONG`, seed theo Id; hiện 44 quyền), nhóm theo phân hệ; quyền có cờ `CoPhamVi` mới được chọn phạm vi.
+- Danh mục quyền **cố định trong code** (mã dạng `PHAN_HE.HANH_DONG`, seed theo Id; hiện 44 quyền, M2.11 thêm 4 quyền tuyển dụng Id 45–48 – §3.7), nhóm theo phân hệ; quyền có cờ `CoPhamVi` mới được chọn phạm vi.
 - Mỗi cặp (vai trò, quyền) có **phạm vi dữ liệu**: `ToanKhachSan` · `BoPhan` (bộ phận của người dùng) · `CaNhan` (dữ liệu của chính mình).
 - Người nhiều vai trò: hợp các quyền, lấy **phạm vi rộng nhất**.
-- Thay đổi ma trận có hiệu lực ở **lần làm mới token kế tiếp** (≤ 15 phút); mọi thay đổi ghi audit log.
-- Lỗi: `KHONG_DU_QUYEN`, `KHONG_THE_GO_QUYEN_QUAN_TRI`, `VAI_TRO_HE_THONG_KHONG_XOA_DUOC`.
+- **Khuyến nghị vận hành**: tài khoản của người là nhân viên khách sạn luôn có vai trò `NhanVien` **cộng thêm** vai trò quản lý (vd. TBP = `TruongBoPhan` + `NhanVien`) để giữ quyền self-service (phiếu lương, đơn của tôi…) – vai trò `TruongBoPhan` đơn lẻ không có `PHIEU_LUONG.XEM`.
+- Quyền và phạm vi được đưa vào access token (§2.2) và trả cho frontend qua `toi { quyen { ma phamVi } }` để dựng menu (§2.5). Thay đổi ma trận có hiệu lực ở **lần làm mới token kế tiếp** (≤ 15 phút); mọi thay đổi ghi audit log.
+- Backend kiểm tra bằng **policy trùng tên mã quyền** (`[Authorize(Policy = "NHAN_VIEN.XEM")]`); lọc phạm vi dữ liệu do service thực hiện theo phạm vi của quyền tương ứng.
+- Lỗi: `KHONG_DU_QUYEN`, `KHONG_THE_GO_QUYEN_QUAN_TRI`, `VAI_TRO_HE_THONG_KHONG_XOA_DUOC`; đổi mật khẩu: `MAT_KHAU_CU_KHONG_DUNG`, `MAT_KHAU_KHONG_DAT_YEU_CAU`, `MAT_KHAU_MOI_TRUNG_CU`.
+
+### 2.5 Cấu trúc điều hướng & menu
+Khung ứng dụng theo bố cục Windows 11 Settings: **title bar** (logo, tên khách sạn, giao diện Sáng/Tối, menu tài khoản) + **sidebar** 260px có ô tìm nhanh + vùng nội dung cuộn độc lập. Chi tiết: [module-0/02-cau-truc-menu.md](module-0/02-cau-truc-menu.md).
+
+| Nhóm menu | Mục (quyền cần có) |
+|---|---|
+| *(đầu)* | Tổng quan (`DASHBOARD.XEM`) |
+| Cá nhân – chỉ khi tài khoản liên kết hồ sơ NV | Hồ sơ của tôi · Lịch của tôi · Công của tôi · Đơn của tôi (`DON.TAO`) · Phiếu lương (`PHIEU_LUONG.XEM`) |
+| Nhân sự | Nhân viên (`NHAN_VIEN.XEM` ≥ bộ phận) · **Tuyển dụng** (`TUYEN_DUNG.XEM` ≥ bộ phận) · Tổ chức (`TO_CHUC.XEM`) · Quyết định nhân sự (`QUYET_DINH.XEM` ≥ bộ phận) · Hợp đồng (`HOP_DONG.XEM` ≥ bộ phận) |
+| Ca & chấm công | Ca & mẫu xoay vòng (`CA.XEM`) · Lịch phân ca (`LICH.XEM` ≥ bộ phận) · Chấm công (`CHAM_CONG.XEM` ≥ bộ phận) · Bảng công (`BANG_CONG.XEM`) |
+| Đơn từ | Duyệt đơn (`DON.DUYET` hoặc `DON.DUYET_CAP2`), badge số đơn chờ |
+| Lương & phúc lợi | Bảng lương (`BANG_LUONG.XEM`) · BHXH (`BAO_HIEM.XEM` toàn KS) · Thuế TNCN (`THUE.XEM` toàn KS) · Hồ sơ kê khai (`BAO_HIEM.QUAN_LY` hoặc `THUE.QUAN_LY`) |
+| Hệ thống *(cụm cuối sidebar)* | Tài khoản (`TAI_KHOAN.XEM`) · Vai trò & phân quyền (`VAI_TRO.QUAN_LY`) · Danh mục (`DANH_MUC.QUAN_LY`) · Cấu hình (`CAU_HINH.XEM`) · Thông tin hệ thống (nhóm Quản trị) |
+
+- **Một cấu hình menu duy nhất** ở frontend dùng chung cho sidebar, tìm kiếm, khối Lối tắt và route guard – menu và quyền truy cập không thể lệch nhau.
+- Mục không đủ quyền **không hiển thị**; nhóm không còn mục thì ẩn tiêu đề nhóm.
+- Mục của phân hệ chưa triển khai hiển thị **"Sắp có"** (mờ, tooltip giai đoạn), mở trang giới thiệu; có thể ẩn hoàn toàn bằng cấu hình khi demo.
+- Tìm nhanh không dấu (`Ctrl+K`); mục đang mở có vạch chỉ báo accent; responsive: ≥ 1280px sidebar đầy đủ · 768–1279px thanh icon · < 768px drawer.
 
 ---
 
@@ -209,7 +242,8 @@ Trang chủ sau đăng nhập, gồm 3 khối độc lập; dữ liệu **tự l
 | Nhóm | Trường |
 |---|---|
 | Định danh | Mã NV (tự sinh `NV000123`), họ tên, giới tính, ngày sinh, ảnh |
-| Nhân thân | **Dân tộc, tôn giáo, quốc tịch** (mặc định Việt Nam), **trình độ học vấn** – chọn từ danh mục §3.5; **tình trạng hôn nhân** (độc thân / đã kết hôn / ly hôn / góa); **quê quán** |
+| Nhân thân | **Dân tộc, tôn giáo, quốc tịch** (mặc định Việt Nam), **trình độ học vấn** – chọn từ danh mục §3.5; **tình trạng hôn nhân** (độc thân / đã kết hôn / ly hôn / góa); **nơi sinh** và **quê quán** = tỉnh/thành chọn từ danh mục `TinhThanh` (§3.5) + chi tiết xã/phường (văn bản, tùy chọn) |
+| Nguồn tuyển dụng | Liên kết hồ sơ tuyển dụng gốc (§3.7), nguồn ứng tuyển, phiếu nhu cầu – **chỉ đọc**; trống với NV nhập trực tiếp |
 | Giấy tờ | CCCD (số, ngày cấp, nơi cấp), mã số thuế cá nhân |
 | Bảo hiểm & thuế | **Mã số BHXH** (10 số, duy nhất), **nơi đăng ký KCB ban đầu** (mã, tên), ngày tham gia BHXH, **trạng thái tham gia BH** (chưa tham gia / đang đóng / tạm dừng / đã báo giảm – hệ thống tự cập nhật theo §7.5), **tình trạng cư trú thuế** (cư trú / không cư trú), **đoàn viên công đoàn** |
 | Liên hệ | SĐT, email, địa chỉ thường trú/tạm trú, liên hệ khẩn cấp |
@@ -225,6 +259,8 @@ Trang chủ sau đăng nhập, gồm 3 khối độc lập; dữ liệu **tự l
 
 ### 3.4 Quy tắc nghiệp vụ
 - Mã NV, CCCD, MST, mã số BHXH là duy nhất.
+- **Hai đường tạo hồ sơ NV**: (1) **tiếp nhận ứng viên** từ quy trình tuyển dụng (§3.7) – đường chuẩn cho nhân viên mới; (2) **tạo trực tiếp** (`taoNhanVien`) – dành cho khởi tạo dữ liệu nhân viên hiện hữu, import, hoặc trường hợp đặc biệt (cần quyền `NHAN_VIEN.TAO`, ghi audit lý do).
+- Nơi sinh/quê quán: NV quốc tịch Việt Nam bắt buộc chọn tỉnh/thành khi tiếp nhận; sinh ở nước ngoài thì để trống tỉnh/thành và ghi chi tiết (tên quốc gia/thành phố).
 - **Nhóm lao động** quyết định: giờ chuẩn/tuần (40h hay 48h), cách tính ngày công chuẩn, ngày nghỉ hằng tuần (T7–CN cố định với BO; ngày OFF theo lịch với Xoay ca), quyền hưởng service charge. Đổi nhóm lao động phải ghi `LichSuCongTac` với ngày hiệu lực (tính lương tách theo đoạn ngày nếu đổi giữa tháng).
 - Nhân viên BO không cần phân ca xoay vòng: hệ thống tự sinh lịch hành chính (ca HC 08:00–17:00, T2–T6).
 - Bếp/F&B: cảnh báo nếu chứng chỉ ATTP/giấy khám sức khỏe hết hạn trong ≤ 30 ngày; **không cho phân ca** nếu đã hết hạn (cấu hình bật/tắt).
@@ -243,6 +279,16 @@ Trang chủ sau đăng nhập, gồm 3 khối độc lập; dữ liệu **tự l
 | `QUAN_HE_GIA_DINH` | Cha, mẹ, vợ, chồng, con… (dùng cho người phụ thuộc) | 11 |
 | `NGAN_HANG` | Ngân hàng phổ biến (mã theo chuẩn VietQR) | 18 |
 | `LY_DO_NGHI_VIEC` | Hết HĐ, đơn phương, kỷ luật, nghỉ hưu… | 12 |
+| `NGUON_TUYEN_DUNG` *(M2.11)* | Website khách sạn, trang tuyển dụng trực tuyến, mạng xã hội, giới thiệu nội bộ, trường đào tạo/thực tập, trung tâm dịch vụ việc làm, công ty cung ứng nhân sự, ứng viên tự đến, khác | 9 |
+| `LY_DO_KHONG_TUYEN` *(M2.11)* | Không đạt chuyên môn, không đạt ngoại ngữ, không phù hợp thái độ/văn hóa, lương không phù hợp, không đến phỏng vấn, từ chối đề nghị, ứng viên rút hồ sơ, không đạt sức khỏe, đã đủ chỉ tiêu, khác | 10 |
+| `TIEU_CHI_PHONG_VAN` *(M2.11, §11.2 #13)* | Chuyên môn / tay nghề, giao tiếp & thái độ phục vụ, ngoại ngữ, kinh nghiệm, tác phong & ngoại hình, phù hợp văn hóa khách sạn (chấm 1–5) | 6 |
+
+- **Danh mục tỉnh thành (`TinhThanh`) – bảng riêng** (không dùng bảng chung vì cần quan hệ sáp nhập):
+  - Thuộc tính: mã đơn vị hành chính (theo danh mục thống kê), tên, loại (tỉnh / thành phố trực thuộc TW), **còn hiệu lực**, ngày hết hiệu lực, **sáp nhập vào** (`SapNhapVaoId` – tự tham chiếu tới đơn vị hiện hành), thứ tự.
+  - Seed **63 bản ghi**: **34 đơn vị hiện hành** (sau sắp xếp từ 01/07/2025) + **29 tên cũ đã sáp nhập** (`ConHieuLuc = false`, trỏ `SapNhapVaoId` tới đơn vị mới).
+  - Ô chọn mặc định chỉ hiện 34 đơn vị hiện hành; **nơi sinh / quê quán** cho phép bật "gồm tên cũ" để ghi đúng như trên giấy tờ (hiển thị *"Hà Giang (nay là Tuyên Quang)"*). Báo cáo thống kê luôn quy về đơn vị hiện hành qua `SapNhapVaoId`.
+  - Admin/HR chỉ được thêm/sửa tên khi có văn bản thay đổi địa giới; không xóa đơn vị đang được tham chiếu.
+  - Dùng cho: nơi sinh, quê quán (NV và hồ sơ tuyển dụng); về sau có thể dùng cho nơi cấp CCCD và địa chỉ (§11.2).
 
 - Mục đang được tham chiếu **không xóa được** – chỉ ngừng hoạt động (ẩn khỏi danh sách chọn, dữ liệu cũ giữ nguyên). Service kiểm tra FK trỏ **đúng loại** danh mục (vd. `DanTocId` phải thuộc `DAN_TOC`).
 - Danh mục có cấu trúc nghiệp vụ riêng (bộ phận, chức danh, cấp bậc, **chức vụ**, loại phụ cấp, ca, ngày lễ, khoản lương) vẫn là bảng riêng.
@@ -252,7 +298,7 @@ Trang chủ sau đăng nhập, gồm 3 khối độc lập; dữ liệu **tự l
 
 | Loại (`LoaiQuyetDinh`) | Giá trị mới mang theo | Hiệu ứng khi áp dụng |
 |---|---|---|
-| Tiếp nhận | Bộ phận, chức danh, cấp bậc | Lịch sử công tác |
+| Tiếp nhận | Bộ phận, chức danh, cấp bậc | Lịch sử công tác. **Sinh tự động ở trạng thái `Nhap`** khi tiếp nhận ứng viên (§3.7) |
 | **Bổ nhiệm** | Chức vụ, bộ phận, kiêm nhiệm?, lương/phụ cấp mới, hết hiệu lực (nếu có thời hạn) | Mở nhiệm kỳ; phụ lục HĐ + phụ cấp chức vụ; biến động BHXH điều chỉnh (nếu đổi lương đóng BH) |
 | **Miễn nhiệm** | Chức vụ | Đóng nhiệm kỳ; phụ cấp chức vụ về 0; biến động BHXH điều chỉnh |
 | Điều chuyển | Bộ phận, chức danh, cấp bậc | Lịch sử công tác; phụ lục (nếu đổi chức danh/lương) |
@@ -270,6 +316,109 @@ Trang chủ sau đăng nhập, gồm 3 khối độc lập; dữ liệu **tự l
   - Không có hai nhiệm kỳ chính cùng chức vụ, cùng bộ phận chồng thời gian (Trưởng bộ phận là duy nhất).
   - Không áp dụng quyết định có ngày hiệu lực thuộc **kỳ lương đã khóa** (`KY_LUONG_DA_KHOA`) – lập quyết định điều chỉnh ở kỳ sau.
   - Lỗi: `SO_QUYET_DINH_DA_TON_TAI`, `QUYET_DINH_CHUA_KY`, `TRUNG_NHIEM_KY_CHUC_VU`.
+
+### 3.7 Tuyển dụng & tiếp nhận nhân viên mới
+**Mục tiêu**: mọi nhân viên mới xuất phát từ một **nhu cầu đã được duyệt**; thông tin ứng viên nhập **một lần** từ lúc lập hồ sơ và **tự chuyển thành hồ sơ nhân viên** khi nhận việc – HR không phải nhập lại.
+
+**Tác nhân**: TBP (đề xuất nhu cầu, phỏng vấn chuyên môn) · HR (thẩm định, quản lý hồ sơ, phỏng vấn, đề nghị, tiếp nhận) · GM (phê duyệt) · người phỏng vấn được phân công (ghi đánh giá).
+
+#### 3.7.1 Quy trình tổng thể
+```mermaid
+flowchart LR
+    A[TBP/HR lập phiếu nhu cầu] --> B{HR thẩm định}
+    B -- Trả lại --> A
+    B -- Đạt --> C{GM phê duyệt}
+    C -- Từ chối --> X[Phiếu bị từ chối]
+    C -- Duyệt --> D[Phiếu đang tuyển]
+    D --> E[Lập hồ sơ tuyển dụng<br/>cho từng ứng viên]
+    E --> F[Sàng lọc → Phỏng vấn 1..n vòng]
+    F --> G[Đề nghị tuyển dụng<br/>lương, ngày vào làm]
+    G -- Ứng viên đồng ý --> H[Bổ sung thông tin nhận việc]
+    H --> I[[Tiếp nhận: tự tạo NhanVien<br/>+ quyết định tiếp nhận nháp]]
+    I --> J{Đủ số lượng?}
+    J -- Có --> K[Phiếu hoàn thành]
+    J -- Chưa --> E
+```
+
+#### 3.7.2 Phiếu nhu cầu tuyển dụng (`PhieuNhuCauTuyenDung`)
+| Nhóm | Trường |
+|---|---|
+| Định danh | Số phiếu tự sinh (`YCTD-2026-0001`), ngày lập, người đề xuất |
+| Vị trí | Bộ phận, chức danh, cấp bậc dự kiến, **số lượng cần tuyển**, loại hình (toàn thời gian / bán thời gian / thời vụ), nhóm lao động (gợi ý từ bộ phận) |
+| Lý do (`LyDoTuyenDung`) | `ThayThe` (kèm NV nghỉ việc được thay) · `BoSungNhanLuc` · `ViTriMoi` · `ThoiVu` (mùa cao điểm/tiệc – kèm thời gian cần) |
+| Yêu cầu | Mô tả công việc, trình độ, kinh nghiệm, ngoại ngữ, chứng chỉ bắt buộc (vd. ATTP cho Bếp/F&B); **không** có điều kiện loại trừ theo giới tính/độ tuổi (chống phân biệt đối xử) |
+| Ngân sách & thời hạn | Mức lương dự kiến từ–đến (đối chiếu khung lương cấp bậc §3.2), **ngày cần có người** |
+| Theo dõi | Số đã tiếp nhận / số cần tuyển, danh sách hồ sơ tuyển dụng, lịch sử xử lý |
+
+- Vòng đời: `Nhap` → `ChoThamDinh` (gửi) → `ChoDuyet` (HR đạt) → `DangTuyen` (GM duyệt) → `HoanThanh` (tự động khi đủ số lượng, hoặc HR đóng sớm). Nhánh phụ: **trả lại** (về `Nhap`, bắt buộc ý kiến) · `TuChoi` (HR/GM, bắt buộc lý do) · `TamDung` ⇄ `DangTuyen` · `DaHuy` (người lập, khi chưa có ứng viên được tiếp nhận).
+- Khi thẩm định, hệ thống hiển thị cho HR: số NV đang làm của bộ phận theo chức danh, số đang tuyển ở phiếu khác, NV sắp nghỉ việc/hết HĐ.
+- TBP chỉ lập phiếu cho **bộ phận mình**; HR lập được cho mọi bộ phận (khi đó bỏ qua bước thẩm định).
+- Mọi chuyển trạng thái của phiếu và hồ sơ ghi `LichSuXuLyTuyenDung` (người, thời điểm, hành động, ý kiến).
+
+#### 3.7.3 Hồ sơ tuyển dụng (`HoSoTuyenDung`) – bảng riêng
+Hồ sơ của **một ứng viên** cho **một phiếu nhu cầu**, tách khỏi `NhanVien` để không lẫn vào danh sách nhân viên, KPI, phạm vi dữ liệu; lưu được cả ứng viên không trúng tuyển; áp chính sách lưu giữ dữ liệu riêng.
+
+| Nhóm | Trường | Bắt buộc khi |
+|---|---|---|
+| Ứng tuyển | Mã hồ sơ tự sinh (`UV000123`), phiếu nhu cầu, ngày nộp, **nguồn ứng tuyển** (danh mục `NGUON_TUYEN_DUNG`), người giới thiệu (NV – nếu giới thiệu nội bộ), lương mong muốn, ngày có thể đi làm, CV & tệp đính kèm, **đồng ý xử lý dữ liệu cá nhân** (cờ + ngày) | Lập hồ sơ |
+| Thông tin cá nhân ban đầu | Họ tên, giới tính, ngày sinh, **nơi sinh** và **quê quán** (`TinhThanh` + chi tiết), quốc tịch, SĐT, email, địa chỉ liên hệ, trình độ học vấn, chuyên ngành, kinh nghiệm, ngoại ngữ, chứng chỉ (loại, số, ngày cấp, ngày hết hạn) | Họ tên, ngày sinh, SĐT khi lập; còn lại trước phỏng vấn |
+| Thông tin nhận việc | CCCD (số, ngày cấp, nơi cấp), dân tộc, tôn giáo, tình trạng hôn nhân, địa chỉ thường trú/tạm trú, MST cá nhân, mã số BHXH (nếu đã có), ngân hàng & số tài khoản, liên hệ khẩn cấp, ảnh, giấy khám sức khỏe | Trước khi **tiếp nhận** |
+| Kết quả | Các vòng phỏng vấn, đề nghị tuyển dụng, lý do không tuyển, `NhanVienId` sau khi tiếp nhận | – |
+
+- **Phỏng vấn** (`PhongVanUngVien`): vòng (1, 2…), thời gian, hình thức (trực tiếp / trực tuyến / **thực hành tay nghề** – vd. bếp nấu thử, lễ tân đóng vai), người phỏng vấn (NV), kết quả (`Dat` / `KhongDat` / `CanNhac`), điểm theo tiêu chí, nhận xét. Người được phân công phỏng vấn ghi được đánh giá của mình dù không có `TUYEN_DUNG.QUAN_LY`.
+- **Đề nghị tuyển dụng** (offer): chức danh, cấp bậc, lương thử việc & chính thức, thời gian thử việc (theo §4.1), ngày vào làm dự kiến, hạn phản hồi. Lương đề nghị **vượt khung cấp bậc** (§3.2) hoặc vượt mức dự kiến của phiếu → phải được GM duyệt (`TUYEN_DUNG.DUYET`) trước khi gửi ứng viên.
+- Trạng thái hồ sơ (`TrangThaiHoSoTuyenDung`):
+
+```mermaid
+stateDiagram-v2
+    [*] --> Moi
+    Moi --> SangLoc
+    SangLoc --> PhongVan
+    PhongVan --> PhongVan: vòng tiếp theo
+    PhongVan --> DeNghi
+    DeNghi --> NhanViec: ứng viên đồng ý
+    NhanViec --> DaTiepNhan: tiếp nhận
+    DaTiepNhan --> NhanViec: hủy tiếp nhận
+    Moi --> KhongTuyen
+    SangLoc --> KhongTuyen
+    PhongVan --> KhongTuyen
+    DeNghi --> KhongTuyen: từ chối đề nghị
+    NhanViec --> KhongTuyen: không đến nhận việc
+    DaTiepNhan --> [*]
+    KhongTuyen --> [*]
+```
+
+- `KhongTuyen` bắt buộc lý do (danh mục `LY_DO_KHONG_TUYEN`). Ứng viên phù hợp vị trí khác → **sao chép sang phiếu nhu cầu khác** đang tuyển (hồ sơ mới liên kết hồ sơ cũ, không nhập lại).
+- Chỉ thêm hồ sơ vào phiếu ở trạng thái `DangTuyen`. Mọi hồ sơ đều gắn một phiếu nhu cầu – **không có kho ứng viên dự trữ** (§11.2 #11).
+- **Kiểm tra trùng** theo CCCD, SĐT, email khi lập và khi nhận việc: trùng NV **đang làm** → chặn (`UNG_VIEN_DANG_LA_NHAN_VIEN`); trùng NV **đã nghỉ việc** → cảnh báo *tái tuyển*, khi tiếp nhận sẽ **dùng lại hồ sơ NV cũ** (§3.7.4); trùng hồ sơ tuyển dụng khác → hiện lịch sử ứng tuyển trước đó.
+
+#### 3.7.4 Tiếp nhận ứng viên → hồ sơ nhân viên (tự động)
+HR bấm **Tiếp nhận** trên hồ sơ ở trạng thái `NhanViec`, xác nhận lại form công việc (điền sẵn từ đề nghị tuyển dụng), hệ thống chạy **một transaction**:
+1. Kiểm tra đủ các trường bắt buộc nhóm *Thông tin nhận việc* và không trùng CCCD / MST / mã BHXH với NV khác – thiếu thì trả **danh sách trường còn thiếu** (`THIEU_THONG_TIN_TIEP_NHAN`).
+2. Tạo `NhanVien`: sinh mã NV; **sao chép toàn bộ** thông tin cá nhân + nhận việc; thông tin công việc: bộ phận, chức danh, cấp bậc, quản lý trực tiếp, ngày vào làm, loại hình, nhóm lao động (mặc định theo bộ phận); trạng thái `ThuViec` (hoặc `ChinhThuc` nếu đề nghị không có thử việc); lưu liên kết `HoSoTuyenDungId`.
+3. Chuyển chứng chỉ → `ChungChi`; tệp đính kèm (CV, bằng cấp, giấy khám sức khỏe) → `TaiLieu` của NV.
+4. Sinh **quyết định tiếp nhận** ở trạng thái `Nhap` (§3.6) – ký và áp dụng xong mới ghi `LichSuCongTac`.
+5. Từ M3: sinh **HĐ thử việc** (hoặc HĐ chính thức) **nháp** theo lương đề nghị (§4.1); kích hoạt HĐ mới sinh biến động BHXH (§4.4).
+6. Hồ sơ tuyển dụng → `DaTiepNhan`, gắn `NhanVienId`; tăng số đã tiếp nhận của phiếu, đủ số lượng → phiếu `HoanThanh`.
+7. Gợi ý tạo **tài khoản** cho NV (§2.4) – không tự tạo.
+
+- **Tái tuyển** (CCCD trùng NV `DaNghiViec`): thay bước 2 bằng **cập nhật hồ sơ NV cũ** – giữ mã NV và lịch sử, ghi đè thông tin cá nhân mới, ngày vào làm mới, xóa ngày/lý do nghỉ việc, trạng thái `ThuViec`/`ChinhThuc`; ghi `LichSuCongTac` loại `TaiTuyen`; tài khoản cũ (nếu có) được **gợi ý mở lại** kèm bắt buộc đổi mật khẩu.
+
+- **Hủy tiếp nhận** (ứng viên không đến nhận việc): chỉ khi quyết định tiếp nhận chưa áp dụng, HĐ chưa hiệu lực, NV chưa có dữ liệu công/lương → xóa mềm NV vừa tạo, hủy quyết định/HĐ nháp, hồ sơ về `NhanViec`. Ngược lại báo `KHONG_THE_HUY_TIEP_NHAN` → xử lý bằng quy trình nghỉ việc (§3.3).
+- Sau tiếp nhận, hồ sơ tuyển dụng **khóa sửa**; dữ liệu nhân sự từ đó sửa trên hồ sơ NV (không đồng bộ ngược).
+
+#### 3.7.5 Quyền, lưu giữ dữ liệu, báo cáo & lỗi
+| Mã quyền (Id) | Ý nghĩa | Có phạm vi | Seed mặc định |
+|---|---|---|---|
+| `TUYEN_DUNG.XEM` (45) | Xem phiếu nhu cầu, hồ sơ tuyển dụng | ✅ | HR, GM: toàn KS · TBP: bộ phận |
+| `TUYEN_DUNG.DE_XUAT` (46) | Lập, sửa, gửi phiếu nhu cầu | ✅ | HR: toàn KS · TBP: bộ phận |
+| `TUYEN_DUNG.QUAN_LY` (47) | Thẩm định phiếu; lập/xử lý hồ sơ, phỏng vấn, đề nghị; tiếp nhận / hủy tiếp nhận | ❌ | HR |
+| `TUYEN_DUNG.DUYET` (48) | Duyệt/từ chối phiếu nhu cầu; duyệt đề nghị lương vượt khung | ❌ | GM |
+
+- TBP xem hồ sơ ứng viên bộ phận mình nhưng **ẩn** CCCD, MST, tài khoản ngân hàng (§10).
+- **Lưu giữ dữ liệu ứng viên**: chỉ lưu khi có cờ đồng ý xử lý dữ liệu cá nhân (theo quy định bảo vệ dữ liệu cá nhân hiện hành). Hồ sơ **không trúng tuyển** giữ tối đa N tháng (tham số `ThamSoHeThong`, mặc định 12) rồi **ẩn danh hóa** (xóa CCCD, SĐT, email, địa chỉ, tệp đính kèm; giữ số liệu thống kê nguồn/kết quả); ứng viên yêu cầu xóa → ẩn danh ngay.
+- Báo cáo cho HR: số phiếu đang tuyển & số vị trí còn thiếu, phễu tuyển dụng theo trạng thái, thời gian tuyển trung bình (duyệt phiếu → tiếp nhận), tỷ lệ trúng tuyển theo nguồn ứng tuyển.
+- Lỗi: `PHIEU_NHU_CAU_KHONG_DANG_TUYEN`, `PHIEU_NHU_CAU_DA_DU_SO_LUONG`, `CHUYEN_TRANG_THAI_KHONG_HOP_LE`, `LUONG_DE_NGHI_CAN_DUYET`, `CHUA_DONG_Y_XU_LY_DU_LIEU`, `UNG_VIEN_DANG_LA_NHAN_VIEN`, `CCCD_DA_TON_TAI`, `THIEU_THONG_TIN_TIEP_NHAN`, `KHONG_THE_HUY_TIEP_NHAN`.
 
 ---
 
@@ -569,6 +718,19 @@ erDiagram
     LoaiDanhMuc ||--o{ DanhMuc : gom
     DanhMuc ||--o{ NhanVien : "dan toc, ton giao, quoc tich, hoc van, ngan hang, ly do nghi"
     DanhMuc ||--o{ NguoiPhuThuoc : "quan he"
+    TinhThanh |o--o{ TinhThanh : "sap nhap vao"
+    TinhThanh |o--o{ NhanVien : "noi sinh, que quan"
+    TinhThanh |o--o{ HoSoTuyenDung : "noi sinh, que quan"
+
+    BoPhan ||--o{ PhieuNhuCauTuyenDung : "de xuat"
+    ChucDanh ||--o{ PhieuNhuCauTuyenDung : "vi tri"
+    PhieuNhuCauTuyenDung ||--o{ HoSoTuyenDung : "ung tuyen"
+    DanhMuc ||--o{ HoSoTuyenDung : "nguon, ly do khong tuyen"
+    HoSoTuyenDung ||--o{ PhongVanUngVien : "phong van"
+    HoSoTuyenDung ||--o{ LichSuXuLyTuyenDung : "lich su"
+    PhieuNhuCauTuyenDung ||--o{ LichSuXuLyTuyenDung : "lich su"
+    HoSoTuyenDung |o--o| NhanVien : "tiep nhan thanh"
+    HoSoTuyenDung |o--o| QuyetDinhNhanSu : "QD tiep nhan"
     BoPhan ||--o{ BoPhan : "cha-con"
     BoPhan ||--o{ ChucDanh : co
     BoPhan ||--o{ NhanVien : gom
@@ -650,7 +812,7 @@ erDiagram
 - **Kiểu ngày giờ** (tránh mismatch FE/BE):
   | C# | GraphQL | Frontend TS |
   |---|---|---|
-  | `DateOnly` | `Date` (`"2026-12-17"`) | `string` (không `new Date()` để tránh lệch múi giờ) |
+  | `DateOnly` | `Date` (`"2026-12-17"`; HotChocolate 16 đặt tên scalar là **`LocalDate`** – FE khai báo theo tên này) | `string` (không `new Date()` để tránh lệch múi giờ) |
   | `DateTime` / `DateTimeOffset` | `DateTime` (ISO 8601 có offset) | `string` → parse khi hiển thị |
   | `TimeOnly` | `LocalTime` (`"06:00:00"`) | `string` |
   | `decimal` | `Decimal` | `number` (hiển thị qua formatter) |
@@ -659,10 +821,11 @@ erDiagram
 ### 9.2 Danh sách chính
 | Phân hệ | Query | Mutation |
 |---|---|---|
-| Hệ thống & xác thực | `phienBanHeThong`, `toi` (gồm `vaiTro`, `nhomGiaoDien`) | `dangNhap`, `lamMoiToken`, `dangXuat` |
+| Hệ thống & xác thực | `phienBanHeThong`, `toi` (gồm `vaiTro`, `vaiTroHienThi`, `nhomGiaoDien`, `quyen { ma phamVi }`, `batBuocDoiMatKhau`, `nhanVienId`, `tenBoPhan`) | `dangNhap`, `lamMoiToken`, `dangXuat`, `doiMatKhau` |
 | Dashboard | `tongQuanDashboard { kpiNhanSu, canhBaoHopDong, hangChoDuyet }` | – |
 | Bộ phận | `danhSachBoPhan`, `cayBoPhan`, `danhSachChucDanh` | `taoBoPhan`, `capNhatBoPhan`, `taoChucDanh` |
 | Nhân viên | `danhSachNhanVien`, `chiTietNhanVien`, `hoSoCuaToi`, `chungChiSapHetHan` | `taoNhanVien`, `capNhatNhanVien`, `dieuChuyenNhanVien`, `choNghiViec`, `themNguoiPhuThuoc` |
+| Tuyển dụng | `danhSachPhieuNhuCauTuyenDung`, `chiTietPhieuNhuCauTuyenDung`, `danhSachHoSoTuyenDung` (lọc theo phiếu/trạng thái), `chiTietHoSoTuyenDung`, `kiemTraTrungUngVien(soCCCD, soDienThoai, email)`, `baoCaoTuyenDung` | `taoPhieuNhuCauTuyenDung`, `capNhatPhieuNhuCauTuyenDung`, `guiPhieuNhuCauTuyenDung`, `thamDinhPhieuNhuCauTuyenDung`, `duyetPhieuNhuCauTuyenDung`, `tuChoiPhieuNhuCauTuyenDung`, `dongPhieuNhuCauTuyenDung`, `taoHoSoTuyenDung`, `capNhatHoSoTuyenDung`, `chuyenTrangThaiHoSoTuyenDung`, `datLichPhongVan`, `ghiKetQuaPhongVan`, `taoDeNghiTuyenDung`, `duyetDeNghiTuyenDung`, `ghiNhanPhanHoiDeNghi`, `tiepNhanUngVien`, `huyTiepNhanUngVien` |
 | Hợp đồng | `danhSachHopDong`, `hopDongSapHetHan`, `luongApDungTheoNgay` | `taoHopDongLaoDong`, `kichHoatHopDong`, `taoPhuLucHopDong`, `chamDutHopDong` |
 | Ca & lịch | `danhSachCa`, `danhSachMauXoayVong`, `lichLamViecBoPhan(boPhanId, tuNgay, denNgay)`, `lichCuaToi`, `kiemTraDinhBien` | `taoCa`, `taoMauXoayVong`, `ganKipNhanVien`, `sinhLichTheoMau`, `phanCaNhanVien`, `congBoLich`, `deNghiDoiCa`, `duyetDoiCa` |
 | Chấm công | `bangChamCongNgay`, `bangCongThang`, `congCuaToi` | `importLogChamCong`, `nhapChamCongThuCong`, `xacNhanBangCongBoPhan`, `chotBangCong`, `moKhoaBangCong` |
@@ -670,7 +833,7 @@ erDiagram
 | Lương | `danhSachKyLuong`, `bangLuong(kyLuongId)`, `phieuLuongCuaToi`, `baoCaoQuyLuong` | `taoKyLuong`, `nhapBienDongLuong`, `tinhLuongThang`, `duyetBangLuong`, `khoaBangLuong`, `xuatFileChiTra` |
 | Cấu hình | `thamSoHeThong`, `bieuThueTNCN`, `danhSachNgayLe` | `capNhatThamSo`, `capNhatBieuThue`, `taoNgayLe` |
 | Tài khoản & phân quyền | `danhSachTaiKhoan`, `danhSachVaiTro`, `danhSachQuyen`, `maTranQuyen(vaiTroId)`, `nhatKyDangNhap` | `taoTaiKhoan`, `capNhatTaiKhoan`, `khoaTaiKhoan`, `moKhoaTaiKhoan`, `datLaiMatKhau`, `doiMatKhau`, `ganVaiTro`, `taoVaiTro`, `capNhatVaiTro`, `capNhatQuyenVaiTro` |
-| Danh mục | `danhSachLoaiDanhMuc`, `danhMucTheoLoai(maLoai)` | `taoDanhMuc`, `capNhatDanhMuc`, `ngungDanhMuc` |
+| Danh mục | `danhSachLoaiDanhMuc`, `danhMucTheoLoai(maLoai)`, `danhSachTinhThanh(baoGomDaSapNhap)` | `taoDanhMuc`, `capNhatDanhMuc`, `ngungDanhMuc`, `capNhatTinhThanh` |
 | Quyết định & chức vụ | `danhSachQuyetDinh`, `chiTietQuyetDinh`, `danhSachChucVu`, `nhiemKyChucVu(boPhanId)`, `quyetDinhCuaToi` | `taoQuyetDinh`, `capNhatQuyetDinh`, `kyQuyetDinh`, `apDungQuyetDinh`, `huyQuyetDinh`, `taoChucVu` |
 | Bảo hiểm xã hội | `bienDongBaoHiemChoKeKhai`, `bangDongBaoHiem(kyLuongId)`, `hoSoHuongCheDo`, `quaTrinhDongBaoHiemCuaToi` | `taoBienDongBaoHiem`, `lapBangDongBaoHiem`, `doiChieuC12`, `taoHoSoHuongCheDo`, `ghiNhanChiTraCheDo` |
 | Thuế TNCN | `toKhaiKhauTruThue(nam, thang, quy)`, `quyetToanThueNam(nam)`, `chungTuKhauTruCuaToi`, `hoSoThueNam` | `capNhatHoSoThueNam`, `lapQuyetToanThue`, `phatHanhChungTuKhauTru`, `huyChungTuKhauTru`, `dangKyNguoiPhuThuoc` |
@@ -680,7 +843,8 @@ erDiagram
 
 ## 10. Yêu cầu phi chức năng
 - **Bảo mật**: đăng nhập JWT (access + refresh token), mật khẩu băm (ASP.NET Identity), phân quyền vai trò + phạm vi bộ phận; ẩn/mã hóa dữ liệu nhạy cảm (CCCD, STK, lương) với người không có quyền; GraphQL giới hạn độ sâu & độ phức tạp truy vấn, tắt introspection ở production.
-- **Audit log**: ghi mọi thay đổi trên hồ sơ, hợp đồng, chấm công thủ công, bảng lương (ai, khi nào, giá trị cũ/mới).
+- **Dữ liệu cá nhân ứng viên**: chỉ lưu khi ứng viên đồng ý; hồ sơ không trúng tuyển tự ẩn danh hóa sau thời hạn cấu hình (§3.7.5); tệp CV/giấy tờ ứng viên lưu tách thư mục, chỉ người có `TUYEN_DUNG.XEM` tải được.
+- **Audit log**: ghi mọi thay đổi trên hồ sơ, **hồ sơ tuyển dụng & tiếp nhận**, hợp đồng, chấm công thủ công, bảng lương (ai, khi nào, giá trị cũ/mới).
 - **Toàn vẹn**: optimistic concurrency (`RowVersion`); transaction khi chốt công/tính lương; kỳ đã khóa là bất biến.
 - **Hiệu năng**: tính lương 500 NV < 30 giây; lịch ca tháng một bộ phận tải < 2 giây; DataLoader chống N+1.
 - **Múi giờ**: lưu thời điểm theo UTC (`datetimeoffset`/`datetime2` UTC), hiển thị theo `Asia/Ho_Chi_Minh`; ngày công/ca dùng `date` địa phương.
@@ -704,14 +868,18 @@ erDiagram
 | 7 | Phụ cấp ăn uống | Trả bằng tiền, **tính vào lương** | §7.2 |
 | 8 | Kỳ lương | **01 → ngày cuối tháng dương lịch** | §1.3, §7.1 |
 | 9 | Quy mô | **Một khách sạn duy nhất**, chưa cần đa chi nhánh | §1.2, §8 |
-| 10 | Danh mục | **Bảng chung** `LoaiDanhMuc` + `DanhMuc` cho danh mục đơn giản; NV có dân tộc, tôn giáo, quốc tịch, trình độ học vấn, tình trạng hôn nhân, quê quán | §3.3, §3.5 |
+| 10 | Danh mục | **Bảng chung** `LoaiDanhMuc` + `DanhMuc` cho danh mục đơn giản; NV có dân tộc, tôn giáo, quốc tịch, trình độ học vấn, tình trạng hôn nhân, nơi sinh, quê quán (nơi sinh/quê quán theo #19) | §3.3, §3.5 |
 | 11 | Phân quyền | **Phân quyền động** (vai trò ↔ quyền + phạm vi dữ liệu), 6 vai trò hệ thống cố định; bảng Identity đổi tên tiếng Việt | §2, §2.4 |
 | 12 | Quyết định nhân sự | Mọi thay đổi chức vụ/lương/công tác đi qua **quyết định** → tự sinh phụ lục, phụ cấp, biến động BHXH; chức vụ tách khỏi chức danh | §3.6 |
 | 13 | Kê khai BHXH/thuế | Lập & lưu hồ sơ, xuất **Excel theo mẫu cấu hình được**; XML và gửi điện tử để sau | §1.2, §7.5–§7.7 |
 | 14 | Công đoàn | Có KPCĐ 2% (DN) và đoàn phí (NLĐ) – **cấu hình bật/tắt** | §1.4, §7.5 |
 | 15 | Chế độ BHXH | Quản lý hồ sơ hưởng ốm đau, thai sản, dưỡng sức (01B-HSB) và theo dõi chi trả | §7.5 |
+| 16 | Menu & điều hướng | Menu và route guard theo **mã quyền + phạm vi** (quyền nằm trong token, trả qua `toi`); nhóm giao diện chỉ quyết định bố cục Dashboard | §2.1, §2.5 |
+| 17 | Bảo mật đăng nhập (Module 0) | Ghi nhật ký đăng nhập, bắt buộc đổi mật khẩu + `doiMatKhau`, nhóm giao diện đọc từ bảng `VaiTro` – làm ngay trong Module 0 (trước M2) | §2.2, §2.4 |
+| 18 | Tuyển dụng (2026-12-18) | Đưa vào MVP (M2): phiếu nhu cầu tuyển dụng có duyệt (TBP → HR thẩm định → GM duyệt); **hồ sơ tuyển dụng là bảng riêng** chứa thông tin nhân sự ban đầu; ứng viên nhận việc → HR bấm *Tiếp nhận* → hệ thống **tự tạo `NhanVien`** đầy đủ thông tin + quyết định tiếp nhận nháp (+ HĐ thử việc nháp từ M3) | §1.2, §3.4, §3.7 |
+| 19 | Nơi sinh / quê quán (2026-12-18) | Liên kết **danh mục `TinhThanh`** (bảng riêng, 34 đơn vị hiện hành + 29 tên cũ trỏ đơn vị sáp nhập) + chi tiết dạng văn bản; áp dụng cho cả `NhanVien` và `HoSoTuyenDung` | §3.3, §3.5 |
 
-### 11.2 Còn mở (cần trả lời trước M4–M6)
+### 11.2 Còn mở (mục 1–8: trả lời trước M4–M6; mục 9–13: đã tạm áp dụng phương án mặc định để thiết kế M2, chờ HR xác nhận trước nghiệm thu M2.11)
 1. Bếp có thuộc "F&B" trong quy tắc service charge không? (Seed hiện tại: Bếp **không** hưởng SVC.)
 2. Khách sạn thuộc **vùng lương tối thiểu** nào (I–IV)?
 3. Phụ cấp ăn uống: mức/ngày hay khoán tháng? Áp dụng mức miễn thuế TNCN cho tiền ăn giữa ca hay tính toàn bộ vào thu nhập chịu thuế? Có tính vào lương đóng BH không?
@@ -720,3 +888,8 @@ erDiagram
 6. HĐ **thử việc** có đóng BH không (chính sách nội bộ / theo luật hiện hành)? Seed tạm: **không** sinh biến động tăng mới cho HĐ thử việc.
 7. Khách sạn kê khai thuế TNCN theo **tháng hay quý**? Đã có tổ chức công đoàn cơ sở chưa (bật KPCĐ/đoàn phí)? Tỷ lệ & trần đoàn phí?
 8. Thẩm quyền ký quyết định: chỉ GM, hay ủy quyền thêm (vd. Giám đốc nhân sự ký quyết định cấp nhân viên)?
+9. **Cấp duyệt phiếu nhu cầu tuyển dụng**: luôn qua GM, hay phiếu **thay thế người nghỉ việc** (không tăng nhân lực) chỉ cần HR duyệt? Seed tạm: luôn qua GM. → **Tạm áp dụng (2026-12-18) – chờ HR xác nhận**: mọi phiếu đều qua GM duyệt.
+10. **Tái tuyển** nhân viên cũ (CCCD trùng NV đã nghỉ việc): dùng lại hồ sơ NV cũ (giữ mã NV, nối tiếp lịch sử công tác) hay tạo hồ sơ mới? Đề xuất: **dùng lại hồ sơ cũ**, cập nhật thông tin mới, ngày vào làm mới, ghi lịch sử. → **Tạm áp dụng (2026-12-18) – chờ HR xác nhận**: dùng lại hồ sơ NV cũ (giữ mã NV), ghi `LichSuCongTac` loại *tái tuyển*, gợi ý mở lại tài khoản nếu có (§3.7.4).
+11. **Thời hạn lưu hồ sơ ứng viên** không trúng tuyển trước khi ẩn danh hóa: 12 tháng (mặc định) hay khác? Có cần kho ứng viên dự trữ không gắn phiếu nhu cầu không? → **Tạm áp dụng (2026-12-18) – chờ HR xác nhận**: 12 tháng rồi ẩn danh hóa; **không** có kho ứng viên dự trữ.
+12. Nơi sinh / quê quán ghi theo **tên tỉnh trên giấy tờ** (cho chọn cả tên cũ, như đề xuất ở §3.5) hay quy đổi ngay sang tên hiện hành? Có liên kết `TinhThanh` cho **địa chỉ thường trú/tạm trú** và **nơi cấp CCCD** luôn không (phục vụ báo cáo lao động theo địa phương)? → **Tạm áp dụng (2026-12-18) – chờ HR xác nhận**: cho chọn cả tên tỉnh cũ; địa chỉ và nơi cấp CCCD **giữ dạng văn bản** ở M2.
+13. Đánh giá phỏng vấn: dùng **bộ tiêu chí chung** hay bộ tiêu chí riêng theo bộ phận/chức danh (vd. Bếp chấm tay nghề, Lễ tân chấm ngoại ngữ)? → **Tạm áp dụng (2026-12-18) – chờ HR xác nhận**: một bộ tiêu chí chung, HR cấu hình được.

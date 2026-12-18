@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using HotelHR.Application.Common;
 using HotelHR.Domain.Common;
 using HotelHR.Domain.Entities;
 using HotelHR.Infrastructure.Identity;
@@ -9,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace HotelHR.Infrastructure.Data;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options)
-    : IdentityDbContext<NguoiDung, VaiTro, int>(options)
+    : IdentityDbContext<NguoiDung, VaiTro, int>(options), IAppDbContext
 {
     public DbSet<ThamSoHeThong> ThamSoHeThong => Set<ThamSoHeThong>();
     public DbSet<AuditLog> AuditLog => Set<AuditLog>();
@@ -67,6 +68,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     // Danh mục dùng chung, phân quyền & tài khoản (PRD §2.4, §3.5)
     public DbSet<LoaiDanhMuc> LoaiDanhMuc => Set<LoaiDanhMuc>();
     public DbSet<DanhMuc> DanhMuc => Set<DanhMuc>();
+    public DbSet<TinhThanh> TinhThanh => Set<TinhThanh>();
     public DbSet<Quyen> Quyen => Set<Quyen>();
     public DbSet<VaiTroQuyen> VaiTroQuyen => Set<VaiTroQuyen>();
     public DbSet<NhatKyDangNhap> NhatKyDangNhap => Set<NhatKyDangNhap>();
@@ -84,6 +86,31 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<HoSoThueNam> HoSoThueNam => Set<HoSoThueNam>();
     public DbSet<QuyetToanThueChiTiet> QuyetToanThueChiTiet => Set<QuyetToanThueChiTiet>();
     public DbSet<ChungTuKhauTruThue> ChungTuKhauTruThue => Set<ChungTuKhauTruThue>();
+
+    public void DatRowVersionGoc(BaseEntity entity, byte[] rowVersion)
+    {
+        var entry = Entry(entity);
+        if (entry.Metadata.FindProperty(nameof(BaseEntity.RowVersion)) is null) return; // SQLite: cột bị Ignore
+        entry.Property(nameof(BaseEntity.RowVersion)).OriginalValue = rowVersion;
+    }
+
+    public Task<T> TrongTransactionAsync<T>(Func<CancellationToken, Task<T>> thaoTac, CancellationToken ct = default) =>
+        Database.CreateExecutionStrategy().ExecuteAsync(async c =>
+        {
+            ChangeTracker.Clear(); // lần chạy lại sau lỗi tạm thời bắt đầu từ trạng thái sạch
+            await using var tx = await Database.BeginTransactionAsync(c);
+            var ketQua = await thaoTac(c);
+            await tx.CommitAsync(c);
+            return ketQua;
+        }, ct);
+
+    public bool LaLoiTrungKhoa(DbUpdateException ex) => ex.InnerException switch
+    {
+        Microsoft.Data.SqlClient.SqlException sql => sql.Number is 2601 or 2627,
+        // SQLite (test): SqliteException mã 19 – không tham chiếu gói Sqlite ở đây, nhận diện qua thông điệp.
+        { } inner => inner.Message.Contains("UNIQUE constraint failed", StringComparison.Ordinal),
+        _ => false,
+    };
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {

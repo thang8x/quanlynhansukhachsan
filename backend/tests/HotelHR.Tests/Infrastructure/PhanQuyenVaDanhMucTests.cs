@@ -61,11 +61,11 @@ public class PhanQuyenVaDanhMucTests
         var khongTonGiao = await db.DanhMuc.SingleAsync(x => x.LoaiDanhMuc.Ma == MaLoaiDanhMuc.TonGiao && x.Ma == "KHONG");
         var vietNam = await db.DanhMuc.SingleAsync(x => x.LoaiDanhMuc.Ma == MaLoaiDanhMuc.QuocTich && x.Ma == "VN");
 
-        var boPhan = new BoPhan { Ma = "FO", Ten = "Tiền sảnh" };
+        var boPhan = new BoPhan { Ma = "T-FO", Ten = "Tiền sảnh" };
         db.NhanVien.Add(new NhanVien
         {
             MaNhanVien = "NV000001", HoTen = "Nguyễn Văn A", NgaySinh = new DateOnly(1995, 5, 1), NgayVaoLam = new DateOnly(2026, 1, 5),
-            BoPhan = boPhan, ChucDanh = new ChucDanh { Ma = "LT", Ten = "Lễ tân", BoPhan = boPhan }, NhomLaoDong = NhomLaoDong.XoayCa,
+            BoPhan = boPhan, ChucDanh = new ChucDanh { Ma = "T-LT", Ten = "Lễ tân", BoPhan = boPhan }, NhomLaoDong = NhomLaoDong.XoayCa,
             DanTocId = kinh.Id, TonGiaoId = khongTonGiao.Id, QuocTichId = vietNam.Id,
             TinhTrangHonNhan = TinhTrangHonNhan.DocThan, QueQuan = "Huế",
         });

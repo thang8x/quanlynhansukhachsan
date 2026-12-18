@@ -18,13 +18,14 @@ public class DbInitializerTests
 
         await using var s = host.CreateScope();
         var users = s.ServiceProvider.GetRequiredService<UserManager<NguoiDung>>();
-        Assert.Equal(4, users.Users.Count()); // admin + 3 demo
-        foreach (var (ten, vaiTro) in TaiKhoanDemo.DanhSach)
+        Assert.Equal(1 + TaiKhoanDemo.DanhSach.Length, users.Users.Count()); // admin + demo
+        foreach (var demo in TaiKhoanDemo.DanhSach)
         {
-            var u = await users.FindByNameAsync(ten);
+            var u = await users.FindByNameAsync(demo.TenDangNhap);
             Assert.NotNull(u);
-            Assert.Equal([vaiTro], await users.GetRolesAsync(u));
+            Assert.Equal([demo.VaiTro], await users.GetRolesAsync(u));
             Assert.True(await users.CheckPasswordAsync(u, TaiKhoanDemo.MatKhau));
+            Assert.Equal(demo.BatBuocDoiMatKhau, u.BatBuocDoiMatKhau);
         }
     }
 

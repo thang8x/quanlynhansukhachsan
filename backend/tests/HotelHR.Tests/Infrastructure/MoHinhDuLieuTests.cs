@@ -123,8 +123,8 @@ public class MoHinhDuLieuTests
     {
         await using var scope = host.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var boPhan = new BoPhan { Ma = "FO", Ten = "Tiền sảnh", HuongServiceCharge = true, VanHanh24x7 = true };
-        var chucDanh = new ChucDanh { Ma = "LT", Ten = "Lễ tân", BoPhan = boPhan };
+        var boPhan = new BoPhan { Ma = "T-FO", Ten = "Tiền sảnh", HuongServiceCharge = true, VanHanh24x7 = true };
+        var chucDanh = new ChucDanh { Ma = "T-LT", Ten = "Lễ tân", BoPhan = boPhan };
         db.ChucDanh.Add(chucDanh);
         await db.SaveChangesAsync();
         return (boPhan.Id, chucDanh.Id);

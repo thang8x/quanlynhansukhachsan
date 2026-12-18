@@ -43,34 +43,30 @@ flowchart LR
 - [x] Seed tài khoản mẫu từ cấu hình `Seed:TaiKhoanMau` – **chỉ khai báo trong `appsettings.Development.json`**: `hr.demo` (HR), `tbp.demo` (Trưởng bộ phận), `nv.demo` (Nhân viên), mật khẩu `Demo@12345`.
 - [x] Test: ánh xạ vai trò → nhóm/phạm vi (gồm nhiều vai trò, vai trò lạ), DashboardService, seed tài khoản demo, integration test dashboard qua HTTP cho cả 4 tài khoản.
 
-**Frontend** (`/frontend`) — ⏳ chờ cài Node.js
+**Frontend** (`/frontend`) — ⏳ đang làm (1.1 ✅ 2026-12-17; xem `frontend/README.md`)
 
-*1.1 Nền tảng*
-- [ ] Vue 3 (`<script setup>`) + Vite + TypeScript + TailwindCSS, Vue Router, Pinia. Giao diện theo skill **`win11-fluent-ui`** (Mica/Acrylic, accent `#0067C0`, font Segoe UI Variable, icon `lucide-vue-next` stroke 1.75) – tự dựng bộ component `Win*` dùng chung thay vì thư viện UI bên ngoài.
-- [ ] Apollo Client + `@graphql-codegen` sinh type/composable từ `backend/schema.graphql`.
-- [ ] Tiện ích dùng chung: format tiền VND, ngày `dd/MM/yyyy`, xử lý lỗi payload `loi { ma message }`, bảng dữ liệu có phân trang/lọc, form validation (vee-validate + zod).
-- [ ] Component nền: `/components/ui`: `WinButton`, `WinTextBox`, `WinCard`, `WinBadge`, `WinDataTable`, `WinModal`, `WinDialog`, `WinEmptyState`, `WinSkeleton` (theo skill `coding-conventions`).
+*1.1 Nền tảng* — ✅ hoàn thành 2026-12-17
+- [x] Vue 3 (`<script setup>`) + Vite 8 + TypeScript 6 (strict) + TailwindCSS 4, Vue Router 5, Pinia 4. Giao diện theo skill **`win11-fluent-ui`** (Mica/Acrylic, accent `#0067C0`, font Segoe UI Variable, icon `lucide-vue-next` stroke 1.75) – token Light/Dark trong `src/assets/main.css`, tự dựng bộ component `Win*` thay vì thư viện UI bên ngoài.
+- [x] Apollo Client 3 (+ `@vue/apollo-composable` 4, bản ổn định) + `@graphql-codegen` client-preset sinh `TypedDocumentNode` từ `backend/schema.graphql`; operation M1 (`dangNhap`, `lamMoiToken`, `dangXuat`, `toi`, `phienBanHeThong`) trong `src/graphql/`. Dev dùng proxy Vite `/graphql` → `:5188`.
+- [x] Tiện ích dùng chung: `utils/dinhDang.ts` (tiền VND, ngày `dd/MM/yyyy`, `LocalDate` không lệch múi giờ), `utils/loi.ts` (`moPayload` cho `{ ketQua, loi { ma message } }`, `chuanHoaLoi` cho lỗi Apollo/mạng), `useDataTable` (lọc không dấu/sắp xếp/phân trang), vee-validate + zod (thông điệp tiếng Việt – `plugins/zod.ts`), toast `useThongBaoStore`.
+- [x] Component nền `/components/ui`: `WinButton`, `WinTextBox`, `WinCard`, `WinBadge`, `WinDataTable`, `WinModal`, `WinDialog`, `WinEmptyState`, `WinSkeleton` + phụ trợ `WinCheckbox`, `WinPagination`, `WinInfoBar`, `WinSpinner`, `WinToastHost`. Trang xem nhanh (chỉ dev): `/thu-vien-giao-dien`.
 
-*1.2 Màn hình Đăng nhập (JWT) & phân quyền 3 nhóm giao diện*
+> **1.2 + 1.3 = Module 0** – phân tích thiết kế, trình tự task (B1–B6 backend → F1–F7 frontend) và kịch bản nghiệm thu tại [`docs/module-0/`](module-0/README.md). Module 0 kéo thêm từ M2.9: ghi nhật ký đăng nhập, bắt buộc đổi mật khẩu + `doiMatKhau`, nhóm giao diện đọc từ bảng `VaiTro`, quyền người dùng trong token/`toi` (PRD §11.1 #16–17).
 
-Hệ thống giữ **6 vai trò nghiệp vụ** (PRD §2); giao diện gom thành **3 nhóm** quyết định menu, dashboard và route được vào:
+*1.2 Màn hình Đăng nhập (JWT), menu theo quyền & khung ứng dụng*
 
-| Nhóm giao diện | Vai trò | Trang chủ sau đăng nhập | Menu M1 (mục của milestone sau hiện dạng *"Sắp có"*) |
-|---|---|---|---|
-| **Quản trị** (`QUAN_TRI`) | Admin, HR | Dashboard toàn khách sạn | Tổng quan · Nhân sự · Hợp đồng · Ca & chấm công · Đơn từ · Lương · Cấu hình (Admin) · Thông tin hệ thống |
-| **Quản lý** (`QUAN_LY`) | Trưởng bộ phận, GM, Kế toán | Dashboard theo phạm vi (TBP: bộ phận mình; GM, Kế toán: toàn khách sạn) | Tổng quan · Nhân sự bộ phận · Lịch ca · Duyệt đơn · Bảng công · Lương (GM, Kế toán) |
-| **Nhân viên** (`NHAN_VIEN`) | Nhân viên | Dashboard cá nhân | Tổng quan · Lịch của tôi · Đơn của tôi · Phiếu lương · Hồ sơ của tôi |
-
-- Người có nhiều vai trò lấy nhóm **cao nhất** (Quản trị > Quản lý > Nhân viên); quyền chi tiết từng thao tác vẫn kiểm tra theo **vai trò** ở backend (`[Authorize(Roles=…)]`). Nhóm giao diện chỉ dùng để dựng UI, không thay cho phân quyền.
+- **Menu và route guard theo mã quyền + phạm vi** (PRD §2.5, bảng đầy đủ: [module-0/02-cau-truc-menu.md](module-0/02-cau-truc-menu.md)); mục của milestone sau hiện dạng *"Sắp có"*. **Nhóm giao diện** (`QUAN_TRI` / `QUAN_LY` / `NHAN_VIEN`, đọc từ `VaiTro.NhomGiaoDien`) chỉ quyết định bố cục Dashboard. Backend kiểm tra bằng **policy theo mã quyền** (`[Authorize(Policy = "MA.QUYEN")]`).
+- [ ] **Backend Module 0** (B1–B6 – [module-0/03-backend.md](module-0/03-backend.md)): quyền người dùng từ DB, claim `quyen`/`nhom`, policy provider, nhật ký đăng nhập, `doiMatKhau`, mở rộng `toi`, Dashboard theo quyền `DASHBOARD.XEM`, seed `kt.demo`/`gm.demo`/`moi.demo`.
+- [ ] **Màn hình đổi mật khẩu** (bắt buộc sau đăng nhập khi `batBuocDoiMatKhau`, hoặc tự nguyện từ menu tài khoản).
 - [ ] **UI màn hình Đăng nhập** (`/dang-nhap`): nền Mica, card trung tâm bo 8px, logo + tên khách sạn; ô *Tên đăng nhập*, *Mật khẩu* (nút hiện/ẩn), checkbox *Ghi nhớ đăng nhập*, nút *Đăng nhập* (trạng thái loading, chặn bấm lặp); hỗ trợ Enter để gửi.
 - [ ] **Thông báo lỗi** theo mã: `DANG_NHAP_THAT_BAI` → "Tên đăng nhập hoặc mật khẩu không đúng"; `TAI_KHOAN_BI_KHOA` → "Tạm khóa 15 phút do sai 5 lần"; lỗi mạng → thông báo kết nối.
 - [ ] **Quản lý phiên**: access token chỉ giữ trong bộ nhớ (Pinia); refresh token lưu `localStorage` nếu chọn *Ghi nhớ*, ngược lại `sessionStorage`. Khi F5: dùng refresh token gọi `lamMoiToken` để khôi phục phiên.
 - [ ] **Tự làm mới token**: Apollo link bắt lỗi `AUTH_NOT_AUTHENTICATED` → gọi `lamMoiToken` **một lần** (gom các request đồng thời), thử lại request; thất bại → xóa phiên, chuyển `/dang-nhap?quayLai=<route>`.
 - [ ] **Đăng xuất**: gọi `dangXuat` thu hồi refresh token, xóa cache Apollo + store.
-- [ ] **Route guard**: `meta.nhomGiaoDien` cho từng route; chưa đăng nhập → `/dang-nhap`; sai nhóm → trang 403 *"Bạn không có quyền truy cập"*; đã đăng nhập mà vào `/dang-nhap` → về Dashboard.
+- [ ] **Route guard**: `meta.dieuKien` (quyền + phạm vi, lấy từ registry menu) cho từng route; chưa đăng nhập → `/dang-nhap`; bắt buộc đổi mật khẩu → `/doi-mat-khau`; không đủ quyền → trang 403 *"Bạn không có quyền truy cập"*; đã đăng nhập mà vào `/dang-nhap` → về Dashboard; `quayLai` chỉ nhận đường dẫn nội bộ.
 - [ ] **Layout ứng dụng** (sau đăng nhập): sidebar Acrylic 260px (ô tìm nhanh, menu theo nhóm, vạch chỉ báo active), header (tên + vai trò người dùng, menu tài khoản, đăng xuất), vùng nội dung cuộn độc lập với tiêu đề trang 24px.
 
-*1.3 Màn hình chính – Dashboard* (`/`)
+*1.3 Màn hình chính – Dashboard* (`/`) – wireframe 3 biến thể & trạng thái khối: [module-0/01-phan-tich-ux.md §6](module-0/01-phan-tich-ux.md#6-dashboard-), task F7: [module-0/04-frontend.md](module-0/04-frontend.md#f7--dashboard)
 
 | Khối | Nội dung | Phạm vi theo nhóm | Nguồn dữ liệu có từ |
 |---|---|---|---|
@@ -85,9 +81,9 @@ Hệ thống giữ **6 vai trò nghiệp vụ** (PRD §2); giao diện gom thàn
 **Database & DevOps**
 - [x] Migration `KhoiTao`, `/database/schema.sql`, seed tài khoản Admin + vai trò.
 - [x] ~~`docker-compose`~~ bỏ qua (máy dev dùng SQL Server Express); hướng dẫn chạy nhanh trong `backend/README.md`.
-- [ ] CI (GitHub Actions): ✅ build + test + kiểm tra migration BE · ⏳ build FE.
+- [ ] CI (GitHub Actions): ✅ build + test + kiểm tra migration BE · ✅ build FE (npm ci → codegen + kiểm tra `generated/` khớp schema → build) · ⏳ chờ chạy xanh lần đầu trên GitHub.
 
-**Deliverable**: Đăng nhập bằng 3 tài khoản mẫu (một tài khoản cho mỗi nhóm giao diện) → mỗi tài khoản thấy đúng menu và Dashboard của nhóm mình (các khối ở trạng thái EmptyState); truy cập sai nhóm bị chặn 403; token hết hạn được làm mới trong suốt; trang "Thông tin hệ thống" gọi `phienBanHeThong` thành công; CI xanh (BE + FE).
+**Deliverable** (nghiệm thu theo [module-0/05-kiem-thu-nghiem-thu.md](module-0/05-kiem-thu-nghiem-thu.md)): Đăng nhập bằng các tài khoản demo (`admin`, `hr.demo`, `tbp.demo`, `kt.demo`, `gm.demo`, `nv.demo`, `moi.demo`) → mỗi tài khoản thấy đúng menu theo quyền và Dashboard theo nhóm (các khối ở trạng thái EmptyState); truy cập không đủ quyền bị chặn 403; tài khoản bắt buộc đổi mật khẩu bị chuyển tới màn hình đổi mật khẩu; token hết hạn được làm mới trong suốt; trang "Thông tin hệ thống" gọi `phienBanHeThong` thành công; CI xanh (BE + FE).
 
 ---
 
@@ -102,21 +98,24 @@ Hệ thống giữ **6 vai trò nghiệp vụ** (PRD §2); giao diện gom thàn
 ## M2 – Hồ sơ nhân viên & Bộ phận
 **Mục tiêu**: HR quản lý đầy đủ tổ chức và hồ sơ nhân viên khách sạn.
 
+> **Chi tiết thiết kế & kế hoạch triển khai**: [`docs/module-2/`](module-2/README.md) (SRS, nghiệp vụ, CSDL, API, giao diện, WBS đợt 2A–2F, kế hoạch kiểm thử, tiến độ).
+
 | Lát cắt dọc | DB | GraphQL | UI |
 |---|---|---|---|
-| 2.0 Danh mục dùng chung | `LoaiDanhMuc`, `DanhMuc` (seed dân tộc, tôn giáo, quốc tịch, học vấn, quan hệ, ngân hàng, lý do nghỉ việc) | `danhSachLoaiDanhMuc`, `danhMucTheoLoai`, `taoDanhMuc`, `capNhatDanhMuc`, `ngungDanhMuc` | Màn hình danh mục (PRD §3.5); combobox dùng chung cho form NV |
-| 2.1 Bộ phận | `BoPhan` (cây, nhóm lao động mặc định, cờ hưởng SVC) + seed Lễ tân, Buồng phòng, F&B, Bếp… | `danhSachBoPhan`, `cayBoPhan`, `taoBoPhan`, `capNhatBoPhan` | Cây bộ phận, form, gán trưởng BP |
+| 2.0 Danh mục dùng chung | `LoaiDanhMuc`, `DanhMuc` (seed dân tộc, tôn giáo, quốc tịch, học vấn, quan hệ, ngân hàng, lý do nghỉ việc); **mới**: bảng `TinhThanh` (seed 34 hiện hành + 29 tên cũ, `SapNhapVaoId`), NV thêm `NoiSinhTinhThanhId`, `QueQuanTinhThanhId` + chi tiết (cột `QueQuan` hiện có giữ làm chi tiết) – migration `ThemTinhThanh` | `danhSachLoaiDanhMuc`, `danhMucTheoLoai`, `taoDanhMuc`, `capNhatDanhMuc`, `ngungDanhMuc`, `danhSachTinhThanh` | Màn hình danh mục (PRD §3.5); combobox dùng chung cho form NV; combobox tỉnh thành (bật "gồm tên cũ") |
+| 2.1 Bộ phận | `BoPhan` (cây, nhóm lao động mặc định, cờ hưởng SVC) + seed Lễ tân, Buồng phòng, F&B, Bếp…; seed dev **liên kết tài khoản demo ↔ hồ sơ NV** (để nhóm menu *Cá nhân* & chip bộ phận của Module 0 hiển thị) | `danhSachBoPhan`, `cayBoPhan`, `taoBoPhan`, `capNhatBoPhan` | Cây bộ phận, form, gán trưởng BP |
 | 2.2 Chức danh & cấp bậc | `ChucDanh`, `CapBac` | `danhSachChucDanh`, `taoChucDanh` | Danh mục |
 | 2.3 Hồ sơ NV | `NhanVien` (gồm nhóm lao động BO / Xoay ca), `NguoiPhuThuoc` | `danhSachNhanVien` (lọc/tìm/phân trang), `chiTietNhanVien`, `taoNhanVien`, `capNhatNhanVien`, `themNguoiPhuThuoc` | Danh sách, form nhiều tab, ảnh đại diện |
 | 2.4 Chứng chỉ & tài liệu | `ChungChi`, `TaiLieu` (lưu file local/blob) | `chungChiSapHetHan`, upload | Tab chứng chỉ, cảnh báo hết hạn |
-| 2.5 Điều chuyển & nghỉ việc | `LichSuCongTac` | `dieuChuyenNhanVien`, `choNghiViec` | Timeline lịch sử công tác |
+| 2.5 Điều chuyển & nghỉ việc – *thực hiện qua QĐ (2.10), xem module-2 D2* | `LichSuCongTac` | `dieuChuyenNhanVien`, `choNghiViec` (tiện ích sinh QĐ `Nhap`, không sửa thẳng NV) | Timeline lịch sử công tác |
 | 2.6 Self-service | – | `hoSoCuaToi` | Trang "Hồ sơ của tôi" |
 | 2.7 Phạm vi bộ phận | Liên kết `NguoiDung` ↔ `NhanVien` | Policy lọc dữ liệu theo `BoPhanId` cho TBP (chuyển từ M1) | – |
 | 2.8 Dashboard | – | Nối `kpiNhanSu` + cảnh báo chứng chỉ trong `canhBaoHopDong` | Khối KPI & cảnh báo chứng chỉ hiển thị dữ liệu thật |
-| 2.9 Tài khoản & phân quyền động | `NguoiDung`, `VaiTro`, `Quyen`, `VaiTroQuyen`, `NhatKyDangNhap` | `danhSachTaiKhoan`, `taoTaiKhoan`, `khoaTaiKhoan`, `datLaiMatKhau`, `doiMatKhau`, `ganVaiTro`, `danhSachVaiTro`, `maTranQuyen`, `capNhatQuyenVaiTro`, `nhatKyDangNhap`; chuyển `[Authorize(Roles)]` sang **policy theo mã quyền + phạm vi** (PRD §2.4) | Quản lý tài khoản, ma trận quyền (lưới vai trò × quyền, chọn phạm vi), nhật ký đăng nhập, màn hình bắt buộc đổi mật khẩu |
+| 2.9 Tài khoản & phân quyền động | `NguoiDung`, `VaiTro`, `Quyen`, `VaiTroQuyen`, `NhatKyDangNhap` | `danhSachTaiKhoan`, `taoTaiKhoan`, `khoaTaiKhoan`, `datLaiMatKhau`, `ganVaiTro`, `danhSachVaiTro`, `taoVaiTro` (chọn nhóm giao diện), `maTranQuyen`, `capNhatQuyenVaiTro`, `nhatKyDangNhap` (query xem); ~~`doiMatKhau`~~, ~~ghi nhật ký đăng nhập~~, ~~policy theo mã quyền~~ → **đã chuyển sang Module 0**; áp policy mã quyền + lọc phạm vi cho các resolver M2 | Quản lý tài khoản, ma trận quyền (lưới vai trò × quyền, chọn phạm vi), xem nhật ký đăng nhập; ~~màn hình bắt buộc đổi mật khẩu~~ → Module 0 |
 | 2.10 Quyết định nhân sự & bổ nhiệm (phần tổ chức) | `ChucVu`, `QuyetDinhNhanSu`, `BoNhiemChucVu`; `LichSuCongTac.QuyetDinhId` | `danhSachQuyetDinh`, `taoQuyetDinh`, `kyQuyetDinh`, `apDungQuyetDinh` (điều chuyển, bổ nhiệm/miễn nhiệm, thôi việc – chưa gồm lương), `danhSachChucVu`, `nhiemKyChucVu` | Danh sách & form quyết định, luồng ký, timeline chức vụ trong hồ sơ NV |
+| 2.11 Tuyển dụng & tiếp nhận (PRD §3.7) – *làm sau 2.3 và 2.10* | **Mới** – migration `ThemTuyenDung`: `PhieuNhuCauTuyenDung`, `HoSoTuyenDung`, `PhongVanUngVien`, `LichSuXuLyTuyenDung`; `NhanVien.HoSoTuyenDungId`; 4 quyền `TUYEN_DUNG.*` (Id 45–48) + ma trận seed; danh mục `NGUON_TUYEN_DUNG`, `LY_DO_KHONG_TUYEN`; tham số thời hạn lưu hồ sơ ứng viên | Query/mutation theo PRD §9.2 (dòng *Tuyển dụng*); **`tiepNhanUngVien`** là một transaction (tạo NV + chứng chỉ + tài liệu + QĐ tiếp nhận nháp); `huyTiepNhanUngVien`; job ẩn danh hóa hồ sơ quá hạn; Dashboard: thêm `TUYEN_DUNG.DUYET` vào chế độ hàng chờ *Cần tôi duyệt* | Menu *Nhân sự › Tuyển dụng*: danh sách & form phiếu nhu cầu + luồng duyệt; bảng hồ sơ ứng viên theo trạng thái (dạng bảng + kanban), lịch & đánh giá phỏng vấn, đề nghị tuyển dụng, form **Tiếp nhận** (điền sẵn, báo trường còn thiếu) |
 
-**Deliverable**: Import/nhập ≥ 50 nhân viên mẫu thuộc các bộ phận; TBP chỉ thấy NV bộ phận mình; dashboard cảnh báo chứng chỉ sắp hết hạn; Admin tạo vai trò tùy biến và chỉnh ma trận quyền có hiệu lực; bổ nhiệm Trưởng bộ phận bằng quyết định cập nhật đúng trưởng BP.
+**Deliverable**: Import/nhập ≥ 50 nhân viên mẫu thuộc các bộ phận; chạy trọn quy trình tuyển dụng (TBP lập phiếu → HR thẩm định → GM duyệt → 2 ứng viên → tiếp nhận 1) tạo ra hồ sơ NV đầy đủ, không nhập lại; nơi sinh/quê quán chọn từ danh mục tỉnh thành; TBP chỉ thấy NV bộ phận mình; dashboard cảnh báo chứng chỉ sắp hết hạn; Admin tạo vai trò tùy biến và chỉnh ma trận quyền có hiệu lực; bổ nhiệm Trưởng bộ phận bằng quyết định cập nhật đúng trưởng BP.
 
 ---
 
@@ -223,7 +222,7 @@ Hệ thống giữ **6 vai trò nghiệp vụ** (PRD §2); giao diện gom thàn
 
 ## Sau go-live (Backlog)
 - Tích hợp trực tiếp máy chấm công / chấm công bằng app (GPS, QR).
-- Tuyển dụng & onboarding, đánh giá hiệu suất, đào tạo.
+- Onboarding checklist, cổng ứng viên nộp hồ sơ online, đăng tin lên kênh tuyển dụng bên ngoài (phần tuyển dụng nội bộ đã đưa vào **M2.11**); đánh giá hiệu suất, đào tạo.
 - Đa chi nhánh / chuỗi khách sạn.
 - Xuất XML chuẩn HTKK/I-VAN; gửi hồ sơ BHXH/thuế điện tử trực tiếp; ký số quyết định & chứng từ khấu trừ.
 - Thông báo đẩy (email/Zalo) cho lịch ca, đơn duyệt, phiếu lương.
