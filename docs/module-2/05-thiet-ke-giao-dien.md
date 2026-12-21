@@ -242,3 +242,15 @@ src/
   views/       nhan-su/ (NhanVienView, ChiTietNhanVienView, TaoNhanVienView, ToChucView, QuyetDinhView, ChiTietQuyetDinhView, TuyenDungView, ChiTietPhieuView, ChiTietHoSoView) · ca-nhan/ (HoSoCuaToiView, PhongVanCuaToiView) · he-thong/ (DanhMucView, TaiKhoanView, VaiTroView)
 ```
 Mỗi file ≤ 300 dòng; logic gọi GraphQL đặt trong composable (skill `coding-conventions`).
+
+## 7. Sai khác khi cài đặt đợt 2E (2026-12-21)
+
+| Chủ đề | Thiết kế | Cài đặt |
+|---|---|---|
+| Tiến độ hồ sơ | Không nêu | **Hành trình ứng viên** (`HanhTrinhUngVien`): 6 chặng dạng viên nang – bản gọn trên thẻ kanban / dòng bảng, bản đầy đủ ở đầu chi tiết hồ sơ (ngày đến từng chặng, tiến độ con trong chặng hiện tại, chặng dừng của hồ sơ không tuyển). Theo yêu cầu người dùng: giao diện hiện đại, có thanh tiến trình, giữ token Win11. |
+| Tiến độ phiếu | Thanh `▓▓▓░ 1/2` | **Ghế cần lấp** (`GheTuyenDung`): mỗi vị trí một chấm – đồng = đã tiếp nhận, viền accent = đang ở nhận việc, rỗng = trống; > 12 vị trí ⇒ thanh tỉ lệ. |
+| Kanban | 5 cột + "Không tuyển" | 6 cột (thêm "Đã tiếp nhận", khớp 6 chặng) + làn "Không tuyển" thu gọn (vẫn là đích thả). |
+| Nhóm phiếu | `[Cần tôi xử lý] [Đang tuyển] [Nháp] [Đã đóng]` | Thêm nhóm "Chờ thẩm định / duyệt"; người có việc chờ mở thẳng "Cần tôi xử lý". |
+| Biểu đồ báo cáo | Theo skill `dataviz` | ECharts (renderer SVG) nạp lười; token `--viz-series-1/2`, `--viz-muted` đã kiểm bằng `validate_palette.js` (sáng & tối); thời gian tuyển TB là ô số liệu; mỗi biểu đồ có bảng số liệu. |
+| Menu "Lịch phỏng vấn" | Ẩn khi 0 lịch, có badge | Hiện cho mọi NV liên kết tài khoản, chưa có badge (TIEN_DO NK-16). |
+| Component mới | – | `WinTextArea` (ô nhiều dòng kiểu Fluent); `WinTextBox` nhận `type="time"`. |

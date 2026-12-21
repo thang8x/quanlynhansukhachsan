@@ -185,6 +185,7 @@ export const LichSuCongTacQuery = graphql(`
       id
       loaiThayDoi
       ngayHieuLuc
+      quyetDinhId
       soQuyetDinh
       boPhanCu
       boPhanMoi

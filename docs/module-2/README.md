@@ -38,6 +38,7 @@ Module 2 số hóa **tổ chức** (bộ phận, chức danh, cấp bậc), **h�
 - Kiểm tra phép tồn khi nghỉ việc → **M4**; chặn áp dụng QĐ vào kỳ lương đã khóa → **M5** (khi có `KyLuong`).
 - Onboarding checklist, cổng ứng viên online, đăng tin tuyển dụng ra ngoài (PRD §1.2).
 - Liên kết tỉnh thành cho địa chỉ / nơi cấp CCCD (PRD §11.2 #12 – giữ văn bản ở M2).
+- Bắt buộc giấy khám sức khỏe / chứng chỉ ATTP khi tiếp nhận vào khối Bếp, F&B (01 §5.3) – **hoãn** theo quyết định người dùng 2026-12-21, đưa vào backlog.
 
 ## 3. Quyết định thiết kế
 

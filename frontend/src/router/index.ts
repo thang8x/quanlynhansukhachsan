@@ -67,6 +67,48 @@ const routes: RouteRecordRaw[] = [
         meta: { tieuDe: 'Hồ sơ nhân viên', dieuKien: { quyen: ['NHAN_VIEN.XEM'], phamViToiThieu: 'BO_PHAN' as const } },
       },
       {
+        path: 'nhan-su/quyet-dinh',
+        name: 'nhan-su.quyet-dinh',
+        component: () => import('@/views/nhan-su/QuyetDinhView.vue'),
+        meta: metaTuMenu('nhan-su.quyet-dinh'),
+      },
+      {
+        path: 'nhan-su/quyet-dinh/:id(\\d+)',
+        name: 'nhan-su.quyet-dinh.chi-tiet',
+        component: () => import('@/views/nhan-su/ChiTietQuyetDinhView.vue'),
+        props: (route) => ({ id: Number(route.params.id) }),
+        // Phạm vi từng quyết định do backend kiểm (KHONG_DU_QUYEN).
+        meta: { tieuDe: 'Quyết định nhân sự', dieuKien: { quyen: ['QUYET_DINH.XEM'], phamViToiThieu: 'BO_PHAN' as const } },
+      },
+      {
+        path: 'nhan-su/tuyen-dung',
+        name: 'nhan-su.tuyen-dung',
+        component: () => import('@/views/nhan-su/TuyenDungView.vue'),
+        meta: metaTuMenu('nhan-su.tuyen-dung'),
+      },
+      {
+        path: 'nhan-su/tuyen-dung/phieu/:id(\\d+)',
+        name: 'nhan-su.tuyen-dung.phieu',
+        component: () => import('@/views/nhan-su/ChiTietPhieuView.vue'),
+        props: (route) => ({ id: Number(route.params.id) }),
+        // Phạm vi từng phiếu do backend kiểm (KHONG_DU_QUYEN).
+        meta: { tieuDe: 'Tuyển dụng', dieuKien: { quyen: ['TUYEN_DUNG.XEM'], phamViToiThieu: 'BO_PHAN' as const } },
+      },
+      {
+        path: 'nhan-su/tuyen-dung/ho-so/:id(\\d+)',
+        name: 'nhan-su.tuyen-dung.ho-so',
+        component: () => import('@/views/nhan-su/ChiTietHoSoView.vue'),
+        props: (route) => ({ id: Number(route.params.id) }),
+        // Người phỏng vấn được phân công xem được dù không có quyền tuyển dụng – backend kiểm.
+        meta: { tieuDe: 'Tuyển dụng' },
+      },
+      {
+        path: 'ca-nhan/phong-van',
+        name: 'ca-nhan.phong-van',
+        component: () => import('@/views/ca-nhan/PhongVanCuaToiView.vue'),
+        meta: metaTuMenu('ca-nhan.phong-van'),
+      },
+      {
         path: 'ca-nhan/ho-so',
         name: 'ca-nhan.ho-so',
         component: () => import('@/views/ca-nhan/HoSoCuaToiView.vue'),

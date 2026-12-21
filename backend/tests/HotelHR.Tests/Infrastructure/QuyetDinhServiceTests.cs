@@ -110,8 +110,9 @@ public class QuyetDinhServiceTests
         var nv = await NhanVienMau.ThemAsync(host, "FO-LT", "LT-NV");
         var lyDo = await IdAsync(host, "LyDoNghiViec", "");
 
+        var (buong, nvBuong) = (await IdAsync(host, "BoPhan", "HK-BP"), await IdAsync(host, "ChucDanh", "HK-NVB"));
         var dc = await QdAsync(host, s => s.DieuChuyenAsync(new DieuChuyenNhanVienLenh(
-            nv.Id, await IdAsync(host, "BoPhan", "HK-BP"), await IdAsync(host, "ChucDanh", "HK-NVB"), null, null,
+            nv.Id, buong, nvBuong, null, null,
             HomNay.AddDays(14), null, "Bổ sung nhân sự buồng")));
         Assert.Equal((LoaiQuyetDinh.DieuChuyen, TrangThaiQuyetDinh.Nhap), (dc.Loai, dc.TrangThai));
 

@@ -49,7 +49,7 @@ public sealed class SqliteTestHost : IAsyncDisposable
     {
         var host = new SqliteTestHost(cauHinhThem);
         await using var scope = host.Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreatedAsync();
+        await TaoCsdlTest.TaoAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>());
         if (seed) await scope.ServiceProvider.GetRequiredService<DbInitializer>().SeedAsync();
         return host;
     }

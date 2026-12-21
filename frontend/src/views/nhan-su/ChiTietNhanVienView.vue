@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { ArrowLeft, BadgeCheck, Clock, FileSignature, FolderOpen, History, ShieldAlert, UserRound, Users } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRightLeft, BadgeCheck, Clock, FileSignature, FolderOpen, History, LogOut, ShieldAlert, UserRound, Users } from 'lucide-vue-next'
 import { WinButton, WinEmptyState, WinInfoBar, WinSkeleton, WinTabs } from '@/components/ui'
 import DauTrangNhanVien from '@/components/nhan-vien/DauTrangNhanVien.vue'
+import TabChucVuNhanVien from '@/components/nhan-vien/TabChucVuNhanVien.vue'
+import DrawerCongTacNhanVien from '@/components/quyet-dinh/DrawerCongTacNhanVien.vue'
 import TabChungChi from '@/components/nhan-vien/TabChungChi.vue'
 import TabHoSoNhanVien from '@/components/nhan-vien/TabHoSoNhanVien.vue'
 import TabLichSuCongTac from '@/components/nhan-vien/TabLichSuCongTac.vue'
@@ -25,6 +28,23 @@ const loi = computed(() => (error.value ? chuanHoaLoi(error.value) : null))
 /** Phạm vi cá nhân không sửa qua màn này (TRUONG_KHONG_DUOC_TU_SUA) – tự sửa ở "Hồ sơ của tôi". */
 const duocSua = computed(() => coQuyen('NHAN_VIEN.SUA', 'BO_PHAN'))
 const nhayCamBiChe = computed(() => nhanVien.value?.daCheThongTinNhayCam ?? true)
+
+// F2D.2 – điều chuyển / nghỉ việc / bổ nhiệm qua quyết định.
+const { t } = useI18n()
+const duocLapQd = computed(() => coQuyen('QUYET_DINH.QUAN_LY') && nhanVien.value?.trangThai !== 'DA_NGHI_VIEC')
+const tomTat = computed(() => {
+  const nv = nhanVien.value
+  return nv ? { id: nv.id, hoTen: nv.hoTen, maNhanVien: nv.maNhanVien, tenBoPhan: nv.boPhan.ten } : null
+})
+const moCongTac = ref(false)
+const cheDoCongTac = ref<'dieu-chuyen' | 'nghi-viec'>('dieu-chuyen')
+function moDrawerCongTac(cheDo: 'dieu-chuyen' | 'nghi-viec'): void {
+  cheDoCongTac.value = cheDo
+  moCongTac.value = true
+}
+function denQuyetDinh(id: number): void {
+  void router.push({ name: 'nhan-su.quyet-dinh.chi-tiet', params: { id } })
+}
 
 const tab = ref('ho-so')
 const tabs = computed<TheTab[]>(() => {
@@ -66,7 +86,14 @@ function quayLai(): void {
     </template>
 
     <template v-else>
-      <DauTrangNhanVien :nhan-vien="nhanVien" :duoc-doi-anh="duocSua" />
+      <DauTrangNhanVien :nhan-vien="nhanVien" :duoc-doi-anh="duocSua">
+        <template v-if="duocLapQd" #hanh-dong>
+          <div class="flex flex-wrap gap-2 self-start">
+            <WinButton :icon="ArrowRightLeft" @click="moDrawerCongTac('dieu-chuyen')">{{ t('quyetDinh.hanhDong.dieuChuyen') }}</WinButton>
+            <WinButton variant="subtle" :icon="LogOut" @click="moDrawerCongTac('nghi-viec')">{{ t('quyetDinh.hanhDong.choNghiViec') }}</WinButton>
+          </div>
+        </template>
+      </DauTrangNhanVien>
       <WinTabs v-model="tab" :tabs="tabs" aria-label="Thông tin hồ sơ nhân viên">
         <template #panel-ho-so>
           <TabHoSoNhanVien :nhan-vien="nhanVien" :duoc-sua="duocSua" @tai-lai="refetch()" />
@@ -89,12 +116,13 @@ function quayLai(): void {
           <TabLichSuCongTac :nhan-vien-id="nhanVien.id" />
         </template>
         <template #panel-chuc-vu>
-          <WinEmptyState :icon="Clock" title="Sắp có" description="Chức vụ kiêm nhiệm hiển thị khi có quyết định bổ nhiệm (đợt 2D)." />
+          <TabChucVuNhanVien v-if="tomTat" :nhan-vien="tomTat" :duoc-lap-qd="duocLapQd" />
         </template>
         <template #panel-hop-dong>
           <WinEmptyState :icon="Clock" title="Sắp có" description="Hợp đồng lao động thuộc Module 3." />
         </template>
       </WinTabs>
+      <DrawerCongTacNhanVien v-if="tomTat" v-model:open="moCongTac" :nhan-vien="tomTat" :che-do="cheDoCongTac" @da-tao="denQuyetDinh" />
     </template>
   </div>
 </template>

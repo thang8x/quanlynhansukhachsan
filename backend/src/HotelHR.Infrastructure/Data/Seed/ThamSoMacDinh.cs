@@ -14,6 +14,7 @@ internal static class ThamSoMacDinh
         (MaThamSo.TepDungLuongMB, "10", "Dung lượng tối đa một tệp đính kèm (MB)"),
         (MaThamSo.AnhDaiDienDungLuongMB, "2", "Dung lượng tối đa ảnh đại diện (MB)"),
         (MaThamSo.ChungChiCanhBaoNgay, "30", "Số ngày trước hạn để cảnh báo chứng chỉ sắp hết hạn"),
+        (MaThamSo.TuyenDungThoiHanLuuThang, "12", "Số tháng lưu hồ sơ không trúng tuyển trước khi ẩn danh"),
     ];
 
     public static IEnumerable<ThamSoHeThong> TatCa() => DanhSach.Select((t, i) => new ThamSoHeThong

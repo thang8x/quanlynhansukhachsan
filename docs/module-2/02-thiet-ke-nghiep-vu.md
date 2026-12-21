@@ -373,7 +373,7 @@ flowchart TD
 ### 8.6 Ẩn danh hóa (FR-TD-15, BR-26)
 - Job `AnDanhHoSoTuyenDungJob` chạy 01:00 hằng ngày: chọn hồ sơ `KhongTuyen`, `DaAnDanh = 0`, `NgayKetThuc < hôm nay − N tháng` (N = `TUYEN_DUNG_THOI_HAN_LUU_THANG`, mặc định 12).
 - Mỗi hồ sơ: đặt null CCCD, SĐT, email, địa chỉ, ngân hàng, MST, BHXH, liên hệ khẩn cấp, nơi sinh/quê quán chi tiết, ảnh; `HoTen = "Ứng viên " + MaHoSo`; `NgaySinh` → ngày 01/01 cùng năm; xóa mềm `HoSoTuyenDungTep` + xóa tệp vật lý; xóa nhận xét phỏng vấn (giữ điểm); `DaAnDanh = 1`, `NgayAnDanh`; audit.
-- **Theo yêu cầu ứng viên:** `anDanhHoSoTuyenDung(id)` (HR) chạy cùng thủ tục ngay, chỉ với hồ sơ chưa `DaTiepNhan`.
+- **Theo yêu cầu ứng viên:** `anDanhHoSoTuyenDung(id)` (HR) chạy cùng thủ tục ngay, chỉ với hồ sơ `KhongTuyen` *(sửa 2026-12-21 khi làm B2E.2 – HR loại hồ sơ trước, lý do "Ứng viên rút hồ sơ")*. Tệp vật lý chỉ xóa khi không còn tệp hồ sơ / tài liệu NV nào trỏ tới (sao chép hồ sơ và tiếp nhận dùng chung tệp).
 
 ## 9. Dashboard dữ liệu thật (FR-DB-01…03)
 - `kpiNhanSu` đọc `vw_KpiNhanSu` (đếm theo bộ phận × trạng thái × nhóm LĐ) rồi lọc phạm vi `DASHBOARD.XEM` bằng danh sách bộ phận của §5; NV mới/nghỉ trong tháng theo `NgayVaoLam`/`NgayNghiViec`; tỷ lệ nghỉ = nghỉ trong tháng / bình quân (đầu kỳ + cuối kỳ)/2.

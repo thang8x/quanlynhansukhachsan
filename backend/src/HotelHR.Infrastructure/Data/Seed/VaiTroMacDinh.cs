@@ -74,6 +74,11 @@ internal static class VaiTroMacDinh
         (DanhSachQuyen.BaoHiemQuanLy, "2T"),
         (DanhSachQuyen.ThueXem, "2T 4T 5T 6C"),
         (DanhSachQuyen.ThueQuanLy, "4T"),
+        // Tuyển dụng (module-2/03 §4.3) – Id VaiTroQuyen 123–129.
+        (DanhSachQuyen.TuyenDungXem, "2T 3B 5T"),
+        (DanhSachQuyen.TuyenDungDeXuat, "2T 3B"),
+        (DanhSachQuyen.TuyenDungQuanLy, "2T"),
+        (DanhSachQuyen.TuyenDungDuyet, "5T"),
     ];
 
     public static IEnumerable<Quyen> Quyen() => DanhSachQuyen.TatCa.Select(q => new Quyen

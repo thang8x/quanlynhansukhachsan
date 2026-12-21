@@ -1,0 +1,21 @@
+/** Nhãn dùng chung (nút, trạng thái tải, bộ chọn ngôn ngữ). */
+export default {
+  luu: 'Lưu',
+  huy: 'Hủy',
+  dong: 'Đóng',
+  sua: 'Sửa',
+  taiLai: 'Tải lại',
+  xoaBoLoc: 'Xóa bộ lọc',
+  timKiem: 'Tìm kiếm',
+  tatCa: 'Tất cả',
+  dangTai: 'Đang tải…',
+  xacNhan: 'Xác nhận',
+  quayLai: 'Quay lại',
+  tuNgay: 'Từ ngày',
+  denNgay: 'Đến ngày',
+  khongCo: '—',
+  capBac: 'Bậc {bac} – {ten}',
+  ngonNgu: 'Ngôn ngữ',
+  tenNgonNgu: { vi: 'Tiếng Việt', en: 'English', fr: 'Français' },
+  nhomLaoDong: { BO: 'Văn phòng (BO, 40h/tuần)', XOAY_CA: 'Xoay ca (48h/tuần)' },
+}

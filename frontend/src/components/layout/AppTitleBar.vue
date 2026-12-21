@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { Menu, Monitor, Moon, Sun } from 'lucide-vue-next'
 import { WinButton } from '@/components/ui'
 import { useTheme, type ThemeMode } from '@/composables/useTheme'
+import ChonNgonNgu from './ChonNgonNgu.vue'
 import FlyoutTaiKhoan from './FlyoutTaiKhoan.vue'
 
 /** Title bar 48px Acrylic: ☰ · logo + tên khách sạn · giao diện Sáng/Tối/Hệ thống · tài khoản. */
@@ -40,6 +41,7 @@ function doiGiaoDien(): void {
         :title="giaoDien.nhan"
         @click="doiGiaoDien"
       />
+      <ChonNgonNgu />
       <FlyoutTaiKhoan />
     </div>
   </header>

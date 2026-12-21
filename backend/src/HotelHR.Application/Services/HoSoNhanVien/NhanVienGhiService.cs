@@ -123,8 +123,8 @@ public sealed class NhanVienGhiService(
         var doi = l.BoPhanId != nv.BoPhanId || l.ChucDanhId != nv.ChucDanhId || l.CapBacId != nv.CapBacId
             || (l.NhomLaoDong is { } nhom && nhom != nv.NhomLaoDong);
         if (!doi) return;
-        // TODO(B2E.6): thêm điều kiện nv.HoSoTuyenDungId == null khi có bảng tuyển dụng.
-        if (await db.LichSuCongTac.AnyAsync(l => l.NhanVienId == nv.Id, ct))
+        // BR-09: chỉ NV tạo trực tiếp (không qua tuyển dụng) và chưa có lịch sử công tác.
+        if (nv.HoSoTuyenDungId is not null || await db.LichSuCongTac.AnyAsync(l => l.NhanVienId == nv.Id, ct))
             throw new LoiNghiepVuException("TRUONG_CONG_VIEC_DOI_QUA_QUYET_DINH",
                 "Đổi bộ phận/chức danh cần lập quyết định điều chuyển.");
     }

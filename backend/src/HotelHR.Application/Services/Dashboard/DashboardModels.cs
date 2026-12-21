@@ -67,6 +67,11 @@ public enum LoaiYeuCauDuyet
     GiaiTrinhChamCong = 4,
     BangCong = 5,
     BangLuong = 6,
+    // Module 2 (04 §9) – dữ liệu thật ở B2F.1.
+    QuyetDinhChoKy = 7,
+    PhieuNhuCauChoThamDinh = 8,
+    PhieuNhuCauChoDuyet = 9,
+    DeNghiTuyenDungChoDuyet = 10,
 }
 
 /// <summary>CanToiDuyet: người có quyền duyệt; DonCuaToi: nhân viên xem đơn mình đã gửi.</summary>

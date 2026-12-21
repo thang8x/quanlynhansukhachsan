@@ -4791,3 +4791,864 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    ALTER TABLE [NhanVien] ADD [HoSoTuyenDungId] int NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE TABLE [PhieuNhuCauTuyenDung] (
+        [Id] int NOT NULL IDENTITY,
+        [SoPhieu] varchar(20) NOT NULL,
+        [NgayLap] date NOT NULL,
+        [NguoiDeXuatId] int NOT NULL,
+        [BoPhanId] int NOT NULL,
+        [ChucDanhId] int NOT NULL,
+        [CapBacId] int NULL,
+        [SoLuong] int NOT NULL,
+        [SoDaTiepNhan] int NOT NULL,
+        [LoaiHinhLamViec] int NOT NULL,
+        [NhomLaoDong] int NOT NULL,
+        [LyDo] int NOT NULL,
+        [NhanVienThayTheId] int NULL,
+        [ThoiVuTuNgay] date NULL,
+        [ThoiVuDenNgay] date NULL,
+        [MoTaCongViec] nvarchar(4000) NOT NULL,
+        [TrinhDoToiThieuId] int NULL,
+        [YeuCauKinhNghiem] nvarchar(500) NULL,
+        [YeuCauNgoaiNgu] nvarchar(500) NULL,
+        [YeuCauChungChi] nvarchar(500) NULL,
+        [LuongDuKienTu] decimal(18,2) NULL,
+        [LuongDuKienDen] decimal(18,2) NULL,
+        [NgayCanCo] date NOT NULL,
+        [TrangThai] int NOT NULL,
+        [NguoiDuyetId] int NULL,
+        [NgayDuyet] datetime2 NULL,
+        [NgayTao] datetime2 NOT NULL,
+        [NguoiTao] nvarchar(256) NULL,
+        [NgayCapNhat] datetime2 NULL,
+        [NguoiCapNhat] nvarchar(256) NULL,
+        [DaXoa] bit NOT NULL,
+        [RowVersion] rowversion NOT NULL,
+        CONSTRAINT [PK_PhieuNhuCauTuyenDung] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_PhieuNhuCauTuyenDung_Luong] CHECK ([LuongDuKienTu] IS NULL OR [LuongDuKienDen] IS NULL OR [LuongDuKienTu] <= [LuongDuKienDen]),
+        CONSTRAINT [CK_PhieuNhuCauTuyenDung_NgayCanCo] CHECK ([NgayCanCo] >= [NgayLap]),
+        CONSTRAINT [CK_PhieuNhuCauTuyenDung_SoDaTiepNhan] CHECK ([SoDaTiepNhan] BETWEEN 0 AND [SoLuong]),
+        CONSTRAINT [CK_PhieuNhuCauTuyenDung_SoLuong] CHECK ([SoLuong] BETWEEN 1 AND 50),
+        CONSTRAINT [CK_PhieuNhuCauTuyenDung_ThoiVu] CHECK ([ThoiVuTuNgay] IS NULL OR [ThoiVuDenNgay] IS NULL OR [ThoiVuDenNgay] >= [ThoiVuTuNgay]),
+        CONSTRAINT [FK_PhieuNhuCauTuyenDung_BoPhan_BoPhanId] FOREIGN KEY ([BoPhanId]) REFERENCES [BoPhan] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_PhieuNhuCauTuyenDung_CapBac_CapBacId] FOREIGN KEY ([CapBacId]) REFERENCES [CapBac] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_PhieuNhuCauTuyenDung_ChucDanh_ChucDanhId] FOREIGN KEY ([ChucDanhId]) REFERENCES [ChucDanh] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_PhieuNhuCauTuyenDung_DanhMuc_TrinhDoToiThieuId] FOREIGN KEY ([TrinhDoToiThieuId]) REFERENCES [DanhMuc] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_PhieuNhuCauTuyenDung_NguoiDung_NguoiDeXuatId] FOREIGN KEY ([NguoiDeXuatId]) REFERENCES [NguoiDung] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_PhieuNhuCauTuyenDung_NguoiDung_NguoiDuyetId] FOREIGN KEY ([NguoiDuyetId]) REFERENCES [NguoiDung] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_PhieuNhuCauTuyenDung_NhanVien_NhanVienThayTheId] FOREIGN KEY ([NhanVienThayTheId]) REFERENCES [NhanVien] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE TABLE [HoSoTuyenDung] (
+        [Id] int NOT NULL IDENTITY,
+        [MaHoSo] varchar(10) NOT NULL,
+        [PhieuNhuCauTuyenDungId] int NOT NULL,
+        [HoSoGocId] int NULL,
+        [NgayNop] date NOT NULL,
+        [NguonUngTuyenId] int NOT NULL,
+        [NguoiGioiThieuId] int NULL,
+        [LuongMongMuon] decimal(18,2) NULL,
+        [NgayCoTheDiLam] date NULL,
+        [DongYXuLyDuLieu] bit NOT NULL,
+        [NgayDongY] datetime2 NULL,
+        [HoTen] nvarchar(200) NOT NULL,
+        [TenKhongDau] nvarchar(200) NOT NULL DEFAULT N'',
+        [GioiTinh] int NULL,
+        [NgaySinh] date NOT NULL,
+        [NoiSinhTinhThanhId] int NULL,
+        [NoiSinhChiTiet] nvarchar(200) NULL,
+        [QueQuanTinhThanhId] int NULL,
+        [QueQuanChiTiet] nvarchar(500) NULL,
+        [QuocTichId] int NULL,
+        [SoDienThoai] varchar(15) NULL,
+        [Email] nvarchar(256) NULL,
+        [DiaChiLienHe] nvarchar(500) NULL,
+        [TrinhDoHocVanId] int NULL,
+        [ChuyenNganh] nvarchar(200) NULL,
+        [KinhNghiem] nvarchar(2000) NULL,
+        [NgoaiNgu] nvarchar(500) NULL,
+        [SoCCCD] nvarchar(12) NULL,
+        [NgayCapCCCD] date NULL,
+        [NoiCapCCCD] nvarchar(200) NULL,
+        [DanTocId] int NULL,
+        [TonGiaoId] int NULL,
+        [TinhTrangHonNhan] int NULL,
+        [DiaChiThuongTru] nvarchar(500) NULL,
+        [DiaChiTamTru] nvarchar(500) NULL,
+        [MaSoThue] nvarchar(14) NULL,
+        [MaSoBHXH] nvarchar(20) NULL,
+        [NganHangId] int NULL,
+        [ChiNhanhNganHang] nvarchar(200) NULL,
+        [SoTaiKhoan] nvarchar(30) NULL,
+        [ChuTaiKhoan] nvarchar(200) NULL,
+        [LienHeKhanCapTen] nvarchar(200) NULL,
+        [LienHeKhanCapSdt] nvarchar(15) NULL,
+        [AnhDaiDien] nvarchar(500) NULL,
+        [TrangThai] int NOT NULL,
+        [LyDoKhongTuyenId] int NULL,
+        [GhiChuKetQua] nvarchar(1000) NULL,
+        [NgayKetThuc] date NULL,
+        [NhanVienId] int NULL,
+        [NhanVienCuId] int NULL,
+        [QuyetDinhTiepNhanId] int NULL,
+        [DaAnDanh] bit NOT NULL,
+        [NgayAnDanh] datetime2 NULL,
+        [NgayTao] datetime2 NOT NULL,
+        [NguoiTao] nvarchar(256) NULL,
+        [NgayCapNhat] datetime2 NULL,
+        [NguoiCapNhat] nvarchar(256) NULL,
+        [DaXoa] bit NOT NULL,
+        [RowVersion] rowversion NOT NULL,
+        CONSTRAINT [PK_HoSoTuyenDung] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_HoSoTuyenDung_DaTiepNhanCoNhanVien] CHECK ([TrangThai] <> 6 OR [NhanVienId] IS NOT NULL),
+        CONSTRAINT [CK_HoSoTuyenDung_DongYXuLyDuLieu] CHECK ([DongYXuLyDuLieu] = 1),
+        CONSTRAINT [CK_HoSoTuyenDung_LuongMongMuon] CHECK ([LuongMongMuon] IS NULL OR [LuongMongMuon] >= 0),
+        CONSTRAINT [CK_HoSoTuyenDung_LyDoKhongTuyen] CHECK ([TrangThai] = 7 OR [LyDoKhongTuyenId] IS NULL),
+        CONSTRAINT [FK_HoSoTuyenDung_DanhMuc_DanTocId] FOREIGN KEY ([DanTocId]) REFERENCES [DanhMuc] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_HoSoTuyenDung_DanhMuc_LyDoKhongTuyenId] FOREIGN KEY ([LyDoKhongTuyenId]) REFERENCES [DanhMuc] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_HoSoTuyenDung_DanhMuc_NganHangId] FOREIGN KEY ([NganHangId]) REFERENCES [DanhMuc] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_HoSoTuyenDung_DanhMuc_NguonUngTuyenId] FOREIGN KEY ([NguonUngTuyenId]) REFERENCES [DanhMuc] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_HoSoTuyenDung_DanhMuc_QuocTichId] FOREIGN KEY ([QuocTichId]) REFERENCES [DanhMuc] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_HoSoTuyenDung_DanhMuc_TonGiaoId] FOREIGN KEY ([TonGiaoId]) REFERENCES [DanhMuc] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_HoSoTuyenDung_DanhMuc_TrinhDoHocVanId] FOREIGN KEY ([TrinhDoHocVanId]) REFERENCES [DanhMuc] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_HoSoTuyenDung_HoSoTuyenDung_HoSoGocId] FOREIGN KEY ([HoSoGocId]) REFERENCES [HoSoTuyenDung] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_HoSoTuyenDung_NhanVien_NguoiGioiThieuId] FOREIGN KEY ([NguoiGioiThieuId]) REFERENCES [NhanVien] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_HoSoTuyenDung_NhanVien_NhanVienCuId] FOREIGN KEY ([NhanVienCuId]) REFERENCES [NhanVien] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_HoSoTuyenDung_NhanVien_NhanVienId] FOREIGN KEY ([NhanVienId]) REFERENCES [NhanVien] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_HoSoTuyenDung_PhieuNhuCauTuyenDung_PhieuNhuCauTuyenDungId] FOREIGN KEY ([PhieuNhuCauTuyenDungId]) REFERENCES [PhieuNhuCauTuyenDung] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_HoSoTuyenDung_QuyetDinhNhanSu_QuyetDinhTiepNhanId] FOREIGN KEY ([QuyetDinhTiepNhanId]) REFERENCES [QuyetDinhNhanSu] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_HoSoTuyenDung_TinhThanh_NoiSinhTinhThanhId] FOREIGN KEY ([NoiSinhTinhThanhId]) REFERENCES [TinhThanh] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_HoSoTuyenDung_TinhThanh_QueQuanTinhThanhId] FOREIGN KEY ([QueQuanTinhThanhId]) REFERENCES [TinhThanh] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE TABLE [DeNghiTuyenDung] (
+        [Id] int NOT NULL IDENTITY,
+        [HoSoTuyenDungId] int NOT NULL,
+        [LanDeNghi] int NOT NULL,
+        [BoPhanId] int NOT NULL,
+        [ChucDanhId] int NOT NULL,
+        [CapBacId] int NULL,
+        [LoaiHinhLamViec] int NOT NULL,
+        [NhomLaoDong] int NOT NULL,
+        [LuongThuViec] decimal(18,2) NOT NULL,
+        [LuongChinhThuc] decimal(18,2) NOT NULL,
+        [SoNgayThuViec] int NOT NULL,
+        [NgayVaoLamDuKien] date NOT NULL,
+        [HanPhanHoi] date NOT NULL,
+        [CanDuyet] bit NOT NULL,
+        [LyDoCanDuyet] nvarchar(500) NULL,
+        [TrangThai] int NOT NULL,
+        [NguoiDuyetId] int NULL,
+        [NgayDuyet] datetime2 NULL,
+        [NgayPhanHoi] datetime2 NULL,
+        [GhiChu] nvarchar(1000) NULL,
+        [NgayTao] datetime2 NOT NULL,
+        [NguoiTao] nvarchar(256) NULL,
+        [NgayCapNhat] datetime2 NULL,
+        [NguoiCapNhat] nvarchar(256) NULL,
+        [DaXoa] bit NOT NULL,
+        [RowVersion] rowversion NOT NULL,
+        CONSTRAINT [PK_DeNghiTuyenDung] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_DeNghiTuyenDung_LanDeNghi] CHECK ([LanDeNghi] >= 1),
+        CONSTRAINT [CK_DeNghiTuyenDung_Luong] CHECK ([LuongThuViec] >= 0 AND [LuongChinhThuc] >= 0 AND [LuongThuViec] <= [LuongChinhThuc]),
+        CONSTRAINT [CK_DeNghiTuyenDung_SoNgayThuViec] CHECK ([SoNgayThuViec] BETWEEN 0 AND 60),
+        CONSTRAINT [FK_DeNghiTuyenDung_BoPhan_BoPhanId] FOREIGN KEY ([BoPhanId]) REFERENCES [BoPhan] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_DeNghiTuyenDung_CapBac_CapBacId] FOREIGN KEY ([CapBacId]) REFERENCES [CapBac] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_DeNghiTuyenDung_ChucDanh_ChucDanhId] FOREIGN KEY ([ChucDanhId]) REFERENCES [ChucDanh] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_DeNghiTuyenDung_HoSoTuyenDung_HoSoTuyenDungId] FOREIGN KEY ([HoSoTuyenDungId]) REFERENCES [HoSoTuyenDung] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_DeNghiTuyenDung_NguoiDung_NguoiDuyetId] FOREIGN KEY ([NguoiDuyetId]) REFERENCES [NguoiDung] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE TABLE [HoSoTuyenDungChungChi] (
+        [Id] int NOT NULL IDENTITY,
+        [HoSoTuyenDungId] int NOT NULL,
+        [Loai] int NOT NULL,
+        [Ten] nvarchar(200) NOT NULL,
+        [SoHieu] nvarchar(100) NULL,
+        [NoiCap] nvarchar(200) NULL,
+        [NgayCap] date NOT NULL,
+        [NgayHetHan] date NULL,
+        [NgayTao] datetime2 NOT NULL,
+        [NguoiTao] nvarchar(256) NULL,
+        [NgayCapNhat] datetime2 NULL,
+        [NguoiCapNhat] nvarchar(256) NULL,
+        [DaXoa] bit NOT NULL,
+        [RowVersion] rowversion NOT NULL,
+        CONSTRAINT [PK_HoSoTuyenDungChungChi] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_HoSoTuyenDungChungChi_NgayHetHan] CHECK ([NgayHetHan] IS NULL OR [NgayHetHan] >= [NgayCap]),
+        CONSTRAINT [FK_HoSoTuyenDungChungChi_HoSoTuyenDung_HoSoTuyenDungId] FOREIGN KEY ([HoSoTuyenDungId]) REFERENCES [HoSoTuyenDung] ([Id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE TABLE [HoSoTuyenDungTep] (
+        [Id] int NOT NULL IDENTITY,
+        [HoSoTuyenDungId] int NOT NULL,
+        [Loai] int NOT NULL,
+        [TenFile] nvarchar(255) NOT NULL,
+        [DuongDan] nvarchar(500) NOT NULL,
+        [KieuNoiDung] nvarchar(100) NULL,
+        [KichThuoc] bigint NOT NULL,
+        [NgayTao] datetime2 NOT NULL,
+        [NguoiTao] nvarchar(256) NULL,
+        [NgayCapNhat] datetime2 NULL,
+        [NguoiCapNhat] nvarchar(256) NULL,
+        [DaXoa] bit NOT NULL,
+        [RowVersion] rowversion NOT NULL,
+        CONSTRAINT [PK_HoSoTuyenDungTep] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_HoSoTuyenDungTep_KichThuoc] CHECK ([KichThuoc] >= 0),
+        CONSTRAINT [FK_HoSoTuyenDungTep_HoSoTuyenDung_HoSoTuyenDungId] FOREIGN KEY ([HoSoTuyenDungId]) REFERENCES [HoSoTuyenDung] ([Id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE TABLE [PhongVanUngVien] (
+        [Id] int NOT NULL IDENTITY,
+        [HoSoTuyenDungId] int NOT NULL,
+        [Vong] int NOT NULL,
+        [ThoiGian] datetime2 NOT NULL,
+        [HinhThuc] int NOT NULL,
+        [DiaDiem] nvarchar(300) NULL,
+        [NguoiPhongVanId] int NOT NULL,
+        [TrangThai] int NOT NULL,
+        [KetQua] int NULL,
+        [DiemTrungBinh] decimal(5,2) NULL,
+        [NhanXet] nvarchar(2000) NULL,
+        [NgayTao] datetime2 NOT NULL,
+        [NguoiTao] nvarchar(256) NULL,
+        [NgayCapNhat] datetime2 NULL,
+        [NguoiCapNhat] nvarchar(256) NULL,
+        [DaXoa] bit NOT NULL,
+        [RowVersion] rowversion NOT NULL,
+        CONSTRAINT [PK_PhongVanUngVien] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_PhongVanUngVien_DiemTrungBinh] CHECK ([DiemTrungBinh] IS NULL OR [DiemTrungBinh] BETWEEN 1 AND 5),
+        CONSTRAINT [CK_PhongVanUngVien_Vong] CHECK ([Vong] >= 1),
+        CONSTRAINT [FK_PhongVanUngVien_HoSoTuyenDung_HoSoTuyenDungId] FOREIGN KEY ([HoSoTuyenDungId]) REFERENCES [HoSoTuyenDung] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_PhongVanUngVien_NhanVien_NguoiPhongVanId] FOREIGN KEY ([NguoiPhongVanId]) REFERENCES [NhanVien] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE TABLE [LichSuXuLyTuyenDung] (
+        [Id] int NOT NULL IDENTITY,
+        [PhieuNhuCauTuyenDungId] int NULL,
+        [HoSoTuyenDungId] int NULL,
+        [DeNghiTuyenDungId] int NULL,
+        [HanhDong] int NOT NULL,
+        [TrangThaiTruoc] int NULL,
+        [TrangThaiSau] int NOT NULL,
+        [NguoiThucHienId] int NULL,
+        [ThoiDiem] datetime2 NOT NULL,
+        [YKien] nvarchar(1000) NULL,
+        [NgayTao] datetime2 NOT NULL,
+        [NguoiTao] nvarchar(256) NULL,
+        [NgayCapNhat] datetime2 NULL,
+        [NguoiCapNhat] nvarchar(256) NULL,
+        [DaXoa] bit NOT NULL,
+        [RowVersion] rowversion NOT NULL,
+        CONSTRAINT [PK_LichSuXuLyTuyenDung] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_LichSuXuLyTuyenDung_MotDoiTuong] CHECK ((CASE WHEN [PhieuNhuCauTuyenDungId] IS NULL THEN 0 ELSE 1 END + CASE WHEN [HoSoTuyenDungId] IS NULL THEN 0 ELSE 1 END + CASE WHEN [DeNghiTuyenDungId] IS NULL THEN 0 ELSE 1 END) = 1),
+        CONSTRAINT [FK_LichSuXuLyTuyenDung_DeNghiTuyenDung_DeNghiTuyenDungId] FOREIGN KEY ([DeNghiTuyenDungId]) REFERENCES [DeNghiTuyenDung] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_LichSuXuLyTuyenDung_HoSoTuyenDung_HoSoTuyenDungId] FOREIGN KEY ([HoSoTuyenDungId]) REFERENCES [HoSoTuyenDung] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_LichSuXuLyTuyenDung_NguoiDung_NguoiThucHienId] FOREIGN KEY ([NguoiThucHienId]) REFERENCES [NguoiDung] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_LichSuXuLyTuyenDung_PhieuNhuCauTuyenDung_PhieuNhuCauTuyenDungId] FOREIGN KEY ([PhieuNhuCauTuyenDungId]) REFERENCES [PhieuNhuCauTuyenDung] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE TABLE [PhongVanDanhGia] (
+        [Id] int NOT NULL IDENTITY,
+        [PhongVanUngVienId] int NOT NULL,
+        [TieuChiId] int NOT NULL,
+        [Diem] int NOT NULL,
+        [GhiChu] nvarchar(500) NULL,
+        [NgayTao] datetime2 NOT NULL,
+        [NguoiTao] nvarchar(256) NULL,
+        [NgayCapNhat] datetime2 NULL,
+        [NguoiCapNhat] nvarchar(256) NULL,
+        [DaXoa] bit NOT NULL,
+        [RowVersion] rowversion NOT NULL,
+        CONSTRAINT [PK_PhongVanDanhGia] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_PhongVanDanhGia_Diem] CHECK ([Diem] BETWEEN 1 AND 5),
+        CONSTRAINT [FK_PhongVanDanhGia_DanhMuc_TieuChiId] FOREIGN KEY ([TieuChiId]) REFERENCES [DanhMuc] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_PhongVanDanhGia_PhongVanUngVien_PhongVanUngVienId] FOREIGN KEY ([PhongVanUngVienId]) REFERENCES [PhongVanUngVien] ([Id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Id', N'ChoPhepThem', N'DaXoa', N'Ma', N'NgayCapNhat', N'NgayTao', N'NguoiCapNhat', N'NguoiTao', N'Ten') AND [object_id] = OBJECT_ID(N'[LoaiDanhMuc]'))
+        SET IDENTITY_INSERT [LoaiDanhMuc] ON;
+    EXEC(N'INSERT INTO [LoaiDanhMuc] ([Id], [ChoPhepThem], [DaXoa], [Ma], [NgayCapNhat], [NgayTao], [NguoiCapNhat], [NguoiTao], [Ten])
+    VALUES (8, CAST(1 AS bit), CAST(0 AS bit), N''NGUON_TUYEN_DUNG'', NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Nguồn tuyển dụng''),
+    (9, CAST(1 AS bit), CAST(0 AS bit), N''LY_DO_KHONG_TUYEN'', NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Lý do không tuyển''),
+    (10, CAST(1 AS bit), CAST(0 AS bit), N''TIEU_CHI_PHONG_VAN'', NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Tiêu chí phỏng vấn'')');
+    IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Id', N'ChoPhepThem', N'DaXoa', N'Ma', N'NgayCapNhat', N'NgayTao', N'NguoiCapNhat', N'NguoiTao', N'Ten') AND [object_id] = OBJECT_ID(N'[LoaiDanhMuc]'))
+        SET IDENTITY_INSERT [LoaiDanhMuc] OFF;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Id', N'CoPhamVi', N'Ma', N'PhanHe', N'Ten') AND [object_id] = OBJECT_ID(N'[Quyen]'))
+        SET IDENTITY_INSERT [Quyen] ON;
+    EXEC(N'INSERT INTO [Quyen] ([Id], [CoPhamVi], [Ma], [PhanHe], [Ten])
+    VALUES (45, CAST(1 AS bit), N''TUYEN_DUNG.XEM'', N''Tuyển dụng'', N''Xem phiếu nhu cầu, hồ sơ tuyển dụng''),
+    (46, CAST(1 AS bit), N''TUYEN_DUNG.DE_XUAT'', N''Tuyển dụng'', N''Lập, gửi phiếu nhu cầu tuyển dụng''),
+    (47, CAST(0 AS bit), N''TUYEN_DUNG.QUAN_LY'', N''Tuyển dụng'', N''Thẩm định phiếu; quản lý hồ sơ, phỏng vấn, đề nghị, tiếp nhận''),
+    (48, CAST(0 AS bit), N''TUYEN_DUNG.DUYET'', N''Tuyển dụng'', N''Duyệt phiếu nhu cầu, đề nghị lương vượt khung'')');
+    IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Id', N'CoPhamVi', N'Ma', N'PhanHe', N'Ten') AND [object_id] = OBJECT_ID(N'[Quyen]'))
+        SET IDENTITY_INSERT [Quyen] OFF;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Id', N'DaXoa', N'GiaTri', N'Ma', N'MoTa', N'NgayCapNhat', N'NgayHieuLuc', N'NgayTao', N'NguoiCapNhat', N'NguoiTao') AND [object_id] = OBJECT_ID(N'[ThamSoHeThong]'))
+        SET IDENTITY_INSERT [ThamSoHeThong] ON;
+    EXEC(N'INSERT INTO [ThamSoHeThong] ([Id], [DaXoa], [GiaTri], [Ma], [MoTa], [NgayCapNhat], [NgayHieuLuc], [NgayTao], [NguoiCapNhat], [NguoiTao])
+    VALUES (5, CAST(0 AS bit), N''12'', N''TUYEN_DUNG_THOI_HAN_LUU_THANG'', N''Số tháng lưu hồ sơ không trúng tuyển trước khi ẩn danh'', NULL, ''2026-01-01'', ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'')');
+    IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Id', N'DaXoa', N'GiaTri', N'Ma', N'MoTa', N'NgayCapNhat', N'NgayHieuLuc', N'NgayTao', N'NguoiCapNhat', N'NguoiTao') AND [object_id] = OBJECT_ID(N'[ThamSoHeThong]'))
+        SET IDENTITY_INSERT [ThamSoHeThong] OFF;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Id', N'DaXoa', N'DangHoatDong', N'LoaiDanhMucId', N'Ma', N'MoTa', N'NgayCapNhat', N'NgayTao', N'NguoiCapNhat', N'NguoiTao', N'Ten', N'TenVietTat', N'ThuTu') AND [object_id] = OBJECT_ID(N'[DanhMuc]'))
+        SET IDENTITY_INSERT [DanhMuc] ON;
+    EXEC(N'INSERT INTO [DanhMuc] ([Id], [DaXoa], [DangHoatDong], [LoaiDanhMucId], [Ma], [MoTa], [NgayCapNhat], [NgayTao], [NguoiCapNhat], [NguoiTao], [Ten], [TenVietTat], [ThuTu])
+    VALUES (8001, CAST(0 AS bit), CAST(1 AS bit), 8, N''WEBSITE'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Website khách sạn'', NULL, 1),
+    (8002, CAST(0 AS bit), CAST(1 AS bit), 8, N''TRANG_TUYEN_DUNG'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Trang tuyển dụng trực tuyến'', NULL, 2),
+    (8003, CAST(0 AS bit), CAST(1 AS bit), 8, N''MANG_XA_HOI'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Mạng xã hội'', NULL, 3),
+    (8004, CAST(0 AS bit), CAST(1 AS bit), 8, N''GIOI_THIEU_NOI_BO'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Giới thiệu nội bộ'', NULL, 4),
+    (8005, CAST(0 AS bit), CAST(1 AS bit), 8, N''TRUONG_DAO_TAO'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Trường đào tạo / thực tập'', NULL, 5),
+    (8006, CAST(0 AS bit), CAST(1 AS bit), 8, N''TRUNG_TAM_VIEC_LAM'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Trung tâm dịch vụ việc làm'', NULL, 6),
+    (8007, CAST(0 AS bit), CAST(1 AS bit), 8, N''CUNG_UNG_NHAN_SU'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Công ty cung ứng nhân sự'', NULL, 7),
+    (8008, CAST(0 AS bit), CAST(1 AS bit), 8, N''TU_DEN'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Ứng viên tự đến'', NULL, 8),
+    (8009, CAST(0 AS bit), CAST(1 AS bit), 8, N''KHAC'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Khác'', NULL, 9),
+    (9001, CAST(0 AS bit), CAST(1 AS bit), 9, N''KHONG_DAT_CHUYEN_MON'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Không đạt chuyên môn'', NULL, 1),
+    (9002, CAST(0 AS bit), CAST(1 AS bit), 9, N''KHONG_DAT_NGOAI_NGU'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Không đạt ngoại ngữ'', NULL, 2),
+    (9003, CAST(0 AS bit), CAST(1 AS bit), 9, N''KHONG_PHU_HOP_THAI_DO'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Không phù hợp thái độ / văn hóa'', NULL, 3),
+    (9004, CAST(0 AS bit), CAST(1 AS bit), 9, N''LUONG_KHONG_PHU_HOP'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Lương không phù hợp'', NULL, 4),
+    (9005, CAST(0 AS bit), CAST(1 AS bit), 9, N''KHONG_DEN_PHONG_VAN'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Không đến phỏng vấn'', NULL, 5),
+    (9006, CAST(0 AS bit), CAST(1 AS bit), 9, N''TU_CHOI_DE_NGHI'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Từ chối đề nghị'', NULL, 6),
+    (9007, CAST(0 AS bit), CAST(1 AS bit), 9, N''RUT_HO_SO'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Ứng viên rút hồ sơ'', NULL, 7),
+    (9008, CAST(0 AS bit), CAST(1 AS bit), 9, N''KHONG_DAT_SUC_KHOE'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Không đạt sức khỏe'', NULL, 8),
+    (9009, CAST(0 AS bit), CAST(1 AS bit), 9, N''DU_CHI_TIEU'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Đã đủ chỉ tiêu'', NULL, 9),
+    (9010, CAST(0 AS bit), CAST(1 AS bit), 9, N''KHAC'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Khác'', NULL, 10),
+    (9011, CAST(0 AS bit), CAST(1 AS bit), 9, N''KHONG_DEN_NHAN_VIEC'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Không đến nhận việc'', NULL, 11),
+    (10001, CAST(0 AS bit), CAST(1 AS bit), 10, N''CHUYEN_MON'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Chuyên môn / tay nghề'', NULL, 1),
+    (10002, CAST(0 AS bit), CAST(1 AS bit), 10, N''GIAO_TIEP'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Giao tiếp & thái độ phục vụ'', NULL, 2),
+    (10003, CAST(0 AS bit), CAST(1 AS bit), 10, N''NGOAI_NGU'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Ngoại ngữ'', NULL, 3),
+    (10004, CAST(0 AS bit), CAST(1 AS bit), 10, N''KINH_NGHIEM'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Kinh nghiệm'', NULL, 4),
+    (10005, CAST(0 AS bit), CAST(1 AS bit), 10, N''TAC_PHONG'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Tác phong & ngoại hình'', NULL, 5),
+    (10006, CAST(0 AS bit), CAST(1 AS bit), 10, N''VAN_HOA'', NULL, NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', N''Phù hợp văn hóa khách sạn'', NULL, 6)');
+    IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Id', N'DaXoa', N'DangHoatDong', N'LoaiDanhMucId', N'Ma', N'MoTa', N'NgayCapNhat', N'NgayTao', N'NguoiCapNhat', N'NguoiTao', N'Ten', N'TenVietTat', N'ThuTu') AND [object_id] = OBJECT_ID(N'[DanhMuc]'))
+        SET IDENTITY_INSERT [DanhMuc] OFF;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Id', N'DaXoa', N'NgayCapNhat', N'NgayTao', N'NguoiCapNhat', N'NguoiTao', N'PhamVi', N'QuyenId', N'VaiTroId') AND [object_id] = OBJECT_ID(N'[VaiTroQuyen]'))
+        SET IDENTITY_INSERT [VaiTroQuyen] ON;
+    EXEC(N'INSERT INTO [VaiTroQuyen] ([Id], [DaXoa], [NgayCapNhat], [NgayTao], [NguoiCapNhat], [NguoiTao], [PhamVi], [QuyenId], [VaiTroId])
+    VALUES (123, CAST(0 AS bit), NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', 3, 45, 2),
+    (124, CAST(0 AS bit), NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', 2, 45, 3),
+    (125, CAST(0 AS bit), NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', 3, 45, 5),
+    (126, CAST(0 AS bit), NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', 3, 46, 2),
+    (127, CAST(0 AS bit), NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', 2, 46, 3),
+    (128, CAST(0 AS bit), NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', 3, 47, 2),
+    (129, CAST(0 AS bit), NULL, ''2026-12-17T00:00:00.0000000Z'', NULL, N''seed'', 3, 48, 5)');
+    IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Id', N'DaXoa', N'NgayCapNhat', N'NgayTao', N'NguoiCapNhat', N'NguoiTao', N'PhamVi', N'QuyenId', N'VaiTroId') AND [object_id] = OBJECT_ID(N'[VaiTroQuyen]'))
+        SET IDENTITY_INSERT [VaiTroQuyen] OFF;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_NhanVien_HoSoTuyenDungId] ON [NhanVien] ([HoSoTuyenDungId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_DeNghiTuyenDung_BoPhanId] ON [DeNghiTuyenDung] ([BoPhanId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_DeNghiTuyenDung_CapBacId] ON [DeNghiTuyenDung] ([CapBacId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_DeNghiTuyenDung_ChucDanhId] ON [DeNghiTuyenDung] ([ChucDanhId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_DeNghiTuyenDung_HoSoTuyenDungId_LanDeNghi] ON [DeNghiTuyenDung] ([HoSoTuyenDungId], [LanDeNghi]) WHERE [DaXoa] = 0');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_DeNghiTuyenDung_NguoiDuyetId] ON [DeNghiTuyenDung] ([NguoiDuyetId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [UX_DeNghiTuyenDung_MotDeNghiDangMo] ON [DeNghiTuyenDung] ([HoSoTuyenDungId]) WHERE [TrangThai] IN (1, 2, 3) AND [DaXoa] = 0');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDung_DanTocId] ON [HoSoTuyenDung] ([DanTocId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDung_Email] ON [HoSoTuyenDung] ([Email]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDung_HoSoGocId] ON [HoSoTuyenDung] ([HoSoGocId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDung_LyDoKhongTuyenId] ON [HoSoTuyenDung] ([LyDoKhongTuyenId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_HoSoTuyenDung_MaHoSo] ON [HoSoTuyenDung] ([MaHoSo]) WHERE [DaXoa] = 0');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDung_NganHangId] ON [HoSoTuyenDung] ([NganHangId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDung_NguoiGioiThieuId] ON [HoSoTuyenDung] ([NguoiGioiThieuId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDung_NguonUngTuyenId] ON [HoSoTuyenDung] ([NguonUngTuyenId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDung_NhanVienCuId] ON [HoSoTuyenDung] ([NhanVienCuId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDung_NhanVienId] ON [HoSoTuyenDung] ([NhanVienId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDung_NoiSinhTinhThanhId] ON [HoSoTuyenDung] ([NoiSinhTinhThanhId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDung_PhieuNhuCauTuyenDungId_TrangThai] ON [HoSoTuyenDung] ([PhieuNhuCauTuyenDungId], [TrangThai]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDung_QueQuanTinhThanhId] ON [HoSoTuyenDung] ([QueQuanTinhThanhId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDung_QuocTichId] ON [HoSoTuyenDung] ([QuocTichId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDung_QuyetDinhTiepNhanId] ON [HoSoTuyenDung] ([QuyetDinhTiepNhanId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDung_SoCCCD] ON [HoSoTuyenDung] ([SoCCCD]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDung_SoDienThoai] ON [HoSoTuyenDung] ([SoDienThoai]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDung_TenKhongDau] ON [HoSoTuyenDung] ([TenKhongDau]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDung_TonGiaoId] ON [HoSoTuyenDung] ([TonGiaoId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDung_TrangThai_DaAnDanh_NgayKetThuc] ON [HoSoTuyenDung] ([TrangThai], [DaAnDanh], [NgayKetThuc]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDung_TrinhDoHocVanId] ON [HoSoTuyenDung] ([TrinhDoHocVanId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDungChungChi_HoSoTuyenDungId] ON [HoSoTuyenDungChungChi] ([HoSoTuyenDungId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDungTep_DuongDan] ON [HoSoTuyenDungTep] ([DuongDan]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_HoSoTuyenDungTep_HoSoTuyenDungId] ON [HoSoTuyenDungTep] ([HoSoTuyenDungId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_LichSuXuLyTuyenDung_DeNghiTuyenDungId_ThoiDiem] ON [LichSuXuLyTuyenDung] ([DeNghiTuyenDungId], [ThoiDiem]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_LichSuXuLyTuyenDung_HoSoTuyenDungId_ThoiDiem] ON [LichSuXuLyTuyenDung] ([HoSoTuyenDungId], [ThoiDiem]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_LichSuXuLyTuyenDung_NguoiThucHienId] ON [LichSuXuLyTuyenDung] ([NguoiThucHienId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_LichSuXuLyTuyenDung_PhieuNhuCauTuyenDungId_ThoiDiem] ON [LichSuXuLyTuyenDung] ([PhieuNhuCauTuyenDungId], [ThoiDiem]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_PhieuNhuCauTuyenDung_BoPhanId_NgayLap] ON [PhieuNhuCauTuyenDung] ([BoPhanId], [NgayLap]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_PhieuNhuCauTuyenDung_CapBacId] ON [PhieuNhuCauTuyenDung] ([CapBacId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_PhieuNhuCauTuyenDung_ChucDanhId] ON [PhieuNhuCauTuyenDung] ([ChucDanhId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_PhieuNhuCauTuyenDung_NguoiDeXuatId] ON [PhieuNhuCauTuyenDung] ([NguoiDeXuatId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_PhieuNhuCauTuyenDung_NguoiDuyetId] ON [PhieuNhuCauTuyenDung] ([NguoiDuyetId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_PhieuNhuCauTuyenDung_NhanVienThayTheId] ON [PhieuNhuCauTuyenDung] ([NhanVienThayTheId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_PhieuNhuCauTuyenDung_SoPhieu] ON [PhieuNhuCauTuyenDung] ([SoPhieu]) WHERE [DaXoa] = 0');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_PhieuNhuCauTuyenDung_TrangThai_BoPhanId] ON [PhieuNhuCauTuyenDung] ([TrangThai], [BoPhanId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_PhieuNhuCauTuyenDung_TrinhDoToiThieuId] ON [PhieuNhuCauTuyenDung] ([TrinhDoToiThieuId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_PhongVanDanhGia_PhongVanUngVienId_TieuChiId] ON [PhongVanDanhGia] ([PhongVanUngVienId], [TieuChiId]) WHERE [DaXoa] = 0');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_PhongVanDanhGia_TieuChiId] ON [PhongVanDanhGia] ([TieuChiId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_PhongVanUngVien_HoSoTuyenDungId_Vong_NguoiPhongVanId] ON [PhongVanUngVien] ([HoSoTuyenDungId], [Vong], [NguoiPhongVanId]) WHERE [DaXoa] = 0');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    CREATE INDEX [IX_PhongVanUngVien_NguoiPhongVanId_ThoiGian] ON [PhongVanUngVien] ([NguoiPhongVanId], [ThoiGian]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    ALTER TABLE [NhanVien] ADD CONSTRAINT [FK_NhanVien_HoSoTuyenDung_HoSoTuyenDungId] FOREIGN KEY ([HoSoTuyenDungId]) REFERENCES [HoSoTuyenDung] ([Id]) ON DELETE NO ACTION;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    EXEC(N'CREATE VIEW vw_TienDoTuyenDung AS
+    SELECT p.Id AS PhieuNhuCauTuyenDungId, p.SoPhieu, p.BoPhanId, bp.Ten AS TenBoPhan,
+           p.ChucDanhId, cd.Ten AS TenChucDanh, p.TrangThai, p.SoLuong, p.SoDaTiepNhan,
+           p.NgayLap, p.NgayDuyet, p.NgayCanCo,
+           SUM(CASE WHEN h.TrangThai = 1 THEN 1 ELSE 0 END) AS SoMoi,
+           SUM(CASE WHEN h.TrangThai = 2 THEN 1 ELSE 0 END) AS SoSangLoc,
+           SUM(CASE WHEN h.TrangThai = 3 THEN 1 ELSE 0 END) AS SoPhongVan,
+           SUM(CASE WHEN h.TrangThai = 4 THEN 1 ELSE 0 END) AS SoDeNghi,
+           SUM(CASE WHEN h.TrangThai IN (5, 6) THEN 1 ELSE 0 END) AS SoNhanViec,
+           SUM(CASE WHEN h.TrangThai = 7 THEN 1 ELSE 0 END) AS SoKhongTuyen
+    FROM PhieuNhuCauTuyenDung p
+    JOIN BoPhan bp ON bp.Id = p.BoPhanId
+    JOIN ChucDanh cd ON cd.Id = p.ChucDanhId
+    LEFT JOIN HoSoTuyenDung h ON h.PhieuNhuCauTuyenDungId = p.Id AND h.DaXoa = 0
+    WHERE p.DaXoa = 0
+    GROUP BY p.Id, p.SoPhieu, p.BoPhanId, bp.Ten, p.ChucDanhId, cd.Ten, p.TrangThai,
+             p.SoLuong, p.SoDaTiepNhan, p.NgayLap, p.NgayDuyet, p.NgayCanCo')
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221015819_ThemTuyenDung'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261221015819_ThemTuyenDung', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

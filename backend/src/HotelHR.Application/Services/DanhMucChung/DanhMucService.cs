@@ -1,4 +1,5 @@
 using HotelHR.Application.Common;
+using HotelHR.Domain.Common;
 using HotelHR.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -92,6 +93,8 @@ public sealed class DanhMucService(IAppDbContext db) : IDanhMucService
         db.KiemTra(muc, lenh.RowVersion);
 
         var ma = KiemTra.BatBuoc(lenh.Ma, "mã", DoDaiMa);
+        if (LaMucHeThong(muc) && ma != muc.Ma)
+            throw new LoiNghiepVuException(MaLoiMucHeThong, "Mục hệ thống không đổi được mã hoặc ngừng hoạt động.");
         await DamBaoMaChuaDungAsync(muc.LoaiDanhMucId, ma, muc.Id, ct);
 
         muc.Ma = ma;
@@ -108,6 +111,8 @@ public sealed class DanhMucService(IAppDbContext db) : IDanhMucService
     {
         var muc = await TimAsync(id, ct);
         DamBaoChoPhepThem(muc.LoaiDanhMuc);
+        if (ngung && LaMucHeThong(muc))
+            throw new LoiNghiepVuException(MaLoiMucHeThong, "Mục hệ thống không đổi được mã hoặc ngừng hoạt động.");
         muc.DangHoatDong = !ngung;
         await db.SaveChangesAsync(ct);
         return DanhMucDto.Tu(muc);
@@ -116,6 +121,12 @@ public sealed class DanhMucService(IAppDbContext db) : IDanhMucService
     private async Task<DanhMuc> TimAsync(int id, CancellationToken ct) =>
         await db.DanhMuc.Include(d => d.LoaiDanhMuc).FirstOrDefaultAsync(d => d.Id == id, ct)
         ?? throw new LoiNghiepVuException("DANH_MUC_KHONG_TON_TAI", "Mục danh mục không tồn tại.");
+
+    public const string MaLoiMucHeThong = "DANH_MUC_HE_THONG";
+
+    /// <summary>Mục code dùng cố định (vd. TU_CHOI_DE_NGHI) – không ngừng, không đổi mã.</summary>
+    private static bool LaMucHeThong(DanhMuc muc) =>
+        MaDanhMucHeThong.KhongNgungDuoc.Any(x => x.Loai == muc.LoaiDanhMuc.Ma && x.Ma == muc.Ma);
 
     private static void DamBaoChoPhepThem(LoaiDanhMuc loai)
     {

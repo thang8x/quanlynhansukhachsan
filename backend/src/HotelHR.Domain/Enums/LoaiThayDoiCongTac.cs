@@ -9,4 +9,6 @@ public enum LoaiThayDoiCongTac
     ThayDoiCapBac = 4,
     ThayDoiNhomLaoDong = 5,
     NghiViec = 6,
+    /// <summary>Tiếp nhận lại người đã nghỉ việc (FR-TD-12) – GhiChu lưu snapshot nghỉ việc cũ (JSON).</summary>
+    TaiTuyen = 7,
 }

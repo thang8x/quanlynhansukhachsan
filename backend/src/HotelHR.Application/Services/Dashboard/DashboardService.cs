@@ -14,6 +14,7 @@ public sealed class DashboardService(IOptions<DashboardOptions> options) : IDash
     [
         DanhSachQuyen.DonDuyet, DanhSachQuyen.DonDuyetCap2, DanhSachQuyen.BangCongXacNhan,
         DanhSachQuyen.BangCongChot, DanhSachQuyen.BangLuongDuyet, DanhSachQuyen.QuyetDinhKy,
+        DanhSachQuyen.TuyenDungQuanLy, DanhSachQuyen.TuyenDungDuyet, // thẩm định / duyệt phiếu, đề nghị (FR-DB-03)
     ];
 
     public TongQuanDashboard TaoTongQuan(ICurrentUser user) => new(

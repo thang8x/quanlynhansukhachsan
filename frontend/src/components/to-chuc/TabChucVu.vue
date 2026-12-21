@@ -1,15 +1,23 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { WinBadge, WinDataTable, WinInfoBar } from '@/components/ui'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import { Stamp } from 'lucide-vue-next'
+import { WinBadge, WinButton, WinDataTable, WinInfoBar } from '@/components/ui'
+import { useQuyen } from '@/composables/useQuyen'
 import { useChucVu } from '@/composables/useToChuc'
 import type { DanhSachChucVuQuery } from '@/graphql/generated/graphql'
 import type { TableColumn } from '@/types/ui'
 import { dinhDangTien } from '@/utils/dinhDang'
 import { chuanHoaLoi } from '@/utils/loi'
 
-/** Tab "Chức vụ" – chỉ xem ở đợt 2A; bổ nhiệm qua quyết định (2D). Phụ cấp bị che nếu không có quyền xem lương. */
+/** Tab "Chức vụ" – chỉ xem; bổ nhiệm qua quyết định (2D, lối tắt "Lập QĐ bổ nhiệm"). Phụ cấp bị che nếu không có quyền xem lương. */
 type ChucVu = DanhSachChucVuQuery['danhSachChucVu'][number]
 
+const { t } = useI18n()
+const router = useRouter()
+const { coQuyen } = useQuyen()
+const duocLapQd = computed(() => coQuyen('QUYET_DINH.QUAN_LY'))
 const { danhSach, loading, error } = useChucVu()
 const dsSapXep = computed(() => [...danhSach.value].sort((a, b) => a.capQuanLy - b.capQuanLy))
 
@@ -27,6 +35,12 @@ const COT: TableColumn<ChucVu>[] = [
   <WinDataTable :columns="COT" :rows="dsSapXep" :row-key="(c) => c.id" :loading="loading" caption="Chức vụ" empty-title="Chưa có chức vụ">
     <template #toolbar>
       <span class="text-sm text-fg-muted">Gán chức vụ cho nhân viên bằng quyết định bổ nhiệm.</span>
+      <WinButton
+        v-if="duocLapQd" :icon="Stamp" class="ml-auto"
+        @click="router.push({ name: 'nhan-su.quyet-dinh', query: { tao: 'BO_NHIEM' } })"
+      >
+        {{ t('quyetDinh.nhiemKy.lapBoNhiem') }}
+      </WinButton>
     </template>
     <template #cell-dangHoatDong="{ row }">
       <WinBadge :variant="row.dangHoatDong ? 'success' : 'neutral'" dot>{{ row.dangHoatDong ? 'Đang dùng' : 'Đã ngừng' }}</WinBadge>

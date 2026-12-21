@@ -180,7 +180,7 @@ Tổng: 34 hiện hành + 29 tên cũ = **63**. `NgayHetHieuLuc` của tên cũ 
 | 47 | `TUYEN_DUNG.QUAN_LY` | Thẩm định phiếu; quản lý hồ sơ, phỏng vấn, đề nghị, tiếp nhận | Tuyển dụng | ❌ | `2T` |
 | 48 | `TUYEN_DUNG.DUYET` | Duyệt phiếu nhu cầu, đề nghị lương vượt khung | Tuyển dụng | ❌ | `5T` |
 
-→ +8 dòng `VaiTroQuyen` (Id 123–130). Quyền 47/48 là `CoPhamVi = false` nên chỉ nhận toàn KS (BR-18).
+→ +7 dòng `VaiTroQuyen` (Id 123–129) *(sửa 2026-12-21 khi làm B2E.1 – bản trước ghi nhầm 8)*. Quyền 47/48 là `CoPhamVi = false` nên chỉ nhận toàn KS (BR-18).
 
 ### 4.4 Danh mục dùng chung (`ThemTuyenDung`) – Id = LoaiId × 1000 + thứ tự
 

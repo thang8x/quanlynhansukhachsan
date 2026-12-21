@@ -87,6 +87,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<QuyetToanThueChiTiet> QuyetToanThueChiTiet => Set<QuyetToanThueChiTiet>();
     public DbSet<ChungTuKhauTruThue> ChungTuKhauTruThue => Set<ChungTuKhauTruThue>();
 
+    // Tuyển dụng (PRD §3.7, module-2/03 §3.3)
+    public DbSet<PhieuNhuCauTuyenDung> PhieuNhuCauTuyenDung => Set<PhieuNhuCauTuyenDung>();
+    public DbSet<HoSoTuyenDung> HoSoTuyenDung => Set<HoSoTuyenDung>();
+    public DbSet<HoSoTuyenDungChungChi> HoSoTuyenDungChungChi => Set<HoSoTuyenDungChungChi>();
+    public DbSet<HoSoTuyenDungTep> HoSoTuyenDungTep => Set<HoSoTuyenDungTep>();
+    public DbSet<PhongVanUngVien> PhongVanUngVien => Set<PhongVanUngVien>();
+    public DbSet<PhongVanDanhGia> PhongVanDanhGia => Set<PhongVanDanhGia>();
+    public DbSet<DeNghiTuyenDung> DeNghiTuyenDung => Set<DeNghiTuyenDung>();
+    public DbSet<LichSuXuLyTuyenDung> LichSuXuLyTuyenDung => Set<LichSuXuLyTuyenDung>();
+    public DbSet<TienDoTuyenDungView> TienDoTuyenDung => Set<TienDoTuyenDungView>();
+
     public void DatRowVersionGoc(BaseEntity entity, byte[] rowVersion)
     {
         var entry = Entry(entity);
@@ -116,6 +127,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     {
         // Tiền tệ & số lượng: decimal(18,2) toàn hệ thống (PRD §8).
         builder.Properties<decimal>().HavePrecision(18, 2);
+
+        // SQLite (test) lưu decimal dạng TEXT ⇒ CHECK / so sánh thành so sánh chuỗi ("9500000" > "10000000").
+        // Lưu REAL để ràng buộc số học (vd. CK lương, điểm 1–5) chạy giống SQL Server. Không ảnh hưởng SQL Server.
+        if (!Database.IsSqlServer())
+            builder.Properties<decimal>().HaveConversion<double>();
     }
 
     protected override void OnModelCreating(ModelBuilder builder)

@@ -26,5 +26,17 @@ public sealed class ThuHoiTaiKhoanNhanVien(AppDbContext db, IKiemTraPhienService
         return nd.Id;
     }
 
+    public async Task<TaiKhoanNhanVienDto?> TaiKhoanCuaNhanVienAsync(int nhanVienId, CancellationToken ct = default) =>
+        await db.Users.AsNoTracking().Where(u => u.NhanVienId == nhanVienId)
+            .Select(u => new TaiKhoanNhanVienDto(u.Id, u.UserName ?? "", u.DangHoatDong)).FirstOrDefaultAsync(ct);
+
+    public async Task<int?> VoHieuVaGoLienKetAsync(int nhanVienId, CancellationToken ct = default)
+    {
+        var id = await VoHieuHoaAsync(nhanVienId, ct);
+        if (id is not null)
+            (await db.Users.FirstAsync(u => u.Id == id, ct)).NhanVienId = null;
+        return id;
+    }
+
     public void XoaCachePhien(int nguoiDungId) => phien.XoaCache(nguoiDungId);
 }

@@ -79,6 +79,11 @@
   --win-brass-bg: #fdf0dc;
   --win-brass-fg: #9a5200;
 
+  /* Biểu đồ (skill dataviz – đã chạy validate_palette trên nền card): chuỗi 1 = accent, chuỗi 2 = đồng */
+  --viz-series-1: #0067c0;
+  --viz-series-2: #d97706;
+  --viz-muted: #b4b4b4;
+
   color-scheme: light;
 }
 
@@ -112,6 +117,10 @@
   --win-info-fg: #99d3ff;
   --win-brass-bg: #46321a;
   --win-brass-fg: #f4b56a;
+
+  --viz-series-1: #3a9fe8;
+  --viz-series-2: #d68a2f;
+  --viz-muted: #6b6b6b;
 
   color-scheme: dark;
 }

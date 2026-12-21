@@ -10,8 +10,9 @@ Thiết kế chi tiết: [docs/THIET_KE_CSDL.md](../docs/THIET_KE_CSDL.md).
 
 **Dữ liệu gốc nằm sẵn trong migration** (EF `HasData`), nên cả hai script đều có:
 - 6 vai trò hệ thống với Id cố định 1–6.
-- 44 quyền và ma trận vai trò ↔ quyền mặc định (PRD §2; 122 dòng).
-- 7 loại danh mục dùng chung (138 mục): dân tộc, tôn giáo, quốc tịch, trình độ học vấn, quan hệ gia đình, ngân hàng, lý do nghỉ việc.
+- 48 quyền và ma trận vai trò ↔ quyền mặc định (PRD §2; 129 dòng – gồm tuyển dụng 45–48).
+- 10 loại danh mục dùng chung: dân tộc, tôn giáo, quốc tịch, trình độ học vấn, quan hệ gia đình, ngân hàng, lý do nghỉ việc, nguồn tuyển dụng, lý do không tuyển, tiêu chí phỏng vấn.
+- View `vw_TienDoTuyenDung` (báo cáo tuyển dụng – tạo trong migration `ThemTuyenDung`, bọc `EXEC`).
 - 5 chức vụ quản lý mẫu: Tổng quản lý, Trưởng bộ phận, Phó bộ phận, Trưởng ca, Giám sát.
 
 Tài khoản `admin` **không** seed bằng SQL vì cần băm mật khẩu. Ứng dụng tự tạo tài khoản này từ cấu hình `Seed:AdminMatKhau` khi khởi động.

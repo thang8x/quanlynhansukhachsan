@@ -44,11 +44,18 @@ public sealed class ApDungTheoLoai(
         if (!await db.BoPhan.AnyAsync(b => b.Id == boPhanMoi && b.DangHoatDong, ct))
             throw new LoiNghiepVuException("BO_PHAN_DA_NGUNG", "Bộ phận mới đã ngừng hoạt động.");
 
-        var ls = new LichSuCongTac
+        // Tái tuyển (B2E.6): tiếp nhận đã ghi dòng TaiTuyen gắn QĐ này (giữ công tác cũ + snapshot) ⇒ chỉ cập nhật phần mới.
+        var ls = await db.LichSuCongTac.FirstOrDefaultAsync(x => x.QuyetDinhId == qd.Id, ct);
+        if (ls is null)
         {
-            NhanVienId = nv.Id, QuyetDinhId = qd.Id, NgayHieuLuc = qd.NgayHieuLuc, LoaiThayDoi = LoaiThayDoi(qd, nv),
-            BoPhanCuId = nv.BoPhanId, ChucDanhCuId = nv.ChucDanhId, CapBacCuId = nv.CapBacId, NhomLaoDongCu = nv.NhomLaoDong,
-        };
+            ls = new LichSuCongTac
+            {
+                NhanVienId = nv.Id, QuyetDinhId = qd.Id, LoaiThayDoi = LoaiThayDoi(qd, nv),
+                BoPhanCuId = nv.BoPhanId, ChucDanhCuId = nv.ChucDanhId, CapBacCuId = nv.CapBacId, NhomLaoDongCu = nv.NhomLaoDong,
+            };
+            db.LichSuCongTac.Add(ls);
+        }
+        ls.NgayHieuLuc = qd.NgayHieuLuc;
         var doiBoPhan = boPhanMoi != nv.BoPhanId;
         var nhomMacDinh = doiBoPhan
             ? await db.BoPhan.Where(b => b.Id == boPhanMoi).Select(b => b.NhomLaoDongMacDinh).FirstAsync(ct)
@@ -61,7 +68,6 @@ public sealed class ApDungTheoLoai(
         ls.ChucDanhMoiId = nv.ChucDanhId;
         ls.CapBacMoiId = nv.CapBacId;
         ls.NhomLaoDongMoi = nv.NhomLaoDong;
-        db.LichSuCongTac.Add(ls);
 
         if (doiBoPhan) await DongNhiemKyNgoaiBoPhanAsync(qd, nv, ct);
     }

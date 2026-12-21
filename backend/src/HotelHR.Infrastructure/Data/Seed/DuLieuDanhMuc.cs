@@ -21,6 +21,9 @@ internal static class DuLieuDanhMuc
         (5, MaLoaiDanhMuc.QuanHeGiaDinh, "Quan hệ gia đình", QuanHe()),
         (6, MaLoaiDanhMuc.NganHang, "Ngân hàng", NganHang()),
         (7, MaLoaiDanhMuc.LyDoNghiViec, "Lý do nghỉ việc", LyDoNghiViec()),
+        (8, MaLoaiDanhMuc.NguonTuyenDung, "Nguồn tuyển dụng", NguonTuyenDung()),
+        (9, MaLoaiDanhMuc.LyDoKhongTuyen, "Lý do không tuyển", LyDoKhongTuyen()),
+        (10, MaLoaiDanhMuc.TieuChiPhongVan, "Tiêu chí phỏng vấn", TieuChiPhongVan()),
     ];
 
     /// <summary>Mỗi loại được cấp dải Id riêng (LoaiId × 1000) để thêm mục vào cuối không đụng loại khác.</summary>
@@ -119,5 +122,33 @@ internal static class DuLieuDanhMuc
         new("SUC_KHOE", "Sức khỏe"), new("HOC_TAP", "Đi học"), new("CHUYEN_NOI_O", "Chuyển nơi ở"),
         new("HET_HAN_HD", "Hết hạn hợp đồng, không tái ký"), new("KHONG_DAT_THU_VIEC", "Không đạt thử việc"),
         new("KY_LUAT", "Kỷ luật sa thải"), new("NGHI_HUU", "Nghỉ hưu"), new("KHAC", "Khác"),
+    ];
+
+    // PRD §3.5 (M2.11) – 9 nguồn.
+    private static Muc[] NguonTuyenDung() =>
+    [
+        new("WEBSITE", "Website khách sạn"), new("TRANG_TUYEN_DUNG", "Trang tuyển dụng trực tuyến"),
+        new("MANG_XA_HOI", "Mạng xã hội"), new(MaDanhMucHeThong.GioiThieuNoiBo, "Giới thiệu nội bộ"),
+        new("TRUONG_DAO_TAO", "Trường đào tạo / thực tập"), new("TRUNG_TAM_VIEC_LAM", "Trung tâm dịch vụ việc làm"),
+        new("CUNG_UNG_NHAN_SU", "Công ty cung ứng nhân sự"), new("TU_DEN", "Ứng viên tự đến"), new("KHAC", "Khác"),
+    ];
+
+    // PRD §3.5 (10 mục) + KHONG_DEN_NHAN_VIEC (mã hệ thống – module-2/03 §4.4).
+    private static Muc[] LyDoKhongTuyen() =>
+    [
+        new("KHONG_DAT_CHUYEN_MON", "Không đạt chuyên môn"), new("KHONG_DAT_NGOAI_NGU", "Không đạt ngoại ngữ"),
+        new("KHONG_PHU_HOP_THAI_DO", "Không phù hợp thái độ / văn hóa"), new("LUONG_KHONG_PHU_HOP", "Lương không phù hợp"),
+        new("KHONG_DEN_PHONG_VAN", "Không đến phỏng vấn"), new(MaDanhMucHeThong.TuChoiDeNghi, "Từ chối đề nghị"),
+        new("RUT_HO_SO", "Ứng viên rút hồ sơ"), new("KHONG_DAT_SUC_KHOE", "Không đạt sức khỏe"),
+        new("DU_CHI_TIEU", "Đã đủ chỉ tiêu"), new("KHAC", "Khác"),
+        new(MaDanhMucHeThong.KhongDenNhanViec, "Không đến nhận việc"),
+    ];
+
+    // §11.2 #13 – HR thêm / ngừng trên UI.
+    private static Muc[] TieuChiPhongVan() =>
+    [
+        new("CHUYEN_MON", "Chuyên môn / tay nghề"), new("GIAO_TIEP", "Giao tiếp & thái độ phục vụ"),
+        new("NGOAI_NGU", "Ngoại ngữ"), new("KINH_NGHIEM", "Kinh nghiệm"),
+        new("TAC_PHONG", "Tác phong & ngoại hình"), new("VAN_HOA", "Phù hợp văn hóa khách sạn"),
     ];
 }

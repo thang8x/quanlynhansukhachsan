@@ -1,5 +1,6 @@
 import {
   Banknote,
+  CalendarCheck,
   CalendarDays,
   CalendarRange,
   Clock,
@@ -20,6 +21,7 @@ import {
   SlidersHorizontal,
   Stamp,
   UserCog,
+  UserPlus,
   UserRound,
   Users,
   Wallet,
@@ -80,6 +82,11 @@ export const MENU: readonly NhomMenu[] = [
         ma: 'ca-nhan.ho-so', ten: 'Hồ sơ của tôi', icon: UserRound, routeName: 'ca-nhan.ho-so', duongDan: '/ca-nhan/ho-so',
         dieuKien: { quyen: ['NHAN_VIEN.XEM'], canNhanVien: true }, trangThai: 'san-sang', moTa: 'Xem và cập nhật thông tin cá nhân, giấy tờ, người phụ thuộc.',
       },
+      {
+        // Mọi NV liên kết tài khoản có thể được phân công phỏng vấn (không cần quyền tuyển dụng).
+        ma: 'ca-nhan.phong-van', ten: 'Lịch phỏng vấn', icon: CalendarCheck, routeName: 'ca-nhan.phong-van', duongDan: '/ca-nhan/phong-van',
+        dieuKien: { canNhanVien: true }, trangThai: 'san-sang', tuKhoa: ['phong van', 'ung vien'], moTa: 'Các buổi phỏng vấn bạn được phân công.',
+      },
       sapCo({ ma: 'ca-nhan.lich', ten: 'Lịch của tôi', icon: CalendarDays, routeName: 'ca-nhan.lich', duongDan: '/ca-nhan/lich',
         dieuKien: { quyen: ['LICH.XEM'], canNhanVien: true }, moc: 'M4', loiTat: true, moTa: 'Lịch ca làm việc theo tuần/tháng.' }),
       sapCo({ ma: 'ca-nhan.cham-cong', ten: 'Công của tôi', icon: Clock, routeName: 'ca-nhan.cham-cong', duongDan: '/ca-nhan/cham-cong',
@@ -102,12 +109,20 @@ export const MENU: readonly NhomMenu[] = [
         moTa: 'Danh sách và hồ sơ nhân viên theo phạm vi của bạn.',
       },
       {
+        ma: 'nhan-su.tuyen-dung', ten: 'Tuyển dụng', icon: UserPlus, routeName: 'nhan-su.tuyen-dung', duongDan: '/nhan-su/tuyen-dung',
+        dieuKien: { quyen: ['TUYEN_DUNG.XEM'], phamViToiThieu: 'BO_PHAN' }, trangThai: 'san-sang', loiTat: true,
+        tuKhoa: ['ung vien', 'phong van', 'nhu cau'], moTa: 'Phiếu nhu cầu, hồ sơ ứng viên, phỏng vấn, đề nghị và tiếp nhận.',
+      },
+      {
         ma: 'nhan-su.to-chuc', ten: 'Tổ chức', icon: Network, routeName: 'nhan-su.to-chuc', duongDan: '/nhan-su/to-chuc',
         dieuKien: { quyen: ['TO_CHUC.XEM'] }, trangThai: 'san-sang', tuKhoa: ['bo phan', 'chuc danh', 'cap bac', 'chuc vu'],
         moTa: 'Sơ đồ bộ phận, chức danh, cấp bậc, chức vụ.',
       },
-      sapCo({ ma: 'nhan-su.quyet-dinh', ten: 'Quyết định nhân sự', icon: Stamp, routeName: 'nhan-su.quyet-dinh', duongDan: '/nhan-su/quyet-dinh',
-        dieuKien: { quyen: ['QUYET_DINH.XEM'], phamViToiThieu: 'BO_PHAN' }, moc: 'M2', moTa: 'Bổ nhiệm, điều chuyển, khen thưởng, kỷ luật, thôi việc.' }),
+      {
+        ma: 'nhan-su.quyet-dinh', ten: 'Quyết định nhân sự', icon: Stamp, routeName: 'nhan-su.quyet-dinh', duongDan: '/nhan-su/quyet-dinh',
+        dieuKien: { quyen: ['QUYET_DINH.XEM'], phamViToiThieu: 'BO_PHAN' }, trangThai: 'san-sang', tuKhoa: ['bo nhiem', 'dieu chuyen', 'thoi viec'],
+        moTa: 'Bổ nhiệm, điều chuyển, khen thưởng, kỷ luật, thôi việc.',
+      },
       sapCo({ ma: 'nhan-su.hop-dong', ten: 'Hợp đồng', icon: FileSignature, routeName: 'nhan-su.hop-dong', duongDan: '/nhan-su/hop-dong',
         dieuKien: { quyen: ['HOP_DONG.XEM'], phamViToiThieu: 'BO_PHAN' }, moc: 'M3', moTa: 'Hợp đồng lao động, phụ lục, cảnh báo hết hạn.' }),
     ],

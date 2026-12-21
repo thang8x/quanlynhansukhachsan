@@ -247,7 +247,7 @@ Ký hiệu cột **Bắt buộc**: ● luôn · ◐ theo điều kiện (ghi ch�
 | Nhận việc | CCCD (số, ngày cấp, nơi cấp) | ○ | ● (quốc tịch VN) | BR-02, BR-22 |
 | | Dân tộc | ○ | ● (quốc tịch VN) | – |
 | | Tôn giáo · Hôn nhân · Địa chỉ thường trú/tạm trú · MST · Mã BHXH · Ngân hàng & STK · Liên hệ khẩn cấp · Ảnh | ○ | ○ (thường trú ●) | BR-02 |
-| | Giấy khám sức khỏe | ○ | ● với chức danh Bếp/F&B (chứng chỉ ATTP/khám SK) | PRD §3.4 |
+| | Giấy khám sức khỏe | ○ | ○ *(bắt buộc với Bếp/F&B – hoãn, backlog 2026-12-21)* | PRD §3.4 |
 
 ## 6. Yêu cầu phi chức năng riêng M2
 

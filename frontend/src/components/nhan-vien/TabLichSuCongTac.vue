@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { History } from 'lucide-vue-next'
 import { WinEmptyState, WinInfoBar, WinSkeleton } from '@/components/ui'
 import { NHAN_LOAI_THAY_DOI, useLichSuCongTac } from '@/composables/useNhanVien'
@@ -10,6 +11,7 @@ import { chuanHoaLoi } from '@/utils/loi'
 /** Dòng thời gian lịch sử công tác (FR-NV-10) – chỉ đọc; dữ liệu sinh khi áp dụng quyết định (đợt 2D). */
 const props = defineProps<{ nhanVienId: number }>()
 const { danhSach, loading, error } = useLichSuCongTac(() => props.nhanVienId)
+const { t } = useI18n()
 
 const nhom = (v: NhomLaoDong | null | undefined) => (v ? NHAN_NHOM_LAO_DONG[v] : null)
 function thayDoi(cu: string | null | undefined, moi: string | null | undefined): string | null {
@@ -38,7 +40,16 @@ function thayDoi(cu: string | null | undefined, moi: string | null | undefined):
         <p class="text-sm font-semibold text-fg">
           {{ NHAN_LOAI_THAY_DOI[ls.loaiThayDoi] }}
           <span class="font-normal text-fg-muted">· {{ dinhDangNgay(ls.ngayHieuLuc) }}</span>
-          <span v-if="ls.soQuyetDinh" class="font-normal text-fg-muted"> · QĐ {{ ls.soQuyetDinh }}</span>
+          <template v-if="ls.quyetDinhId">
+            ·
+            <RouterLink
+              :to="{ name: 'nhan-su.quyet-dinh.chi-tiet', params: { id: ls.quyetDinhId } }"
+              class="font-normal text-accent hover:underline"
+            >
+              {{ t('quyetDinh.lichSu.theoQuyetDinh', { so: ls.soQuyetDinh ?? ls.quyetDinhId }) }}
+            </RouterLink>
+          </template>
+          <span v-else-if="ls.soQuyetDinh" class="font-normal text-fg-muted"> · {{ t('quyetDinh.lichSu.theoQuyetDinh', { so: ls.soQuyetDinh }) }}</span>
         </p>
         <ul class="mt-1 space-y-0.5 text-sm text-fg-muted">
           <li v-if="thayDoi(ls.boPhanCu, ls.boPhanMoi)">Bộ phận: {{ thayDoi(ls.boPhanCu, ls.boPhanMoi) }}</li>

@@ -314,3 +314,43 @@ Không đổi hợp đồng `tongQuanDashboard` (Module 0); chỉ đổi dữ li
 | Thu hồi phiên (NK-03) | Chưa chốt | Claim `ss` trong JWT + `OnTokenValidated` kiểm `DangHoatDong` & stamp (cache 30 s/instance). |
 | `xoaVaiTro` | – | `ketQua: Int` (id đã xóa); xóa cứng dòng ma trận của vai trò. |
 | Scalar `Long` | – | `NhatKyDangNhap.id: Long!`; FE codegen map `Long` → `number`. |
+
+## 13. Sai khác khi cài đặt đợt 2D (2026-12-18)
+
+| Chủ đề | Thiết kế | Cài đặt |
+|---|---|---|
+| Tên type | `QuyetDinhNhanSu` | `QuyetDinh` (DTO `QuyetDinhDto`); nhiệm kỳ `BoNhiemChucVu`. |
+| `danhSachQuyetDinh` | `where/order` | Lọc tường minh `timKiem, loai, trangThai, nhanVienId, tuNgay, denNgay`; luôn sắp ngày hiệu lực giảm dần. Thêm `soLuongQuyetDinh` (đếm theo trạng thái cho tab). |
+| Thôi việc | `ngayNghiViec` trong `TaoQuyetDinhInput` | Ngày nghỉ = `ngayHieuLuc`; `choNghiViec(ngayNghiViec)` ánh xạ vào đó. |
+| Bổ nhiệm / miễn nhiệm | `boPhanChucVuId` | Lưu ở cột `BoPhanMoiId`; type trả riêng `boPhanChucVuId` / `boPhanChucVu`. |
+| `apDungQuyetDinh` | `id` | `id, rowVersion`. |
+| Type `QuyetDinh` | – | Thêm `hanhDongDuocPhep: [HanhDongQuyetDinh!]!`, `giaTriCu: GiaTriCongTac`, `goiYGanVaiTro: GoiYGanVaiTro` (chỉ khi có `TAI_KHOAN.QUAN_LY`), `banScanUrl`, `loiApDung`, `lyDoHuy`. |
+| Chức vụ | `taoChucVu, capNhatChucVu` | Thêm `ngungChucVu(id, ngung)`; `ChucVu.rowVersion`. |
+| `NhanVien` | `chucVuHienTai` | `chucVuHienTai: BoNhiemChucVu` (chức vụ chính ưu tiên). |
+| Mã lỗi mới | – | `QUYET_DINH_KHONG_TON_TAI`, `NHAN_VIEN_DA_NGHI_VIEC` (dùng lại), `KHONG_GIU_CHUC_VU`, `CHUC_VU_KHONG_TON_TAI`, `MA_CHUC_VU_DA_TON_TAI`. |
+
+## 14. Sai khác khi cài đặt đợt 2E – backend (2026-12-21)
+
+| Chủ đề | Thiết kế | Cài đặt |
+|---|---|---|
+| `danhSachPhieuNhuCauTuyenDung` | `where/order` | Lọc tường minh `timKiem, trangThai, boPhanId, canToiXuLy`; ngày lập giảm dần. Thêm `soLuongPhieuNhuCauTuyenDung { canToiXuLy theoTrangThai }`, `phieuNhuCauDangTuyen` (ô chọn khi lập / sao chép hồ sơ). |
+| `danhSachHoSoTuyenDung` | `first/after` + lọc | Như thiết kế; trang mặc định 50 (kanban), tối đa 200. |
+| Phiếu – `nguoiDeXuat` | `String!` | Họ tên người dùng qua DataLoader `TenNguoiDungTheoId` (`ITenNguoiDungService`). |
+| Phiếu – `tienDo` | `TienDoTuyenDung!` | Từ `vw_TienDoTuyenDung` + `soHoSoDangMo` (FE cảnh báo khi đóng / hủy phiếu còn hồ sơ mở). |
+| `LichSuXuLyTuyenDung` | – | `trangThaiTruoc/trangThaiSau: Int` (giá trị enum), `deNghiTuyenDungId` ⇒ dòng của đề nghị (`TrangThaiDeNghi`), `nguoiThucHien: String`. Lịch sử hồ sơ gộp cả đề nghị. |
+| Gửi phiếu | Phiếu HR lập bỏ qua thẩm định | Người **gửi** có `TUYEN_DUNG.QUAN_LY` ⇒ thẳng `CHO_DUYET` (nội bộ: hành động `GUI_DUYET`; `hanhDongDuocPhep` chỉ trả `GUI`). Luồng duyệt cô lập ở `IQuyTrinhDuyetTuyenDung` (§11.2 #9). |
+| `HanhDongTuyenDung` | 15 giá trị | Thêm `CAP_NHAT`, `GHI_NHAN_PHAN_HOI`, `DAT_LICH_PHONG_VAN`, `TAO_DE_NGHI`, `GUI_DUYET`. |
+| Hồ sơ – mutation **thêm** | – | `xoaTepHoSoTuyenDung(id)` (xóa mềm); `chungChi: [ChungChiUngVienInput!]` trong input tạo / sửa hồ sơ (null = giữ, danh sách = thay cả tập); `soCCCD` nhận ngay khi lập (kiểm trùng BR-22). |
+| Hồ sơ – trường **thêm** | – | `chuyenSangDuoc: [TrangThaiHoSoTuyenDung!]!` (cột kanban được thả), `nhanVienCu` (gợi ý tái tuyển), `tep[].duongDanTai` (`/tep/ho-so-tuyen-dung/{id}`), `deNghi`, `lichSu`. |
+| `thongTinNhanViec` | null với người phỏng vấn | null với **mọi người không có `TUYEN_DUNG.QUAN_LY`** (gồm TBP). `truongConThieuDeTiepNhan` cũng rỗng với họ. |
+| `truongConThieuDeTiepNhan` | Tên trường | **Mã trường** (`DE_NGHI_DONG_Y, GIOI_TINH, QUOC_TICH, NOI_SINH, SO_CCCD, NGAY_CAP_CCCD, NOI_CAP_CCCD, DAN_TOC, DIA_CHI_THUONG_TRU`) – FE dịch (CLAUDE.md quy tắc 7). `message` của `THIEU_THONG_TIN_TIEP_NHAN` cũng liệt kê mã. Yêu cầu giấy khám SK cho khối Bếp / F&B (01 §5.3) **hoãn** – backlog (quyết định 2026-12-21). |
+| `DeNghiTuyenDung.lyDoCanDuyet` | `String` | `[String!]!` mã `NGOAI_KHUNG_CAP_BAC`, `VUOT_LUONG_DU_KIEN`. Thêm `capNhatDeNghiTuyenDung` (nháp / bị GM trả lại), query `deNghiTuyenDungChoDuyet` (GM). |
+| `LUONG_DE_NGHI_CAN_DUYET` | Gửi khi chưa duyệt | `guiDeNghiTuyenDung` tự sang `CHO_DUYET` khi `canDuyet` (02 §8.3); mã lỗi trả khi **ghi nhận phản hồi** lúc đề nghị còn chờ GM duyệt. |
+| Đề nghị lại | `LanDeNghi` mới | Cho phép khi hồ sơ đang `DE_NGHI` và đề nghị trước đã hủy (máy trạng thái `(DeNghi, TaoDeNghi) → DeNghi`). |
+| `KetQuaTiepNhan` | `nhanVien: NhanVien!`, `taiKhoanCanMoLai: TaiKhoan` | `nhanVienId`, `nhanVien: NhanVienTomTat!`, `quyetDinhTiepNhanId`, `quyetDinhTiepNhan: QuyetDinh!`, `taiKhoanCanMoLaiId: Int` (FE mở trang tài khoản). |
+| `huyTiepNhanUngVien` | `hoSoId, lyDo` | Thêm `rowVersion`; trả `HoSoTuyenDung`. NV đã có tài khoản ⇒ khóa + gỡ liên kết trong cùng transaction. |
+| `anDanhHoSoTuyenDung` | Hồ sơ chưa `DaTiepNhan` | Chỉ hồ sơ `KHONG_TUYEN` (HR loại trước, lý do *Ứng viên rút hồ sơ*). |
+| `NhanVien.nguonTuyenDung` | Hoãn từ 2B | `NguonTuyenDungNhanVien { hoSoTuyenDungId maHoSo nguonUngTuyen phieuNhuCauTuyenDungId soPhieu }`. |
+| `baoCaoTuyenDung` | – | `{ phieuDangTuyen { soConThieu … } pheu { soMoi … } thoiGianTuyenTrungBinhNgay theoNguon { nguonUngTuyen soHoSo soTiepNhan } }`; phễu / nguồn theo hồ sơ nộp trong khoảng, thời gian tuyển theo hồ sơ tiếp nhận trong khoảng. |
+| `LoaiYeuCauDuyet` | 4 giá trị mới | Thêm `QUYET_DINH_CHO_KY, PHIEU_NHU_CAU_CHO_THAM_DINH, PHIEU_NHU_CAU_CHO_DUYET, DE_NGHI_TUYEN_DUNG_CHO_DUYET`; `TUYEN_DUNG.QUAN_LY/DUYET` bật chế độ *Cần tôi duyệt*. Dữ liệu hàng chờ thật ở **B2F.1**. |
+| Mã lỗi mới | – | `PHIEU_NHU_CAU_KHONG_TON_TAI`, `HO_SO_TUYEN_DUNG_KHONG_TON_TAI`, `DE_NGHI_TUYEN_DUNG_KHONG_TON_TAI`, `PHONG_VAN_KHONG_TON_TAI`, `TRUNG_LICH_PHONG_VAN`, `DANH_MUC_HE_THONG` (ngừng / đổi mã mục hệ thống `GIOI_THIEU_NOI_BO`, `TU_CHOI_DE_NGHI`, `KHONG_DEN_NHAN_VIEC`). |

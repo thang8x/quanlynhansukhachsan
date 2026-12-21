@@ -1,0 +1,50 @@
+export default {
+  tieuDe: 'Décisions RH',
+  moTa: 'Rédiger – signer – appliquer les décisions d’embauche, mutation, nomination, révocation, récompense, sanction et départ.',
+  taoMoi: 'Décision',
+  donVi: 'décisions',
+  timKiem: 'N° de décision, nom ou matricule',
+  locLoai: 'Type de décision',
+  rong: 'Aucune décision ne correspond aux filtres',
+  rongMoTa: 'Modifiez les filtres ou créez une décision.',
+  loai: {
+    TIEP_NHAN: 'Embauche', BO_NHIEM: 'Nomination', MIEN_NHIEM: 'Révocation', DIEU_CHUYEN: 'Mutation',
+    THAY_DOI_LUONG: 'Changement de salaire', KHEN_THUONG: 'Récompense', KY_LUAT: 'Sanction', THOI_VIEC: 'Départ',
+  },
+  trangThai: { NHAP: 'Brouillon', DA_KY: 'Signée – en attente', DA_AP_DUNG: 'Appliquée', DA_HUY: 'Annulée' },
+  cot: { so: 'N°', loai: 'Type', nhanVien: 'Employé', hieuLuc: 'Effet', trangThai: 'Statut' },
+  truong: {
+    loai: 'Type de décision', nhanVien: 'Employé', soQuyetDinh: 'N° de décision', ngayHieuLuc: "Date d'effet",
+    ngayHetHieuLuc: 'Date de fin', noiDung: 'Contenu', boPhanMoi: 'Nouveau service', chucDanhMoi: 'Nouveau poste',
+    capBacMoi: 'Nouvel échelon', nhomLaoDongMoi: 'Nouveau groupe de travail', chucVu: 'Fonction', boPhanChucVu: 'Service de la fonction',
+    laKiemNhiem: 'Cumul (pas la fonction principale)', ngayNghiViec: 'Date de départ', lyDoNghiViec: 'Motif du départ',
+    soTien: 'Montant (VND)', ghiChu: 'Note', ngayKy: 'Date de signature', nguoiKy: 'Signataire', chucVuNguoiKy: 'Fonction du signataire',
+    lyDoHuy: "Motif d'annulation", chucVuDangGiu: 'Fonction occupée', banScan: 'Copie numérisée', giuNguyen: 'Inchangé', theoBoPhan: 'Par défaut du service',
+  },
+  goiY: {
+    soQuyetDinh: 'Peut rester vide – à saisir lors de la signature.',
+    soTien: 'Enregistré uniquement – intégré à la paie par le module Paie.',
+    ngayNghiViec: "Le dernier jour travaillé est la date d'effet.",
+  },
+  hanhDong: {
+    sua: 'Modifier', ky: 'Signer', apDung: 'Appliquer', huy: 'Annuler la décision', taiBanScan: 'Téléverser la copie',
+    xemBanScan: 'Voir la copie', ganVaiTro: 'Attribuer le rôle', xemNhanVien: 'Voir le dossier', dieuChuyen: 'Muter', choNghiViec: 'Mettre fin au contrat',
+  },
+  chiTiet: {
+    tieuDe: 'Décision {so}', nhap: 'Brouillon de décision', thongTin: 'Détails de la décision', thayDoi: 'Ancien → nouveau',
+    cu: 'Actuel', moi: 'Selon la décision', thongTinKy: 'Signature', thoiDiemApDung: 'Appliquée le',
+    nguoiLap: 'Créée par', khongTimThay: 'Vous ne pouvez pas consulter cette décision', quayLai: 'Toutes les décisions', chuaCoBanScan: 'Aucune copie numérisée', daHuy: 'Décision annulée', loiTai: 'Impossible de charger la décision', goiYVaiTro: 'Attribution de rôle suggérée',
+  },
+  form: {
+    tao: 'Nouvelle décision', sua: 'Modifier le brouillon', dieuChuyen: "Muter l'employé", choNghiViec: 'Mettre fin au contrat',
+    ky: 'Signer la décision', huy: 'Annuler la décision',
+    moTaDieuChuyen: "Crée un brouillon de mutation. Le dossier ne change qu'après signature et application.",
+    moTaNghiViec: 'Crée un brouillon de départ. À l’application, le compte est bloqué et toutes les fonctions prennent fin.',
+  },
+  nhiemKy: {
+    tieuDe: 'Fonctions', rong: 'Aucune fonction occupée', dangGiu: 'En cours', daKetThuc: 'Terminée',
+    kiemNhiem: 'Cumul', tuNgay: 'Depuis le {ngay}', khoang: '{tu} – {den}', boNhiem: 'Nomination : {so}', mienNhiem: 'Révocation : {so}',
+    lapBoNhiem: 'Nouvelle nomination',
+  },
+  lichSu: { theoQuyetDinh: 'Selon la décision {so}' },
+}

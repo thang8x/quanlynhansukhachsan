@@ -16,6 +16,10 @@ const TEN_LOAI: Readonly<Record<LoaiYeuCauDuyet, string>> = {
   GIAI_TRINH_CHAM_CONG: 'Giải trình công',
   BANG_CONG: 'Bảng công',
   BANG_LUONG: 'Bảng lương',
+  QUYET_DINH_CHO_KY: 'Quyết định chờ ký',
+  PHIEU_NHU_CAU_CHO_THAM_DINH: 'Phiếu nhu cầu chờ thẩm định',
+  PHIEU_NHU_CAU_CHO_DUYET: 'Phiếu nhu cầu chờ duyệt',
+  DE_NGHI_TUYEN_DUNG_CHO_DUYET: 'Đề nghị tuyển dụng chờ duyệt',
 }
 
 /**

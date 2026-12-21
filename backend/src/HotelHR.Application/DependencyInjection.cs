@@ -7,6 +7,7 @@ using HotelHR.Application.Services.HoSoNhanVien;
 using HotelHR.Application.Services.PhanQuyen;
 using HotelHR.Application.Services.QuyetDinh;
 using HotelHR.Application.Services.ToChuc;
+using HotelHR.Application.Services.TuyenDung;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace HotelHR.Application;
@@ -60,6 +61,27 @@ public static class DependencyInjection
         services.AddScoped<IApDungQuyetDinhService, ApDungQuyetDinhService>();
         services.AddScoped<IQuyetDinhTruyVanService, QuyetDinhTruyVanService>();
         services.AddScoped<INguonTep, NguonTepQuyetDinh>();
+
+        // Tuyển dụng (2E)
+        services.AddScoped<LichSuTuyenDung>();
+        services.AddScoped<IQuyTrinhDuyetTuyenDung, QuyTrinhDuyetTuyenDung>();
+        services.AddScoped<KiemTraPhieuNhuCau>();
+        services.AddScoped<IPhieuNhuCauService, PhieuNhuCauService>();
+        services.AddScoped<IPhieuNhuCauTruyVanService, PhieuNhuCauTruyVanService>();
+        services.AddScoped<IKiemTraTrungUngVien, KiemTraTrungUngVien>();
+        services.AddScoped<KiemTraHoSoTuyenDung>();
+        services.AddScoped<IHoSoTuyenDungService, HoSoTuyenDungService>();
+        services.AddScoped<IHoSoTuyenDungTruyVanService, HoSoTuyenDungTruyVanService>();
+        services.AddScoped<ITepHoSoTuyenDungService, TepHoSoTuyenDungService>();
+        services.AddScoped<INguonTep, NguonTepHoSoTuyenDung>();
+        services.AddScoped<IPhongVanService, PhongVanService>();
+        services.AddScoped<KiemTraDeNghiTuyenDung>();
+        services.AddScoped<IDeNghiTuyenDungService, DeNghiTuyenDungService>();
+        services.AddScoped<KiemTraTiepNhan>();
+        services.AddScoped<ITiepNhanService, TiepNhanService>();
+        services.AddScoped<IHuyTiepNhanService, HuyTiepNhanService>();
+        services.AddScoped<IAnDanhHoSoTuyenDungService, AnDanhHoSoTuyenDungService>();
+        services.AddScoped<IBaoCaoTuyenDungService, BaoCaoTuyenDungService>();
         return services;
     }
 }

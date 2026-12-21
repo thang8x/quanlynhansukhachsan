@@ -98,10 +98,12 @@ public sealed class NhanVienTruyVanService(IAppDbContext db, ICurrentUser user, 
     public async Task<IReadOnlyDictionary<int, bool>> DuocSuaTruongCongViecAsync(
         IReadOnlyCollection<int> dsId, CancellationToken ct = default)
     {
-        // TODO(B2E.6): thêm điều kiện "tạo trực tiếp" (HoSoTuyenDungId == null) khi có bảng tuyển dụng.
+        // BR-09: khóa khi đã có lịch sử công tác hoặc NV đến từ tuyển dụng (không phải tạo trực tiếp).
         var coLichSu = await db.LichSuCongTac.AsNoTracking()
             .Where(l => dsId.Contains(l.NhanVienId))
-            .Select(l => l.NhanVienId).Distinct().ToListAsync(ct);
+            .Select(l => l.NhanVienId)
+            .Union(db.NhanVien.Where(n => dsId.Contains(n.Id) && n.HoSoTuyenDungId != null).Select(n => n.Id))
+            .Distinct().ToListAsync(ct);
         return dsId.Distinct().ToDictionary(id => id, id => !coLichSu.Contains(id));
     }
 }

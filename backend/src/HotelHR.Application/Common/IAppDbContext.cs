@@ -26,6 +26,16 @@ public interface IAppDbContext
     DbSet<LoaiDanhMuc> LoaiDanhMuc { get; }
     DbSet<DanhMuc> DanhMuc { get; }
     DbSet<TinhThanh> TinhThanh { get; }
+    DbSet<PhieuNhuCauTuyenDung> PhieuNhuCauTuyenDung { get; }
+    DbSet<HoSoTuyenDung> HoSoTuyenDung { get; }
+    DbSet<HoSoTuyenDungChungChi> HoSoTuyenDungChungChi { get; }
+    DbSet<HoSoTuyenDungTep> HoSoTuyenDungTep { get; }
+    DbSet<PhongVanUngVien> PhongVanUngVien { get; }
+    DbSet<PhongVanDanhGia> PhongVanDanhGia { get; }
+    DbSet<DeNghiTuyenDung> DeNghiTuyenDung { get; }
+    DbSet<LichSuXuLyTuyenDung> LichSuXuLyTuyenDung { get; }
+    /// <summary>View <c>vw_TienDoTuyenDung</c> (chỉ đọc).</summary>
+    DbSet<TienDoTuyenDungView> TienDoTuyenDung { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 

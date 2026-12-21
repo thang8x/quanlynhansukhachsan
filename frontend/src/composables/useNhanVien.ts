@@ -64,6 +64,7 @@ export const NHAN_LOAI_THAY_DOI: Readonly<Record<LoaiThayDoiCongTac, string>> = 
   THAY_DOI_CAP_BAC: 'Thay đổi cấp bậc',
   THAY_DOI_NHOM_LAO_DONG: 'Thay đổi nhóm lao động',
   NGHI_VIEC: 'Nghỉ việc',
+  TAI_TUYEN: 'Tái tuyển',
 }
 export const NHAN_DANG_KY_NPT: Readonly<Record<TrangThaiDangKyNpt, string>> = {
   CHUA_DANG_KY: 'Chưa đăng ký',

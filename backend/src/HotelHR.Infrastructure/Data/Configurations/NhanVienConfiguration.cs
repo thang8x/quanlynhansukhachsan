@@ -58,6 +58,8 @@ internal sealed class NhanVienConfiguration : IEntityTypeConfiguration<NhanVien>
         b.HasOne(x => x.NoiSinhTinhThanh).WithMany().HasForeignKey(x => x.NoiSinhTinhThanhId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.QueQuanTinhThanh).WithMany().HasForeignKey(x => x.QueQuanTinhThanhId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.LyDoNghiViec).WithMany().HasForeignKey(x => x.LyDoNghiViecId).OnDelete(DeleteBehavior.Restrict);
+        // FK vòng với HoSoTuyenDung.NhanVienId (module-2/03 §2) – cả hai chiều Restrict, khai báo riêng để EF không ghép 1-1.
+        b.HasOne(x => x.HoSoTuyenDung).WithMany().HasForeignKey(x => x.HoSoTuyenDungId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

@@ -98,6 +98,10 @@ public class NhanVien : BaseEntity
     public DanhMuc? LyDoNghiViec { get; set; }
     public string? GhiChuNghiViec { get; set; }
 
+    // Nguồn tuyển dụng (PRD §3.3, FR-TD-11) – hồ sơ tuyển dụng gần nhất; null = tạo trực tiếp (BR-09)
+    public int? HoSoTuyenDungId { get; set; }
+    public HoSoTuyenDung? HoSoTuyenDung { get; set; }
+
     public ICollection<NguoiPhuThuoc> NguoiPhuThuoc { get; set; } = [];
     public ICollection<ChungChi> ChungChi { get; set; } = [];
     public ICollection<TaiLieu> TaiLieu { get; set; } = [];

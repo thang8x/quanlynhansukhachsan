@@ -25,3 +25,5 @@
 3. **Workflow**: Không viết code ngay khi nhận yêu cầu lớn. Luôn lên kế hoạch (Plan Mode) và làm từng tính năng theo chiều dọc (DB -> GraphQL -> Vue UI).
 4. **Git**: Nhắc người dùng hoặc tự động kiểm tra build (`dotnet build` và `npm run build`) trước khi hoàn thành mỗi task.
 5. **Database 2**: Đối với các nghiệp vụ phức tạp như đối soát công, lương, hoặc tính lương đòi hỏi nhiều bảng kết hợp thì chuyển qua store procedure, cần thiết tạo các views để truy vấn trực tiếp.
+6. **Fontend**: QUy chuẩn chung là không fixed chữ với label vì sử dụng đa ngôn ngữ, ngoài ra các thông báo đều quy định bằng mã (N = thông báo thông thường, Q = thông báo để xác nhận, E = thông báo lỗi, W = thông báo cảnh báo), mỗi mã quy định từ ký tự đầu tiên xác nhận loại thông báo, tiếp theo gồm 4 chữ số. 
+7. **Backend**: nội dung thông báo từ BE cũng là mã qua phía FE sẽ dịch

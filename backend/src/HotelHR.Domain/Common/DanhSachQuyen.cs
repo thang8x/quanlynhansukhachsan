@@ -53,6 +53,10 @@ public static class DanhSachQuyen
     public const string BaoHiemQuanLy = "BAO_HIEM.QUAN_LY";
     public const string ThueXem = "THUE.XEM";
     public const string ThueQuanLy = "THUE.QUAN_LY";
+    public const string TuyenDungXem = "TUYEN_DUNG.XEM";
+    public const string TuyenDungDeXuat = "TUYEN_DUNG.DE_XUAT";
+    public const string TuyenDungQuanLy = "TUYEN_DUNG.QUAN_LY";
+    public const string TuyenDungDuyet = "TUYEN_DUNG.DUYET";
 
     /// <summary>Quyền vai trò Admin không thể bị gỡ (chống tự khóa quyền quản trị).</summary>
     public static readonly IReadOnlyList<string> KhongTheGoKhoiAdmin = [TaiKhoanQuanLy, VaiTroQuanLy];
@@ -103,5 +107,9 @@ public static class DanhSachQuyen
         new(42, BaoHiemQuanLy, "Quản lý biến động, hồ sơ kê khai, chế độ BHXH", "Bảo hiểm", false),
         new(43, ThueXem, "Xem tờ khai, quyết toán, chứng từ thuế TNCN", "Thuế", true),
         new(44, ThueQuanLy, "Lập tờ khai, quyết toán, phát hành chứng từ thuế", "Thuế", false),
+        new(45, TuyenDungXem, "Xem phiếu nhu cầu, hồ sơ tuyển dụng", "Tuyển dụng", true),
+        new(46, TuyenDungDeXuat, "Lập, gửi phiếu nhu cầu tuyển dụng", "Tuyển dụng", true),
+        new(47, TuyenDungQuanLy, "Thẩm định phiếu; quản lý hồ sơ, phỏng vấn, đề nghị, tiếp nhận", "Tuyển dụng", false),
+        new(48, TuyenDungDuyet, "Duyệt phiếu nhu cầu, đề nghị lương vượt khung", "Tuyển dụng", false),
     ];
 }

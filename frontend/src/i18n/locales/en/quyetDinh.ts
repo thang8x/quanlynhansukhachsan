@@ -1,0 +1,50 @@
+export default {
+  tieuDe: 'HR decisions',
+  moTa: 'Draft – sign – apply onboarding, transfer, appointment, dismissal, reward, discipline and termination decisions.',
+  taoMoi: 'Decision',
+  donVi: 'decisions',
+  timKiem: 'Decision no., employee name or code',
+  locLoai: 'Decision type',
+  rong: 'No decisions match the filters',
+  rongMoTa: 'Try other filters or create a new decision.',
+  loai: {
+    TIEP_NHAN: 'Onboarding', BO_NHIEM: 'Appointment', MIEN_NHIEM: 'Dismissal', DIEU_CHUYEN: 'Transfer',
+    THAY_DOI_LUONG: 'Salary change', KHEN_THUONG: 'Reward', KY_LUAT: 'Discipline', THOI_VIEC: 'Termination',
+  },
+  trangThai: { NHAP: 'Draft', DA_KY: 'Signed – pending', DA_AP_DUNG: 'Applied', DA_HUY: 'Cancelled' },
+  cot: { so: 'No.', loai: 'Type', nhanVien: 'Employee', hieuLuc: 'Effective', trangThai: 'Status' },
+  truong: {
+    loai: 'Decision type', nhanVien: 'Employee', soQuyetDinh: 'Decision no.', ngayHieuLuc: 'Effective date',
+    ngayHetHieuLuc: 'End date', noiDung: 'Content', boPhanMoi: 'New department', chucDanhMoi: 'New job title',
+    capBacMoi: 'New grade', nhomLaoDongMoi: 'New work group', chucVu: 'Position', boPhanChucVu: 'Department of the position',
+    laKiemNhiem: 'Concurrent (not the main position)', ngayNghiViec: 'Leaving date', lyDoNghiViec: 'Reason for leaving',
+    soTien: 'Amount (VND)', ghiChu: 'Note', ngayKy: 'Signing date', nguoiKy: 'Signed by', chucVuNguoiKy: 'Signer title',
+    lyDoHuy: 'Cancellation reason', chucVuDangGiu: 'Current position', banScan: 'Scanned copy', giuNguyen: 'Unchanged', theoBoPhan: 'Default of new department',
+  },
+  goiY: {
+    soQuyetDinh: 'May be left empty – enter when signing.',
+    soTien: 'Recorded only – included in payroll by the Payroll module.',
+    ngayNghiViec: 'The last working day is the effective date.',
+  },
+  hanhDong: {
+    sua: 'Edit', ky: 'Sign', apDung: 'Apply', huy: 'Cancel decision', taiBanScan: 'Upload scanned copy',
+    xemBanScan: 'View scanned copy', ganVaiTro: 'Assign role', xemNhanVien: 'View record', dieuChuyen: 'Transfer', choNghiViec: 'Terminate',
+  },
+  chiTiet: {
+    tieuDe: 'Decision {so}', nhap: 'Draft decision', thongTin: 'Decision details', thayDoi: 'Old → new values',
+    cu: 'Current', moi: 'Per decision', thongTinKy: 'Signature', thoiDiemApDung: 'Applied at',
+    nguoiLap: 'Created by', khongTimThay: 'You cannot view this decision', quayLai: 'All decisions', chuaCoBanScan: 'No scanned copy yet', daHuy: 'Decision cancelled', loiTai: 'Could not load the decision', goiYVaiTro: 'Suggested role assignment',
+  },
+  form: {
+    tao: 'New decision', sua: 'Edit draft decision', dieuChuyen: 'Transfer employee', choNghiViec: 'Terminate employment',
+    ky: 'Sign decision', huy: 'Cancel decision',
+    moTaDieuChuyen: 'Creates a draft transfer decision. The employee record changes only after it is signed and applied.',
+    moTaNghiViec: 'Creates a draft termination decision. When applied, the account is locked and all positions end.',
+  },
+  nhiemKy: {
+    tieuDe: 'Positions', rong: 'No positions held', dangGiu: 'Current', daKetThuc: 'Ended',
+    kiemNhiem: 'Concurrent', tuNgay: 'Since {ngay}', khoang: '{tu} – {den}', boNhiem: 'Appointed: {so}', mienNhiem: 'Dismissed: {so}',
+    lapBoNhiem: 'New appointment',
+  },
+  lichSu: { theoQuyetDinh: 'Per decision {so}' },
+}

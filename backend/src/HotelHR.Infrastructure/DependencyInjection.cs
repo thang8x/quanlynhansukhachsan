@@ -3,6 +3,7 @@ using HotelHR.Application.Common;
 using HotelHR.Application.Common.Tep;
 using HotelHR.Application.Services.PhanQuyen;
 using HotelHR.Application.Services.QuyetDinh;
+using HotelHR.Application.Services.TuyenDung;
 using HotelHR.Application.Services.XacThuc;
 using HotelHR.Infrastructure.Identity;
 using HotelHR.Infrastructure.Data;
@@ -65,7 +66,10 @@ public static class DependencyInjection
         // Quyết định nhân sự (2D): thôi việc vô hiệu tài khoản, gợi ý vai trò, job áp dụng
         services.AddScoped<IThuHoiTaiKhoanNhanVien, ThuHoiTaiKhoanNhanVien>();
         services.AddScoped<IGoiYVaiTroService, GoiYVaiTroService>();
+        // Tuyển dụng (2E): tên người đề xuất / xử lý
+        services.AddScoped<ITenNguoiDungService, TenNguoiDungService>();
         services.Configure<QuyetDinhOptions>(configuration.GetSection(QuyetDinhOptions.Section));
+        services.Configure<TuyenDungOptions>(configuration.GetSection(TuyenDungOptions.Section));
         services.AddScoped<DbInitializer>();
 
         // Hạ tầng chung M2 (B2A.4): service nghiệp vụ tầng Application truy cập DB qua IAppDbContext.

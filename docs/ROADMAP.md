@@ -226,3 +226,4 @@ flowchart LR
 - Đa chi nhánh / chuỗi khách sạn.
 - Xuất XML chuẩn HTKK/I-VAN; gửi hồ sơ BHXH/thuế điện tử trực tiếp; ký số quyết định & chứng từ khấu trừ.
 - Thông báo đẩy (email/Zalo) cho lịch ca, đơn duyệt, phiếu lương.
+- Tuyển dụng: bắt buộc giấy khám sức khỏe / chứng chỉ ATTP khi tiếp nhận ứng viên vào khối Bếp, F&B (hoãn từ M2.11 – 2026-12-21).

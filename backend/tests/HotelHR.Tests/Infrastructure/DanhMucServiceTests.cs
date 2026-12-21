@@ -132,4 +132,27 @@ public class DanhMucServiceTests
             s => s.CapNhatAsync(new CapNhatDanhMucLenh(muc.Id, muc.Ma, muc.Ten, null, 1, null, "không-phải-base64"))));
         Assert.Equal("DU_LIEU_DA_THAY_DOI", loi.Ma);
     }
+
+    [Fact]
+    public async Task Muc_he_thong_tuyen_dung_khong_ngung_va_khong_doi_ma_duoc()
+    {
+        await using var host = await SqliteTestHost.CreateAsync();
+        int id;
+        await using (var scope = host.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            id = await TuyenDungMau.DanhMucAsync(db, MaLoaiDanhMuc.LyDoKhongTuyen, MaDanhMucHeThong.TuChoiDeNghi);
+        }
+
+        var loi = await Assert.ThrowsAsync<LoiNghiepVuException>(() =>
+            VoiAsync<IDanhMucService, DanhMucDto>(host, s => s.NgungAsync(id, true)));
+        Assert.Equal(DanhMucService.MaLoiMucHeThong, loi.Ma);
+        // Đổi tên vẫn được, đổi mã thì không.
+        var doiMa = await Assert.ThrowsAsync<LoiNghiepVuException>(() => VoiAsync<IDanhMucService, DanhMucDto>(host,
+            s => s.CapNhatAsync(new CapNhatDanhMucLenh(id, "KHAC_2", "Từ chối", null, 1, null, ""))));
+        Assert.Equal(DanhMucService.MaLoiMucHeThong, doiMa.Ma);
+        var doiTen = await VoiAsync<IDanhMucService, DanhMucDto>(host,
+            s => s.CapNhatAsync(new CapNhatDanhMucLenh(id, MaDanhMucHeThong.TuChoiDeNghi, "Ứng viên từ chối đề nghị", null, 6, null, "")));
+        Assert.Equal("Ứng viên từ chối đề nghị", doiTen.Ten);
+    }
 }

@@ -24,7 +24,7 @@ public sealed class HotelHRApiFactory : WebApplicationFactory<Program>
     {
         _connection.Open();
         using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(_connection).Options);
-        db.Database.EnsureCreated();
+        TaoCsdlTest.Tao(db);
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -36,6 +36,7 @@ public sealed class HotelHRApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Seed:AdminMatKhau", SqliteTestHost.AdminMatKhau);
         builder.UseSetting("LuuTruTep:ThuMucGoc", ThuMucTep);
         builder.UseSetting("QuyetDinh:BatApDungTuDong", "false"); // test gọi thẳng service áp dụng đến hạn
+        builder.UseSetting("TuyenDung:BatAnDanhTuDong", "false"); // test gọi thẳng service ẩn danh đến hạn
         foreach (var (key, value) in TaiKhoanDemo.CauHinh()) builder.UseSetting(key, value);
 
         builder.ConfigureTestServices(services =>

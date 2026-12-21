@@ -10,7 +10,7 @@ import type { IconComponent } from '@/types/ui'
 const props = withDefaults(
   defineProps<{
     label?: string
-    type?: 'text' | 'password' | 'email' | 'search' | 'tel' | 'number' | 'url'
+    type?: 'text' | 'password' | 'email' | 'search' | 'tel' | 'number' | 'url' | 'time'
     placeholder?: string
     hint?: string
     error?: string
