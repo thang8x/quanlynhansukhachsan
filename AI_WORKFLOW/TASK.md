@@ -1,29 +1,19 @@
-# TASK — Bàn giao công việc Module 2
+# TASK — Module 3 / Đợt 3A (Nền tảng hợp đồng)
 
-## Task hiện tại
+## Trạng thái hiện tại
 
-Thực hiện bàn giao trạng thái Module 2 (Hồ sơ nhân viên, Bộ phận & Tuyển dụng) cho GitHub Copilot; dừng triển khai tính năng mới. Không commit, push hoặc xóa thay đổi.
+- Nhánh `develop`; giữ nguyên mọi thay đổi M2 chưa commit; không commit/push.
+- **B3A.1, B3A.2, B3A.3, F3A.1, F3A.2 xong ở mức code** – chi tiết [TIEN_DO.md](../docs/module-3/TIEN_DO.md).
+- Migration `ThemViewKpiNhanSu` + `ThemNenTangHopDong` **đã áp lên DB dev** `.\SQLEXPRESS/HotelHR_Dev` (có bản sao lưu trước khi áp).
 
-## Trạng thái thực tế
+## Kiểm chứng lượt này
 
-- Nhánh: `develop`, theo dõi `origin/develop`.
-- Trước cập nhật tài liệu bàn giao: 58 file tracked có thay đổi, 160 file untracked; không có thay đổi staged. Working tree đã có sẵn các thay đổi này; không được giả định chúng thuộc về lượt bàn giao hiện tại.
-- `docs/module-2/TIEN_DO.md` ghi tiến độ 46/53 task; các đợt 2A–2E được đánh dấu hoàn thành. Đợt 2F còn 7 task chưa bắt đầu.
-- File `frontend/src/views/nhan-su/ToChucView.vue` được gắn thẻ trong yêu cầu nhưng không có thay đổi trong `git status`/diff.
-- `TASK.md` và `HANDOFF.md` trước khi thực hiện yêu cầu này đều rỗng.
+- Backend: `dotnet build` 0 cảnh báo; `dotnet test` 338/338 (lọc `HopDong` 49/49); `has-pending-model-changes` sạch.
+- Frontend: `npm run codegen`; `vue-tsc -b` sạch; `npm test` 101/101 (chạy từ `D:\` viết hoa); `npm run build` đạt (cảnh báo chunk lớn có sẵn).
+- Chưa kiểm tra trên trình duyệt / SQL Server dev.
 
-## Đã hoàn thành
+## Việc tiếp theo
 
-- Kiểm tra hướng dẫn dự án, trạng thái Git, diff, file được gắn thẻ và tài liệu tiến độ.
-- Ghi nhận danh sách file mới/sửa, kết quả kiểm thử đã ghi trong nhật ký, các việc còn lại và bước tiếp theo tại [HANDOFF.md](HANDOFF.md).
-- Trong lượt bàn giao này chỉ cập nhật tài liệu; không sửa mã nguồn hoặc chạy kiểm thử.
-
-## Chưa hoàn thành / bước tiếp theo
-
-- Chưa xác nhận phạm vi hoặc bắt đầu 2F. Copilot tiếp theo cần đọc [HANDOFF.md](HANDOFF.md), rồi tiếp tục theo thứ tự phù hợp sau khi người dùng xác nhận.
-- Còn B2F.1–B2F.3, F2F.1, T2F.1–T2F.3; còn kiểm thử UI trên trình duyệt/backend thật, E2E và UAT.
-- Kiểm tra/an toàn dữ liệu và các nợ kỹ thuật được ghi chi tiết trong `docs/module-2/TIEN_DO.md`.
-
-## Kiểm thử
-
-Không chạy kiểm thử trong lượt bàn giao này. Kết quả gần nhất được ghi trong `docs/module-2/TIEN_DO.md`: backend 2E `dotnet build` không cảnh báo, `dotnet test` 284/284; frontend 2E `npm run codegen`, `vue-tsc -b`, `npm run build` đạt và `npm test` 78/78. Đây là kết quả từ nhật ký dự án, không phải kiểm tra được chạy lại trong lượt này.
+1. Khởi động lại API (đang chạy bản build cũ) và chạy thử màn Cấu hình hợp đồng với HR/Admin.
+2. Chốt NK-M3-06 (quyền sửa thông tin đơn vị cho HR) và NK-M3-07 (số liệu lương tối thiểu vùng).
+3. Đợt 3B: B3B.1–B3B.4, F3B.1–F3B.3 (CRUD hợp đồng nháp, mở mục menu "Hợp đồng").

@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "codegen.ts"]
+  "include": ["vite.config.ts", "codegen.ts", "playwright.config.ts", "e2e/**/*.ts"]
 }

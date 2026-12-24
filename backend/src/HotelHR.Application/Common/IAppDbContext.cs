@@ -21,6 +21,7 @@ public interface IAppDbContext
     DbSet<ChungChi> ChungChi { get; }
     DbSet<LichSuCongTac> LichSuCongTac { get; }
     DbSet<QuyetDinhNhanSu> QuyetDinhNhanSu { get; }
+    DbSet<QuyetDinhPhuCap> QuyetDinhPhuCap { get; }
     DbSet<BoNhiemChucVu> BoNhiemChucVu { get; }
     DbSet<AuditLog> AuditLog { get; }
     DbSet<LoaiDanhMuc> LoaiDanhMuc { get; }
@@ -34,8 +35,25 @@ public interface IAppDbContext
     DbSet<PhongVanDanhGia> PhongVanDanhGia { get; }
     DbSet<DeNghiTuyenDung> DeNghiTuyenDung { get; }
     DbSet<LichSuXuLyTuyenDung> LichSuXuLyTuyenDung { get; }
+    DbSet<LoaiPhuCap> LoaiPhuCap { get; }
+    DbSet<HopDong> HopDong { get; }
+    DbSet<HopDongPhuCap> HopDongPhuCap { get; }
+    DbSet<PhuLucHopDong> PhuLucHopDong { get; }
+    DbSet<PhuLucPhuCapDeXuat> PhuLucPhuCapDeXuat { get; }
+    DbSet<LichSuXuLyHopDong> LichSuXuLyHopDong { get; }
+    DbSet<BienDongBaoHiem> BienDongBaoHiem { get; }
+    DbSet<ThongTinDonVi> ThongTinDonVi { get; }
+    DbSet<LuongToiThieuVung> LuongToiThieuVung { get; }
+    DbSet<NguoiKyDaiDien> NguoiKyDaiDien { get; }
+    DbSet<MauVanBan> MauVanBan { get; }
+    DbSet<MauVanBanPhienBan> MauVanBanPhienBan { get; }
+    DbSet<LichSuInVanBan> LichSuInVanBan { get; }
+    /// <summary>View <c>vw_KpiNhanSu</c> (chỉ đọc).</summary>
+    DbSet<KpiNhanSuView> KpiNhanSu { get; }
     /// <summary>View <c>vw_TienDoTuyenDung</c> (chỉ đọc).</summary>
     DbSet<TienDoTuyenDungView> TienDoTuyenDung { get; }
+    /// <summary>View <c>vw_LuongApDung</c> (chỉ đọc) – đoạn lương áp dụng theo HĐ + phụ lục.</summary>
+    DbSet<LuongApDungView> LuongApDung { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 

@@ -2,18 +2,21 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { WinButton, WinComboBox, WinDatePicker, WinDrawer, WinInfoBar, WinTextBox } from '@/components/ui'
+import MucLuongQuyetDinh from './MucLuongQuyetDinh.vue'
 import TruongTheoLoaiQuyetDinh from './TruongTheoLoaiQuyetDinh.vue'
+import { useLoaiPhuCap } from '@/composables/useCauHinhHopDong'
+import { useQuyen } from '@/composables/useQuyen'
 import { DS_LOAI_QUYET_DINH, LOAI_CHUA_HO_TRO, useGhiQuyetDinh } from '@/composables/useQuyetDinh'
 import { useChonNhanVienLienKet } from '@/composables/useTaiKhoan'
 import type { LoaiQuyetDinh, QuyetDinhFieldsFragment } from '@/graphql/generated/graphql'
 import { useThongBaoStore } from '@/stores/useThongBaoStore'
 import type { LuaChon } from '@/types/ui'
+import type { TraLoaiPhuCap } from '@/utils/formHopDong'
 import {
-  DO_DAI_QD, formRong, formTuQuyetDinh, kiemTraForm, nhomTruong, sangInputCapNhat, sangInputTao,
+  coLuong, DO_DAI_QD, formRong, formTuQuyetDinh, kiemTraForm, kiemTraLuong, nhomTruong, sangInputCapNhat, sangInputTao,
   type FormQuyetDinh, type GiaTriKhoiTaoQuyetDinh, type LoiFormQuyetDinh, type TruongLoi,
 } from '@/utils/formQuyetDinh'
 import { chuanHoaLoi } from '@/utils/loi'
-
 
 /** Lập / sửa quyết định nháp (F2D.1 – 05 §3.6). `quyetDinh` ≠ null ⇒ sửa (loại & nhân viên cố định). */
 const props = defineProps<{ quyetDinh: QuyetDinhFieldsFragment | null; khoiTao?: GiaTriKhoiTaoQuyetDinh | null }>()
@@ -29,6 +32,12 @@ const laSua = computed(() => props.quyetDinh !== null)
 const { tuKhoa: tuKhoaNv, luaChon: luaChonNv } = useChonNhanVienLienKet()
 const { dangLuu, taoAsync, capNhatAsync } = useGhiQuyetDinh()
 const thongBao = useThongBaoStore()
+// Lương & phụ cấp mới (3D): chỉ người xem được lương mới thấy / gửi – thiếu quyền thì backend giữ nguyên mức đã có.
+const { coQuyen } = useQuyen()
+const xemLuong = computed(() => coQuyen('HOP_DONG.XEM_LUONG'))
+const { danhSach: dsLoaiPhuCap } = useLoaiPhuCap(null)
+const traLoai: TraLoaiPhuCap = (id) => dsLoaiPhuCap.value.find((l) => l.id === id)
+const coKhoiLuong = computed(() => xemLuong.value && coLuong(form.value.loai))
 
 const luaChonLoai = computed<LuaChon<LoaiQuyetDinh>[]>(() =>
   DS_LOAI_QUYET_DINH.filter((l) => !LOAI_CHUA_HO_TRO.includes(l)).map((l) => ({ value: l, label: t(`quyetDinh.loai.${l}`) })),
@@ -78,13 +87,16 @@ function doiNhanVien(id: number | null): void {
 
 async function luu(): Promise<void> {
   loiChung.value = ''
-  loiTruong.value = kiemTraForm(form.value, (truong) => t(`quyetDinh.truong.${truong}` as never))
+  loiTruong.value = {
+    ...kiemTraForm(form.value, (truong) => t(`quyetDinh.truong.${truong}` as never)),
+    ...(coKhoiLuong.value ? kiemTraLuong(form.value, traLoai) : {}),
+  }
   if (Object.keys(loiTruong.value).length > 0) return
   try {
     const qd = props.quyetDinh
     const kq = qd
-      ? await capNhatAsync(sangInputCapNhat(form.value, qd.id, qd.rowVersion))
-      : await taoAsync(sangInputTao(form.value))
+      ? await capNhatAsync(sangInputCapNhat(form.value, qd.id, qd.rowVersion, xemLuong.value ? traLoai : null))
+      : await taoAsync(sangInputTao(form.value, xemLuong.value ? traLoai : null))
     thongBao.thanhCong(t(qd ? 'thongBao.N4002' : 'thongBao.N4001'))
     open.value = false
     emit('daLuu', kq.id)
@@ -112,6 +124,7 @@ async function luu(): Promise<void> {
         :disabled="laSua" :error="loi.nhanVienId" @update:model-value="doiNhanVien" @tim-kiem="tuKhoaNv = $event"
       />
       <TruongTheoLoaiQuyetDinh v-if="form.loai" v-model:form="form" :loi="loi" />
+      <MucLuongQuyetDinh v-if="coKhoiLuong" v-model:form="form" :loi="loi" :ds-loai-phu-cap="dsLoaiPhuCap" :tra-loai="traLoai" />
       <div class="grid gap-4 sm:grid-cols-2">
         <WinDatePicker
           v-model="form.ngayHieuLuc" required :error="loi.ngayHieuLuc"

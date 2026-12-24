@@ -6,6 +6,8 @@ import { MA_THONG_BAO_THEO_LOI } from '@/i18n/maThongBao'
 export interface LoiNghiepVu {
   ma: string
   message: string
+  /** Chi tiết kèm lỗi (VD mã trường thiếu của `THIEU_DU_LIEU_IN`). */
+  chiTiet?: readonly string[] | null
 }
 
 /** Mã lỗi phía client (không đến từ backend). */
@@ -16,7 +18,11 @@ export const MA_LOI_KHONG_XAC_DINH = 'LOI_KHONG_XAC_DINH'
  * Thông điệp theo mã thông báo đã dịch (`i18n/maThongBao.ts`, CLAUDE.md quy tắc 6–7).
  * `THIEU_THONG_TIN_QUYET_DINH` giữ danh sách trường backend nêu. Mã chưa ánh xạ ⇒ `message` backend.
  */
-export function thongDiepTheoMa(ma: string, message: string): { maThongBao?: string; noiDung: string } {
+export function thongDiepTheoMa(
+  ma: string, message: string, chiTiet?: readonly string[] | null,
+): { maThongBao?: string; noiDung: string } {
+  if (ma === 'THIEU_DU_LIEU_IN' && chiTiet?.length)
+    return { maThongBao: 'E6027', noiDung: t('thongBao.E6027', { chiTiet: chiTiet.join(', ') }) }
   if (ma === 'THIEU_THONG_TIN_QUYET_DINH')
     return { maThongBao: 'E4008', noiDung: t('thongBao.E4008', { chiTiet: message.replace(/^Còn thiếu:\s*/, '') }) }
   if (ma === 'THIEU_THONG_TIN_TIEP_NHAN') return { maThongBao: 'E5014', noiDung: t('thongBao.E5014', { chiTiet: dichTruongTiepNhan(message) }) }
@@ -30,13 +36,16 @@ export class LoiUngDung extends Error {
   readonly ma: string
   /** Mã thông báo FE (E/W + 4 số) khi đã ánh xạ; undefined = dùng nguyên message backend. */
   readonly maThongBao?: string
+  /** Chi tiết backend gửi kèm (`LoiNghiepVu.chiTiet`) – rỗng khi không có. */
+  readonly chiTiet: readonly string[]
 
-  constructor(ma: string, message: string) {
-    const { maThongBao, noiDung } = thongDiepTheoMa(ma, message)
+  constructor(ma: string, message: string, chiTiet?: readonly string[] | null) {
+    const { maThongBao, noiDung } = thongDiepTheoMa(ma, message, chiTiet)
     super(noiDung)
     this.name = 'LoiUngDung'
     this.ma = ma
     this.maThongBao = maThongBao
+    this.chiTiet = chiTiet ?? []
   }
 }
 
@@ -56,7 +65,7 @@ function laLoiNghiepVu(giaTri: unknown): giaTri is LoiNghiepVu {
  */
 export function moPayload<T>(payload: PayloadNghiepVu<T> | null | undefined): T {
   const loiDauTien = payload?.loi?.find(laLoiNghiepVu)
-  if (loiDauTien) throw new LoiUngDung(loiDauTien.ma, loiDauTien.message)
+  if (loiDauTien) throw new LoiUngDung(loiDauTien.ma, loiDauTien.message, loiDauTien.chiTiet)
   if (payload?.ketQua == null) throw new LoiUngDung(MA_LOI_KHONG_XAC_DINH, '')
   return payload.ketQua
 }

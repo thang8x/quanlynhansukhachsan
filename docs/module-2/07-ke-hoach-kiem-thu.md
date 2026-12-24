@@ -109,6 +109,7 @@ Cột *Tầng*: U / I / E. Mỗi TC ghi kết quả mong đợi ngắn; chi ti�
 | TC-TD-15 | FR-TD-15 | U | Hồ sơ `KhongTuyen` kết thúc 13 tháng trước → ẩn danh (CCCD/SĐT/email null, tệp xóa, `HoTen = "Ứng viên UV…"`); 11 tháng → giữ nguyên; `DaTiepNhan` không bao giờ bị ẩn danh |
 | TC-TD-16 | FR-TD-16 | U | `vw_TienDoTuyenDung` đếm phễu đúng trên dữ liệu mẫu; TBP chỉ thấy phiếu bộ phận mình |
 | TC-TD-17 | FR-TD-17 | I | Ngừng một tiêu chí → không xuất hiện trong form chấm điểm mới, điểm cũ vẫn hiển thị |
+| TC-TD-18 | FR-TD-18 | U, I, E | Phiếu còn vị trí và đến hạn trong ngưỡng cấu hình → `Gấp`; ngoài ngưỡng → `Bình thường`; phiếu tạm dừng/đã đóng không bị tính đang cần tuyển; thiếu 24 tháng dữ liệu → không có đường dự báo; TBP chỉ xem số liệu bộ phận mình; biểu đồ phân biệt lịch sử, nhu cầu đã duyệt và dự báo |
 
 ### 2.8 Dashboard
 | TC | FR | Tầng | Kịch bản → kết quả mong đợi |

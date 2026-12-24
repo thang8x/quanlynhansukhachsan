@@ -57,7 +57,8 @@ public sealed record MucCanhBao(
     string HoTen,
     string? BoPhan,
     string NoiDung,
-    DateOnly NgayHetHan);
+    DateOnly NgayHetHan,
+    int? HopDongId = null);
 
 public enum LoaiYeuCauDuyet
 {
@@ -72,6 +73,10 @@ public enum LoaiYeuCauDuyet
     PhieuNhuCauChoThamDinh = 8,
     PhieuNhuCauChoDuyet = 9,
     DeNghiTuyenDungChoDuyet = 10,
+    // Module 3 (analyze/quy-trinh-duyet API-HD-106): HĐ chờ GM duyệt. Phụ lục (12) ở 3D.
+    HopDong = 11,
+    /// <summary>Phụ lục HĐ chờ GM duyệt (đợt 3D).</summary>
+    PhuLucHopDong = 12,
 }
 
 /// <summary>CanToiDuyet: người có quyền duyệt; DonCuaToi: nhân viên xem đơn mình đã gửi.</summary>

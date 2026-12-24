@@ -24,3 +24,10 @@ Thumbs.db
 
 # Claude Code (cục bộ)
 .claude/settings.local.json
+
+# E2E Playwright (build API riêng, báo cáo, kết quả)
+.artifacts-e2e/
+frontend/playwright-report/
+frontend/test-results/
+frontend/e2e/.auth/
+backend/src/HotelHR.Api/App_Data/tep-e2e/

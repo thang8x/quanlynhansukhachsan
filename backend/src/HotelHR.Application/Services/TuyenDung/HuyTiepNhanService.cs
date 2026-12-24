@@ -20,7 +20,8 @@ public interface IHuyTiepNhanService
 }
 
 public sealed class HuyTiepNhanService(
-    IAppDbContext db, IThuHoiTaiKhoanNhanVien taiKhoan, LichSuTuyenDung lichSu) : IHuyTiepNhanService
+    IAppDbContext db, IThuHoiTaiKhoanNhanVien taiKhoan, LichSuTuyenDung lichSu,
+    HopDongLaoDong.HopDongTuTuyenDung hopDong) : IHuyTiepNhanService
 {
     public async Task<HoSoTuyenDungDto> HuyAsync(HuyTiepNhanUngVienLenh lenh, CancellationToken ct = default)
     {
@@ -41,7 +42,8 @@ public sealed class HuyTiepNhanService(
         if (qd.TrangThai == TrangThaiQuyetDinh.DaApDung)
             throw new LoiNghiepVuException(MaLoiTuyenDung.KhongTheHuyTiepNhan,
                 "Không thể hủy tiếp nhận – quyết định đã áp dụng, hãy lập quyết định thôi việc.");
-        // TODO(M3/M4/M5): chặn khi NV đã có HĐ hiệu lực, lịch / công, lương (BR-25, NK-05).
+        await hopDong.HuyTheoHoSoAsync(h.Id, lyDo, ct); // 3D – E6018 khi HĐ đã ký
+        // TODO(M4/M5): chặn khi NV đã có lịch / công, lương (BR-25, NK-05).
 
         var nv = await db.NhanVien.FirstAsync(n => n.Id == h.NhanVienId, ct);
         var lsTaiTuyen = await db.LichSuCongTac.FirstOrDefaultAsync(

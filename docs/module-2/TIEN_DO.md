@@ -3,7 +3,7 @@
 > Kế hoạch: [06-ke-hoach-trien-khai.md](06-ke-hoach-trien-khai.md) · Tổng quan: [README](README.md) · Cập nhật sau **mỗi task** (trạng thái, file chính, sai khác so với thiết kế, nợ kỹ thuật).
 > Ký hiệu: ⬜ chưa bắt đầu · 🔄 đang làm · ✅ xong · ⏸ tạm dừng · ❌ hủy
 
-**Tiến độ chung: 46/53 task** · Thiết kế ✅ (2026-12-18) · 2A ✅ (chờ cổng G1 – HR rà tỉnh thành + seed tổ chức) · 2B ✅ code (chờ kiểm thử UI) · 2C ✅ code (chờ kiểm thử UI) · 2D ✅ code (chờ kiểm thử UI) · 2E ✅ code (2026-12-21 – chờ kiểm thử UI trên trình duyệt) · Đợt kế tiếp: **2F**
+**Tiến độ chung: 48/53 task** · Thiết kế ✅ (2026-12-18) · 2A ✅ (chờ cổng G1 – HR rà tỉnh thành + seed tổ chức) · 2B ✅ code (chờ kiểm thử UI) · 2C ✅ code (chờ kiểm thử UI) · 2D ✅ code (chờ kiểm thử UI) · 2E ✅ code (2026-12-21 – chờ kiểm thử UI trên trình duyệt) · 2F 🔄 (B2F.1, F2F.1 code xong; còn seed, đo hiệu năng, E2E và UAT)
 
 ## 1. Giai đoạn phân tích – thiết kế
 
@@ -85,10 +85,10 @@
 ### Đợt 2F – Hoàn thiện & nghiệm thu
 | Task | Nội dung | Trạng thái | Ngày xong | Ghi chú |
 |---|---|---|---|---|
-| B2F.1 | Dashboard dữ liệu thật | ⬜ | | |
+| B2F.1 | Dashboard dữ liệu thật | ✅ | 2026-12-21 | KPI, cảnh báo chứng chỉ, hàng chờ; migration đã sinh, chưa áp dụng DB |
 | B2F.2 | Seed 50 NV + liên kết tài khoản demo | ⬜ | | Đóng NK-01 |
 | B2F.3 | Hiệu năng, THIET_KE_CSDL v2.1 | ⬜ | | |
-| F2F.1 | UI Dashboard dữ liệu thật | ⬜ | | |
+| F2F.1 | UI Dashboard dữ liệu thật | ✅ | 2026-12-21 | Kết nối dữ liệu Dashboard hiện có; thêm liên kết chi tiết từ hàng chờ |
 | T2F.1 | Dựng Playwright + CI | ⬜ | | |
 | T2F.2 | Kịch bản E2E | ⬜ | | |
 | T2F.3 | UAT với HR, biên bản | ⬜ | | |
@@ -287,8 +287,19 @@
 - **F2E.5**: `BaoCaoTuyenDung` (thời gian tuyển TB là ô số liệu; phễu 1 chuỗi; theo nguồn 2 chuỗi + bảng tỷ lệ; "Xem dạng bảng" cho phễu) qua `BieuDoThanh` (ECharts nhập theo module, renderer SVG, vẽ lại khi đổi sáng/tối). Màu biểu đồ thêm token `--viz-series-1/2`, `--viz-muted` vào `assets/main.css` – **đã chạy `validate_palette.js`**: sáng `#0067C0`/`#D97706`, tối `#3A9FE8`/`#D68A2F` (bản tối gốc `#4CC2FF`/`#F4B56A` trượt dải sáng ⇒ hạ bậc). Báo cáo nạp lười (`defineAsyncComponent`) ⇒ chunk màn Tuyển dụng 714 KB → 196 KB. Menu `nhan-su.tuyen-dung` (UserPlus), `ca-nhan.phong-van` (CalendarCheck, chỉ cần liên kết NV); 3 route mới.
 - **Hạ tầng FE**: `graphql/tuyenDung.ts`, `graphql/hoSoTuyenDung.ts`; composable `useTuyenDung`, `useHoSoTuyenDung`, `useQuyTrinhTuyenDung`; hàm thuần `utils/tuyenDung.ts` (hành trình, ghế, kanban), `utils/formPhieuNhuCau.ts`, `utils/formHoSoTuyenDung.ts`; i18n `locales/{vi,en,fr}/tuyenDung.ts` + mã **5xxx** (E5001–E5019 ánh xạ backend, E5101–E5114 kiểm tra client, N5001–N5020, Q5001–Q5006, W5001–W5007); `THIEU_THONG_TIN_TIEP_NHAN` dịch từng mã trường (`dichTruongTiepNhan`). Thêm `WinTextArea` (ô nhiều dòng kiểu Fluent), `WinTextBox` nhận `type="time"`. Nhãn enum mới ở màn cũ: `TAI_TUYEN` (lịch sử công tác), 4 loại hàng chờ Dashboard.
 - **Kiểm chứng**: `npm run codegen` · `vue-tsc -b` sạch · `npm run build` ✅ · `npm test` **78/78** (+20: `tuyenDung.spec.ts` 11, `formTuyenDung.spec.ts` 8, i18n +1) · mọi tệp ≤ 300 dòng. **Chưa kiểm**: chạy trên trình duyệt với backend thật (DB dev đã áp dụng migration; cổng G1/production còn chờ HR rà seed), kéo-thả thực tế, chụp màn hình sáng/tối.
+- **Trang hồ sơ ứng viên (2026-12-21, theo yêu cầu người dùng)**: thay drawer `FormHoSo` bằng trang riêng `FormHoSoView` (route `nhan-su.tuyen-dung.ho-so.tao` – `?phieu=` – và `nhan-su.tuyen-dung.ho-so.sua`, quyền `TUYEN_DUNG.QUAN_LY`). Logic form tách ra `composables/useFormHoSo.ts`; khối form `components/tuyen-dung/form-ho-so/{MucUngTuyen,MucUngVien,MucHocVan,KhungTruocKhiLuu}.vue`; `CanhBaoTrung` thêm chế độ `luonHien` (gợi ý / không trùng). Lưu xong mở chi tiết hồ sơ; rời trang khi còn thay đổi ⇒ dialog Q5007 (cả đóng tab). Mã mới Q5007, E5115. Kiểm: `vue-tsc -b` sạch · `npm run build` ✅ · `npm test` 80/80. Chưa xem trên trình duyệt.
 - **DB dev (2026-12-21, theo yêu cầu người dùng)**: sao lưu `HotelHR_Dev_truoc_ThemTuyenDung_20261221.bak` (thư mục Backup mặc định của SQLEXPRESS) rồi `dotnet ef database update` – áp dụng `ThemTuyenDung` (các migration 2A–2D đã có sẵn trên dev). Kiểm: 8 bảng tuyển dụng, cột `NhanVien.HoSoTuyenDungId`, 48 quyền, 129 `VaiTroQuyen`, 26 mục danh mục 8–10, 5 tham số, `vw_TienDoTuyenDung` truy vấn được. Tài khoản đang đăng nhập cần đăng nhập lại để token nhận quyền `TUYEN_DUNG.*`.
 - **Sai khác so với 05 §3.8**: kanban **6 cột** (thêm "Đã tiếp nhận" – khớp 6 chặng hành trình) thay vì 5; menu "Lịch phỏng vấn" hiện cho mọi NV liên kết tài khoản, **chưa có badge số lịch sắp tới** (NK-16); tiến độ phiếu dùng ghế thay thanh `▓▓░`.
+
+**B2F.1 – Dashboard dữ liệu thật** · ✅ 2026-12-21
+- **Đã làm**: `KpiNhanSuView` + `vw_KpiNhanSu`; KPI theo `DASHBOARD.XEM`, tính nhân sự mới/nghỉ việc trong tháng và tỷ lệ nghỉ = nghỉ việc / bình quân đầu kỳ-cuối kỳ; cảnh báo chứng chỉ hết hạn/sắp hết hạn; hàng chờ quyết định chờ ký, phiếu chờ thẩm định/duyệt và đề nghị chờ duyệt theo quyền, phạm vi.
+- **File chính**: `DashboardService.cs`, `KpiNhanSuView.cs`, `DinhNghiaView.cs`, `ThemViewKpiNhanSu`, `database/schema.sql`, `database/init_schema.sql`.
+- **Kiểm chứng**: `dotnet build` 0 cảnh báo · `dotnet test` **288/288** · `has-pending-model-changes` sạch · test KPI/chứng chỉ/hàng chờ trên SQLite · xuất lại 2 script SQL. Migration **chưa áp dụng lên SQL Server dev**. FE: `npm run build` đạt (có cảnh báo chunk lớn hiện hữu), `npm test` **78/78**.
+- **Sai khác**: `id` của mục đề nghị tuyển dụng trỏ tới hồ sơ ứng viên để mở đúng trang chi tiết; thẻ cá nhân và hàng chờ M4/M5 tiếp tục chờ các module tương ứng.
+
+**F2F.1 – UI Dashboard dữ liệu thật** · ✅ 2026-12-21 (code)
+- **Đã làm**: các khối KPI/cơ cấu/cảnh báo hiện dùng dữ liệu triển khai; liên kết mục hàng chờ tới chi tiết quyết định, phiếu nhu cầu hoặc hồ sơ ứng viên.
+- **Kiểm chứng**: `npm run build` · `npm test` **78/78**. Chưa kiểm tra giao diện bằng trình duyệt với DB dev; cần làm sau khi áp migration dev và có seed B2F.2.
 
 ## 4. Nợ kỹ thuật & việc chuyển tiếp
 
@@ -309,5 +320,5 @@
 | ~~NK-13~~ | M2 · B2E.6 | Hằng số khối bắt buộc giấy khám SK (`BEP`, `FB`) | ✅ Gỡ 2026-12-21 – yêu cầu giấy khám SK khi tiếp nhận **hoãn** (ROADMAP backlog, README §2 ngoài phạm vi) |
 | NK-14 | M2 · B2E | Kiểm tra HĐ hiệu lực / lịch / công / lương khi hủy tiếp nhận; sinh HĐ thử việc khi tiếp nhận | `TODO(M3/M4/M5)` trong `HuyTiepNhanService`, `TiepNhanService` (gộp NK-05) |
 | NK-15 | M2 · B2E.4 | Concurrency trên SQLite (test) không có rowversion ⇒ test đồng thời mô phỏng bằng trạng thái DB; chưa đo trên SQL Server thật | T2F.2 / UAT trên SQL Server dev |
-| NK-16 | M2 · F2E.5 | Menu "Lịch phỏng vấn" chưa có badge số lịch sắp tới và hiện cho mọi NV liên kết tài khoản (05 §1 muốn ẩn khi 0) | Khi làm khung badge menu chung (B2F.1 – hàng chờ Dashboard) |
+| NK-16 | M2 · F2E.5 | Menu "Lịch phỏng vấn" chưa có badge số lịch sắp tới và hiện cho mọi NV liên kết tài khoản (05 §1 muốn ẩn khi 0) | Theo dõi riêng; không thuộc B2F.1/F2F.1 |
 | NK-17 | M2 · F2E | Nhãn 2 mục menu mới (`Tuyển dụng`, `Lịch phỏng vấn`) theo kiểu registry hiện có – chữ tiếng Việt cố định | Gộp vào đợt chuyển đổi NK-12 |

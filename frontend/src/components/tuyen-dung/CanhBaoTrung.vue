@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { CircleCheck } from 'lucide-vue-next'
 import { WinInfoBar } from '@/components/ui'
 import { useKiemTraTrung } from '@/composables/useHoSoTuyenDung'
 import { chuanSdt, RE_CCCD, RE_EMAIL, RE_SDT } from '@/utils/formHoSoTuyenDung'
@@ -9,7 +10,8 @@ import { chuanSdt, RE_CCCD, RE_EMAIL, RE_SDT } from '@/utils/formHoSoTuyenDung'
  * Cảnh báo trùng ứng viên (BR-22) khi gõ SĐT / email / CCCD – trễ 500 ms, chỉ gửi giá trị đúng định dạng.
  * CCCD của NV đang làm ⇒ báo lỗi (backend sẽ chặn); NV đã nghỉ ⇒ gợi ý tái tuyển.
  */
-const props = defineProps<{ soDienThoai: string; email: string; soCCCD: string; boQuaHoSoId: number | null }>()
+/** `luonHien`: hiện cả trạng thái chưa nhập / không trùng (khung "trước khi lưu" của trang hồ sơ). */
+const props = defineProps<{ soDienThoai: string; email: string; soCCCD: string; boQuaHoSoId: number | null; luonHien?: boolean }>()
 const { t } = useI18n()
 
 const bien = ref({ soCCCD: null as string | null, soDienThoai: null as string | null, email: null as string | null, boQuaHoSoId: props.boQuaHoSoId })
@@ -28,6 +30,7 @@ watch(() => [props.soDienThoai, props.email, props.soCCCD], () => {
 }, { immediate: true })
 
 const { ketQua } = useKiemTraTrung(bien)
+const daCoGiaTri = computed(() => !!(bien.value.soDienThoai || bien.value.email || bien.value.soCCCD))
 const soTrung = computed(() => (ketQua.value ? ketQua.value.hoSoTrung.length + ketQua.value.nhanVienTrung.length : 0))
 </script>
 
@@ -50,5 +53,11 @@ const soTrung = computed(() => (ketQua.value ? ketQua.value.hoSoTrung.length + k
         <li v-for="nv in ketQua.nhanVienTrung" :key="`n${nv.id}`">{{ t('tuyenDung.hoSo.trung.nhanVien', { ma: nv.maNhanVien, ten: nv.hoTen }) }}</li>
       </ul>
     </div>
+  </template>
+  <template v-if="props.luonHien">
+    <p v-if="!daCoGiaTri" class="text-sm text-fg-muted">{{ t('tuyenDung.hoSo.trung.goiY') }}</p>
+    <p v-else-if="ketQua && !ketQua.chan && !ketQua.laTaiTuyen && soTrung === 0" class="flex items-center gap-1.5 text-sm text-success-fg">
+      <CircleCheck :size="15" :stroke-width="2" aria-hidden="true" />{{ t('tuyenDung.hoSo.trung.khongTrung') }}
+    </p>
   </template>
 </template>

@@ -22,6 +22,7 @@ import type {
   TaoHoSoTuyenDungInput,
   TrangThaiHoSoTuyenDung,
 } from '@/graphql/generated/graphql'
+import { taoTuyChonNapLaiQueries } from '@/utils/apollo'
 import { moPayload } from '@/utils/loi'
 
 /** Kanban tải một lần đủ hồ sơ của phiếu (backend cho tối đa 200). */
@@ -43,10 +44,10 @@ export function useDanhSachHoSo(
   return { danhSach, tongSo, loading, error, refetch }
 }
 
-export function useChiTietHoSo(id: MaybeRefOrGetter<number>) {
-  const { result, loading, error, refetch } = useQuery(ChiTietHoSoQuery, () => ({ id: toValue(id) }), {
-    fetchPolicy: 'cache-and-network',
-  })
+export function useChiTietHoSo(id: MaybeRefOrGetter<number>, batTat: MaybeRefOrGetter<boolean> = true) {
+  const { result, loading, error, refetch } = useQuery(ChiTietHoSoQuery, () => ({ id: toValue(id) }), () => ({
+    enabled: toValue(batTat), fetchPolicy: 'cache-and-network' as const,
+  }))
   const hoSo = computed(() => result.value?.chiTietHoSoTuyenDung ?? null)
   return { hoSo, loading, error, refetch }
 }
@@ -79,15 +80,15 @@ export function useDeNghiChoDuyet(batTat: MaybeRefOrGetter<boolean>) {
 
 /** Ghi hồ sơ, tệp – ném `LoiUngDung` khi lỗi. */
 export function useGhiHoSo() {
-  const opt = { refetchQueries: NAP_LAI_HO_SO }
+  const opt = taoTuyChonNapLaiQueries(NAP_LAI_HO_SO)
   const tao = useMutation(TaoHoSoMutation, opt)
   const capNhat = useMutation(CapNhatHoSoMutation, opt)
   const chuyen = useMutation(ChuyenTrangThaiHoSoMutation, opt)
   const saoChep = useMutation(SaoChepHoSoMutation, opt)
   const nhanViec = useMutation(CapNhatThongTinNhanViecMutation, opt)
   const anDanh = useMutation(AnDanhHoSoMutation, opt)
-  const taiTep = useMutation(TaiLenTepHoSoMutation, { refetchQueries: ['ChiTietHoSo'] })
-  const xoaTep = useMutation(XoaTepHoSoMutation, { refetchQueries: ['ChiTietHoSo'] })
+  const taiTep = useMutation(TaiLenTepHoSoMutation, taoTuyChonNapLaiQueries(['ChiTietHoSo']))
+  const xoaTep = useMutation(XoaTepHoSoMutation, taoTuyChonNapLaiQueries(['ChiTietHoSo']))
   const dangLuu = computed(() => [tao, capNhat, chuyen, saoChep, nhanViec, anDanh, taiTep, xoaTep].some((m) => m.loading.value))
   return {
     dangLuu,

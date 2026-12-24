@@ -21,11 +21,13 @@ import type {
   TiepNhanUngVienInput,
 } from '@/graphql/generated/graphql'
 import { NAP_LAI_HO_SO } from '@/composables/useHoSoTuyenDung'
+import { taoTuyChonNapLaiQueries } from '@/utils/apollo'
 import { moPayload } from '@/utils/loi'
 
 /** Phỏng vấn, đề nghị, tiếp nhận (02 §8.2–8.5) – ném `LoiUngDung` khi lỗi. */
 export function useQuyTrinhTuyenDung() {
-  const opt = { refetchQueries: NAP_LAI_HO_SO }
+  const opt = taoTuyChonNapLaiQueries(NAP_LAI_HO_SO)
+  const optHoSoVaQuyetDinh = taoTuyChonNapLaiQueries([...NAP_LAI_HO_SO, 'DanhSachQuyetDinh'])
   const datLich = useMutation(DatLichPhongVanMutation, opt)
   const huyLich = useMutation(HuyLichPhongVanMutation, opt)
   const chamDiem = useMutation(GhiKetQuaPhongVanMutation, opt)
@@ -36,8 +38,8 @@ export function useQuyTrinhTuyenDung() {
   const duyetDn = useMutation(DuyetDeNghiMutation, opt)
   const traLaiDn = useMutation(TraLaiDeNghiMutation, opt)
   const phanHoi = useMutation(GhiNhanPhanHoiDeNghiMutation, opt)
-  const tiepNhan = useMutation(TiepNhanUngVienMutation, { refetchQueries: [...NAP_LAI_HO_SO, 'DanhSachQuyetDinh'] })
-  const huyTn = useMutation(HuyTiepNhanUngVienMutation, { refetchQueries: [...NAP_LAI_HO_SO, 'DanhSachQuyetDinh'] })
+  const tiepNhan = useMutation(TiepNhanUngVienMutation, optHoSoVaQuyetDinh)
+  const huyTn = useMutation(HuyTiepNhanUngVienMutation, optHoSoVaQuyetDinh)
   const tatCa = [datLich, huyLich, chamDiem, taoDn, suaDn, guiDn, huyDn, duyetDn, traLaiDn, phanHoi, tiepNhan, huyTn]
   const dangLuu = computed(() => tatCa.some((m) => m.loading.value))
 

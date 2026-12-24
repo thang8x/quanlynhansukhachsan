@@ -57,6 +57,9 @@ public static class DanhSachQuyen
     public const string TuyenDungDeXuat = "TUYEN_DUNG.DE_XUAT";
     public const string TuyenDungQuanLy = "TUYEN_DUNG.QUAN_LY";
     public const string TuyenDungDuyet = "TUYEN_DUNG.DUYET";
+    public const string HopDongDuyet = "HOP_DONG.DUYET";
+    public const string MauVanBanQuanLy = "MAU_VAN_BAN.QUAN_LY";
+    public const string HopDongXemLuong = "HOP_DONG.XEM_LUONG";
 
     /// <summary>Quyền vai trò Admin không thể bị gỡ (chống tự khóa quyền quản trị).</summary>
     public static readonly IReadOnlyList<string> KhongTheGoKhoiAdmin = [TaiKhoanQuanLy, VaiTroQuanLy];
@@ -111,5 +114,9 @@ public static class DanhSachQuyen
         new(46, TuyenDungDeXuat, "Lập, gửi phiếu nhu cầu tuyển dụng", "Tuyển dụng", true),
         new(47, TuyenDungQuanLy, "Thẩm định phiếu; quản lý hồ sơ, phỏng vấn, đề nghị, tiếp nhận", "Tuyển dụng", false),
         new(48, TuyenDungDuyet, "Duyệt phiếu nhu cầu, đề nghị lương vượt khung", "Tuyển dụng", false),
+        // Hợp đồng lao động (module-3/03 §6).
+        new(49, HopDongDuyet, "Duyệt / trả lại hợp đồng, phụ lục", "Hợp đồng", false),
+        new(50, MauVanBanQuanLy, "Quản lý mẫu văn bản, người ký đại diện", "Hợp đồng", false),
+        new(51, HopDongXemLuong, "Xem lương, phụ cấp trong hợp đồng", "Hợp đồng", true),
     ];
 }

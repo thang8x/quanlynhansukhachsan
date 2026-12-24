@@ -5,6 +5,7 @@ using HotelHR.Application.Services.DanhMucChung;
 using HotelHR.Application.Services.HoSoNhanVien;
 using HotelHR.Application.Services.TuyenDung;
 using HotelHR.Domain.Enums;
+using HotChocolate.CostAnalysis.Types;
 
 namespace HotelHR.Api.GraphQL.Types;
 
@@ -30,6 +31,7 @@ public static partial class HoSoTuyenDungType
         [Parent] HoSoTuyenDungDto h, IPhieuNhuCauTheoIdDataLoader l, CancellationToken ct)
         => l.LoadRequiredAsync(h.PhieuNhuCauTuyenDungId, ct);
 
+    [Cost(1)]
     public static Task<DanhMucDto> GetNguonUngTuyenAsync([Parent] HoSoTuyenDungDto h, IDanhMucTheoIdDataLoader l, CancellationToken ct)
         => l.LoadRequiredAsync(h.NguonUngTuyenId, ct);
 
@@ -39,6 +41,7 @@ public static partial class HoSoTuyenDungType
     public static Task<DanhMucDto?> GetTrinhDoHocVanAsync([Parent] HoSoTuyenDungDto h, IDanhMucTheoIdDataLoader l, CancellationToken ct)
         => DanhMucAsync(h.TrinhDoHocVanId, l, ct);
 
+    [Cost(1)]
     public static Task<DanhMucDto?> GetLyDoKhongTuyenAsync([Parent] HoSoTuyenDungDto h, IDanhMucTheoIdDataLoader l, CancellationToken ct)
         => DanhMucAsync(h.LyDoKhongTuyenId, l, ct);
 

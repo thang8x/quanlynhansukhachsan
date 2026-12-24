@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import { KanbanSquare, Plus, Rows3, Search } from 'lucide-vue-next'
 import { WinButton, WinComboBox, WinInfoBar, WinTextBox } from '@/components/ui'
 import BangHoSo from './BangHoSo.vue'
-import FormHoSo from './FormHoSo.vue'
 import KanbanHoSo from './KanbanHoSo.vue'
 import { useDanhSachHoSo } from '@/composables/useHoSoTuyenDung'
 import { useQuyen } from '@/composables/useQuyen'
@@ -31,7 +31,9 @@ const phieuId = ref<number | null>(null)
 const { luaChon: luaChonPhieu } = usePhieuDangTuyen()
 const { tuKhoa, daAp } = useTuKhoaTre()
 const { danhSach, loading, error } = useDanhSachHoSo(phieuId, daAp)
-const moForm = ref(false)
+const router = useRouter()
+/** Thêm hồ sơ mở trang riêng (không dùng drawer) – mang theo phiếu đang chọn. */
+const themHoSo = () => router.push({ name: 'nhan-su.tuyen-dung.ho-so.tao', query: phieuId.value ? { phieu: String(phieuId.value) } : {} })
 </script>
 
 <template>
@@ -51,12 +53,11 @@ const moForm = ref(false)
             {{ t(`tuyenDung.hoSo.cheDo.${c}`) }}
           </WinButton>
         </div>
-        <WinButton v-if="duocSua" variant="accent" :icon="Plus" @click="moForm = true">{{ t('tuyenDung.hoSo.taoMoi') }}</WinButton>
+        <WinButton v-if="duocSua" variant="accent" :icon="Plus" @click="themHoSo">{{ t('tuyenDung.hoSo.taoMoi') }}</WinButton>
       </div>
     </div>
     <WinInfoBar v-if="error" severity="error" :message="chuanHoaLoi(error).message" />
     <KanbanHoSo v-if="cheDo === 'kanban'" :ds="danhSach" :duoc-sua="duocSua" />
     <BangHoSo v-else :ds="danhSach" :loading="loading" />
   </div>
-  <FormHoSo v-model:open="moForm" :ho-so="null" :phieu-mac-dinh="phieuId" />
 </template>

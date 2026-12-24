@@ -1,6 +1,9 @@
 using HotelHR.Application.Services.TaiKhoan;
 using HotelHR.Application.Common;
 using HotelHR.Application.Common.Tep;
+using HotelHR.Application.Common.VanBan;
+using HotelHR.Application.Services.HopDongLaoDong.InVanBan;
+using HotelHR.Infrastructure.VanBan;
 using HotelHR.Application.Services.PhanQuyen;
 using HotelHR.Application.Services.QuyetDinh;
 using HotelHR.Application.Services.TuyenDung;
@@ -71,11 +74,19 @@ public static class DependencyInjection
         services.Configure<QuyetDinhOptions>(configuration.GetSection(QuyetDinhOptions.Section));
         services.Configure<TuyenDungOptions>(configuration.GetSection(TuyenDungOptions.Section));
         services.AddScoped<DbInitializer>();
+        services.AddScoped<Data.Seed.DuLieuMau.DuLieuMauSeeder>();
+        services.AddScoped<Data.Seed.DuLieuMau.MauVanBanMauSeeder>();
 
         // Hạ tầng chung M2 (B2A.4): service nghiệp vụ tầng Application truy cập DB qua IAppDbContext.
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.Configure<LuuTruTepOptions>(configuration.GetSection(LuuTruTepOptions.Section));
         services.AddSingleton<ILuuTruTep, LuuTruTepCucBo>();
+
+        // Mẫu văn bản & in trình ký (3C)
+        services.Configure<InVanBanOptions>(configuration.GetSection(InVanBanOptions.Section));
+        services.Configure<HopDongOptions>(configuration.GetSection(HopDongOptions.Section));
+        services.AddSingleton<ITronVanBan, TronVanBanOpenXml>();
+        services.AddSingleton<IBoChuyenPdf, BoChuyenPdfLibreOffice>();
 
         return services;
     }

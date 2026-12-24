@@ -9,6 +9,7 @@ import { LogIn, TriangleAlert } from 'lucide-vue-next'
 import { WinButton, WinCheckbox, WinInfoBar, WinTextBox } from '@/components/ui'
 import { PhienBanHeThongQuery } from '@/graphql/heThong'
 import { useXacThucStore } from '@/stores/useXacThucStore'
+import { kiemTraCapsLock } from '@/utils/kiemTraCapsLock'
 import { chuanHoaLoi } from '@/utils/loi'
 import { duongDanQuayLai } from '@/utils/quyen'
 import { THONG_DIEP } from '@/utils/thongDiep'
@@ -39,7 +40,7 @@ const thieuTruong = computed(() => !values.tenDangNhap?.trim() || !values.matKha
 const { result: phienBan } = useQuery(PhienBanHeThongQuery, null, { fetchPolicy: 'cache-first' })
 
 function kiemCapsLock(e: KeyboardEvent): void {
-  capsLock.value = e.getModifierState('CapsLock')
+  capsLock.value = kiemTraCapsLock(e)
 }
 
 const gui = handleSubmit(async (giaTri) => {

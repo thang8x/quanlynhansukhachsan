@@ -56,6 +56,8 @@ export const NHAN_LOAI_TAI_LIEU: Readonly<Record<LoaiTaiLieu, string>> = {
   GIAY_TO_TUY_THAN: 'Giấy tờ tùy thân',
   QUYET_DINH: 'Quyết định',
   KHAC: 'Khác',
+  HOP_DONG_DA_KY: 'Hợp đồng đã ký',
+  PHU_LUC_DA_KY: 'Phụ lục đã ký',
 }
 export const NHAN_LOAI_THAY_DOI: Readonly<Record<LoaiThayDoiCongTac, string>> = {
   TIEP_NHAN: 'Tiếp nhận',

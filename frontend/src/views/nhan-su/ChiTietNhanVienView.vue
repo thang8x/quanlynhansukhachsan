@@ -2,9 +2,10 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { ArrowLeft, ArrowRightLeft, BadgeCheck, Clock, FileSignature, FolderOpen, History, LogOut, ShieldAlert, UserRound, Users } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRightLeft, BadgeCheck, FileSignature, FolderOpen, History, LogOut, ShieldAlert, UserRound, Users } from 'lucide-vue-next'
 import { WinButton, WinEmptyState, WinInfoBar, WinSkeleton, WinTabs } from '@/components/ui'
 import DauTrangNhanVien from '@/components/nhan-vien/DauTrangNhanVien.vue'
+import TabHopDongNhanVien from '@/components/hop-dong/TabHopDongNhanVien.vue'
 import TabChucVuNhanVien from '@/components/nhan-vien/TabChucVuNhanVien.vue'
 import DrawerCongTacNhanVien from '@/components/quyet-dinh/DrawerCongTacNhanVien.vue'
 import TabChungChi from '@/components/nhan-vien/TabChungChi.vue'
@@ -119,7 +120,7 @@ function quayLai(): void {
           <TabChucVuNhanVien v-if="tomTat" :nhan-vien="tomTat" :duoc-lap-qd="duocLapQd" />
         </template>
         <template #panel-hop-dong>
-          <WinEmptyState :icon="Clock" title="Sắp có" description="Hợp đồng lao động thuộc Module 3." />
+          <TabHopDongNhanVien :nhan-vien-id="nhanVien.id" />
         </template>
       </WinTabs>
       <DrawerCongTacNhanVien v-if="tomTat" v-model:open="moCongTac" :nhan-vien="tomTat" :che-do="cheDoCongTac" @da-tao="denQuyetDinh" />

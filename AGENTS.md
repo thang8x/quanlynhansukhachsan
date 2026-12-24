@@ -8,11 +8,17 @@
 Project: QuanLyNhanSu
 
 Technology stack:
-- Frontend: Vue 3, TypeScript, PrimeVue
-- Backend: ASP.NET Core
-- Data Access: ADO.NET
-- API: HotChocolate GraphQL
+- Frontend: Vue 3, TypeScript, Pinia, Vue Router, Apollo Client, vue-i18n (vi/en/fr), Tailwind CSS,
+  in-house `Win*` component library (Windows 11 Fluent Design). PrimeVue is NOT used.
+- Backend: ASP.NET Core (.NET 10), C#
+- Data Access: EF Core (Code-First, migrations) combined with SQL views and stored procedures for complex processing
+- API: HotChocolate GraphQL (primary); REST only for file/binary download
+- Auth: ASP.NET Identity + JWT, permission-code RBAC with data scopes
 - Database: Microsoft SQL Server
+
+Detailed per-area rules (read before working in that folder):
+- frontend/CLAUDE.md and frontend/.claude/rules/*.md
+- backend/CLAUDE.md and backend/.claude/rules/*.md
 
 Project structure:
 - frontend/: Frontend application
@@ -65,11 +71,15 @@ Never assume another agent's work is complete without inspecting it.
 ## 4. FRONTEND RULES
 
 Technology:
-- Vue 3
+- Vue 3 (`<script setup lang="ts">`)
 - TypeScript
-- PrimeVue
+- In-house `Win*` components (`frontend/src/components/ui`), Windows 11 Fluent Design
+- Pinia, Vue Router, Apollo Client + GraphQL Codegen, vue-i18n
 
 Rules:
+- Build UI with the existing `Win*` components; follow Windows 11 Fluent Design.
+- Target look: modern, professional enterprise ERP. In the current phase keep the existing layout structure;
+  visual changes come only in later modules, still in Windows 11 style.
 - Follow the existing component architecture.
 - Use Composition API according to existing project conventions.
 - Reuse shared components.
@@ -86,14 +96,17 @@ Rules:
 ## 5. BACKEND RULES
 
 Technology:
-- ASP.NET Core
-- ADO.NET
-- HotChocolate GraphQL
+- ASP.NET Core, C#
+- EF Core + SQL views / stored procedures
+- HotChocolate GraphQL (REST only for file download)
+- JWT + permission-code RBAC
 
 Rules:
-- Follow the existing layered architecture.
-- Reuse existing connection and data access patterns.
-- Use parameterized SQL queries.
+- Follow the existing layered architecture (Api → Application → Domain; Infrastructure implements data access).
+- Use EF Core by default; use views / stored procedures for complex multi-table processing (timekeeping, payroll).
+  Do not use raw ADO.NET (`SqlConnection`/`SqlCommand`).
+- Use parameterized SQL queries (EF interpolated `SqlQuery`/`FromSql`/`ExecuteSql`); never concatenate SQL.
+- Authorize with `[Authorize(Policy = DanhSachQuyen.X)]` and filter by the user's data scope in services.
 - Avoid SQL injection.
 - Do not duplicate business logic across resolvers and services.
 - Validate input data.

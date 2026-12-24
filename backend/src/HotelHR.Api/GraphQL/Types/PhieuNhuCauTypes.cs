@@ -5,6 +5,7 @@ using HotelHR.Application.Services.HoSoNhanVien;
 using HotelHR.Application.Services.ToChuc;
 using HotelHR.Application.Services.TuyenDung;
 using HotelHR.Domain.Enums;
+using HotChocolate.CostAnalysis.Types;
 
 namespace HotelHR.Api.GraphQL.Types;
 
@@ -20,13 +21,17 @@ public static partial class PhieuNhuCauType
 
     public static string GetRowVersion([Parent] PhieuNhuCauDto p) => DongThoi.MaHoa(p.RowVersionGoc);
 
+    // DataLoader gom dữ liệu theo batch; cost 1 tránh tính mỗi khóa như một truy vấn DB riêng.
+    [Cost(1)]
     public static async Task<string> GetNguoiDeXuatAsync(
         [Parent] PhieuNhuCauDto p, ITenNguoiDungTheoIdDataLoader l, CancellationToken ct)
         => await l.LoadAsync(p.NguoiDeXuatId, ct) ?? string.Empty;
 
+    [Cost(1)]
     public static Task<BoPhanDto> GetBoPhanAsync([Parent] PhieuNhuCauDto p, IBoPhanTheoIdDataLoader l, CancellationToken ct)
         => l.LoadRequiredAsync(p.BoPhanId, ct);
 
+    [Cost(1)]
     public static Task<ChucDanhDto> GetChucDanhAsync([Parent] PhieuNhuCauDto p, IChucDanhTheoIdDataLoader l, CancellationToken ct)
         => l.LoadRequiredAsync(p.ChucDanhId, ct);
 

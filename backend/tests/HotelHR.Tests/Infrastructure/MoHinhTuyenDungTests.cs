@@ -34,10 +34,10 @@ public class MoHinhTuyenDungTests
         await using var scope = host.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-        var quyen = await db.Quyen.Where(q => q.Id >= 45).OrderBy(q => q.Id).Select(q => q.Ma).ToListAsync();
+        var quyen = await db.Quyen.Where(q => q.Id >= 45 && q.Id <= 48).OrderBy(q => q.Id).Select(q => q.Ma).ToListAsync();
         Assert.Equal([DanhSachQuyen.TuyenDungXem, DanhSachQuyen.TuyenDungDeXuat, DanhSachQuyen.TuyenDungQuanLy, DanhSachQuyen.TuyenDungDuyet], quyen);
 
-        var maTran = await db.VaiTroQuyen.Where(v => v.QuyenId >= 45).OrderBy(v => v.Id)
+        var maTran = await db.VaiTroQuyen.Where(v => v.QuyenId >= 45 && v.QuyenId <= 48).OrderBy(v => v.Id)
             .Select(v => new { v.Id, v.VaiTroId, v.QuyenId, v.PhamVi }).ToListAsync();
         // 03 §4.3 ghi 8 dòng nhưng ma trận "2T 3B 5T · 2T 3B · 2T · 5T" chỉ có 7 (Id 123–129).
         Assert.Equal(Enumerable.Range(123, 7), maTran.Select(x => x.Id));

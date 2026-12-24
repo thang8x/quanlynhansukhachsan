@@ -18,7 +18,7 @@ export default {
     ngayHetHieuLuc: 'Date de fin', noiDung: 'Contenu', boPhanMoi: 'Nouveau service', chucDanhMoi: 'Nouveau poste',
     capBacMoi: 'Nouvel échelon', nhomLaoDongMoi: 'Nouveau groupe de travail', chucVu: 'Fonction', boPhanChucVu: 'Service de la fonction',
     laKiemNhiem: 'Cumul (pas la fonction principale)', ngayNghiViec: 'Date de départ', lyDoNghiViec: 'Motif du départ',
-    soTien: 'Montant (VND)', ghiChu: 'Note', ngayKy: 'Date de signature', nguoiKy: 'Signataire', chucVuNguoiKy: 'Fonction du signataire',
+    soTien: 'Montant', ghiChu: 'Note', ngayKy: 'Date de signature', nguoiKy: 'Signataire', chucVuNguoiKy: 'Fonction du signataire',
     lyDoHuy: "Motif d'annulation", chucVuDangGiu: 'Fonction occupée', banScan: 'Copie numérisée', giuNguyen: 'Inchangé', theoBoPhan: 'Par défaut du service',
   },
   goiY: {

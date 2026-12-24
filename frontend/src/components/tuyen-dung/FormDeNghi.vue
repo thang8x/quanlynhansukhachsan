@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { WinButton, WinComboBox, WinDatePicker, WinDrawer, WinInfoBar, WinTextArea, WinTextBox } from '@/components/ui'
+import { WinButton, WinComboBox, WinDatePicker, WinDrawer, WinInfoBar, WinTextArea, WinNumberBox } from '@/components/ui'
 import { useQuyTrinhTuyenDung } from '@/composables/useQuyTrinhTuyenDung'
 import { useCapBac, useCayBoPhan, useChucDanh } from '@/composables/useToChuc'
 import type { DeNghiFieldsFragment, LoaiHinhLamViec, NhomLaoDong } from '@/graphql/generated/graphql'
@@ -95,13 +95,13 @@ async function luu(): Promise<void> {
         <WinComboBox v-model="form.capBacId" :options="luaChonCb" :label="t('tuyenDung.deNghi.truong.capBacId')" clearable />
         <WinComboBox v-model="form.loaiHinhLamViec" :options="luaChonLoaiHinh" :label="t('tuyenDung.deNghi.truong.loaiHinhLamViec')" required />
         <WinComboBox v-model="form.nhomLaoDong" :options="luaChonNhom" :label="t('tuyenDung.deNghi.truong.nhomLaoDong')" required :error="loi.nhomLaoDong" />
-        <WinTextBox
-          v-model="form.soNgayThuViec" type="number" inputmode="numeric" :label="t('tuyenDung.deNghi.truong.soNgayThuViec')" required
+        <WinNumberBox
+          v-model="form.soNgayThuViec" :min="0" spin :suffix="t('chung.donVi.ngay')" :label="t('tuyenDung.deNghi.truong.soNgayThuViec')" required
           :hint="thuViecToiDa !== null ? t('tuyenDung.deNghi.goiY.soNgayThuViec', { so: thuViecToiDa }) : undefined" :error="loi.soNgayThuViec"
         />
-        <WinTextBox v-model="form.luongChinhThuc" inputmode="numeric" :label="t('tuyenDung.deNghi.truong.luongChinhThuc')" required :error="loi.luongChinhThuc" />
-        <WinTextBox
-          v-model="form.luongThuViec" inputmode="numeric" :label="t('tuyenDung.deNghi.truong.luongThuViec')" required
+        <WinNumberBox v-model="form.luongChinhThuc" :suffix="t('chung.donVi.tien')" :label="t('tuyenDung.deNghi.truong.luongChinhThuc')" required :error="loi.luongChinhThuc" />
+        <WinNumberBox
+          v-model="form.luongThuViec" :suffix="t('chung.donVi.tien')" :label="t('tuyenDung.deNghi.truong.luongThuViec')" required
           :hint="t('tuyenDung.deNghi.goiY.luongThuViec')" :error="loi.luongThuViec"
         />
         <WinDatePicker v-model="form.ngayVaoLamDuKien" :label="t('tuyenDung.deNghi.truong.ngayVaoLamDuKien')" required :min="homNay" :error="loi.ngayVaoLamDuKien" />

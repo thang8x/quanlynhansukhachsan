@@ -1,0 +1,211 @@
+# 05 – Thiết kế giao diện – Module 4
+
+> Căn cứ: [01](01-dac-ta-yeu-cau.md), [04](04-thiet-ke-api.md) · Bắt buộc: skill `win11-fluent-ui`, quy tắc `frontend/.claude/rules/` (`ui-design.md`, `forms-state.md`, `graphql-client.md`, `i18n.md`) · Trạng thái: **chờ duyệt**
+
+## 1. Quy tắc tương tác (kế thừa D11 của M3)
+- Thêm / sửa (loại nghỉ, ngày lễ, đơn nghỉ, phiếu OT, điều chỉnh số dư, nhập đầu kỳ): **trang riêng**.
+- Drawer chỉ để **xem tóm tắt** (đơn, phiếu, số dư NV) – có nút "Mở chi tiết".
+- Duyệt, từ chối, hủy, rút ngắn, xác nhận giờ, đổi nghỉ bù, chốt / mở kỳ, ngừng loại nghỉ, xóa ngày lễ: **hộp thoại**.
+- Form gửi đơn và hàng chờ duyệt dùng được trên điện thoại (một cột, nút chạm ≥ 40 px).
+- Nút chỉ hiện khi `thaoTac.*` của đơn = true (BE quyết định); BE vẫn kiểm lại.
+
+## 2. Sitemap & route
+
+| Route | Tên route | Màn | Quyền / điều kiện | Đợt |
+|---|---|---|---|---|
+| `/don-tu/cau-hinh?tab=loai-nghi\|ngay-le\|dinh-muc` | `don-tu.cau-hinh` | Cấu hình nghỉ phép (3 tab) | `PHEP.QUAN_LY` | 4A |
+| `/don-tu/cau-hinh/loai-nghi/tao`, `/:id/sua` | `…loai-nghi.tao/sua` | Form loại nghỉ | `PHEP.QUAN_LY` | 4A |
+| `/don-tu/cau-hinh/ngay-le/tao`, `/:id/sua` | `…ngay-le.tao/sua` | Form ngày lễ | `PHEP.QUAN_LY` | 4A |
+| `/don-tu/lich-nghi-tuan` | `don-tu.lich-nghi-tuan` | Lưới NV xoay ca × ngày, bấm ô để đổi nghỉ / làm | `DON.DUYET` | 4A |
+| `/ca-nhan/don?tab=nghi-phep\|tang-ca\|so-du` | `ca-nhan.don` | Đơn của tôi (thẻ số dư trên cùng) | Có `nhanVienId` | 4B–4D |
+| `/don-tu/so-du` | `don-tu.so-du` | Số dư NV (bảng) + drawer | `DON.XEM` B / T | 4B |
+| `/don-tu/so-du/:nhanVienId` | `don-tu.so-du.chi-tiet` | Số dư + sổ bút toán một NV | `DON.XEM` | 4B |
+| `/don-tu/so-du/dieu-chinh` | `don-tu.so-du.dieu-chinh` | Form điều chỉnh | `PHEP.QUAN_LY` | 4B |
+| `/don-tu/so-du/nhap-dau-ky` | `don-tu.so-du.nhap-dau-ky` | Tải mẫu, tải tệp, báo lỗi dòng | `PHEP.QUAN_LY` | 4B |
+| `/ca-nhan/don/nghi-phep/tao` | `ca-nhan.don.nghi-phep.tao` | Gửi đơn nghỉ | `DON.TAO` | 4C |
+| `/don-tu/nghi-phep` | `don-tu.nghi-phep` | Danh sách đơn nghỉ + drawer | `DON.XEM` B / T | 4C |
+| `/don-tu/nghi-phep/tao` | `don-tu.nghi-phep.tao` | Đơn hộ (cùng component form, có chọn NV) | `DON.TAO` T | 4C |
+| `/don-tu/nghi-phep/:id` | `don-tu.nghi-phep.chi-tiet` | Chi tiết đơn | `DON.XEM` | 4C |
+| `/don-tu/duyet?loai=nghi-phep\|tang-ca` | `don-tu.duyet` | Hộp duyệt (chọn nhiều, duyệt nhanh) | `DON.DUYET` / `DUYET_CAP2` | 4C |
+| `/don-tu/tang-ca` | `don-tu.tang-ca` | Danh sách phiếu OT + drawer | `DON.XEM` B / T | 4D |
+| `/don-tu/tang-ca/tao`, `/ca-nhan/don/tang-ca/tao` | `…tang-ca.tao` | Form phiếu OT (TBP nhiều NV / NV tự đăng ký) | `DON.TAO` | 4D |
+| `/don-tu/tang-ca/:id` | `don-tu.tang-ca.chi-tiet` | Chi tiết phiếu, phân đoạn | `DON.XEM` | 4D |
+| `/don-tu/bao-cao-ot` | `don-tu.bao-cao-ot` | Báo cáo giờ OT | `DON.XEM` B / T | 4D |
+| `/don-tu/ky?nam=&thang=` | `don-tu.ky` | Chốt kỳ & tổng hợp tháng | `DON.XEM` T (nút chốt: `BANG_CONG.CHOT`) | 4E |
+
+**Menu** (`frontend/src/config/menu.ts`, nhóm `don-tu`): Duyệt đơn · Đơn nghỉ · Tăng ca · Số dư nghỉ · Lịch nghỉ tuần · Chốt kỳ & tổng hợp · Báo cáo OT · Cấu hình nghỉ phép. Nhóm cá nhân: `ca-nhan.don` chuyển `san-sang`. Đồng thời đổi `moc` các mục ca / chấm công sang `M5`, lương `M6`, BH / thuế `M7` (thêm `'M7'` vào `MocTrienKhai`) – xem nợ kỹ thuật TIEN_DO.
+
+## 3. Wireframe
+
+### 3.1 Đơn của tôi (`/ca-nhan/don`)
+```text
+┌ Đơn của tôi ───────────────────────────────── [+ Gửi đơn nghỉ] [+ Đăng ký tăng ca] ┐
+│ ┌ Phép năm 2027 ───────┐ ┌ Phép tồn 2026 ──────┐ ┌ Nghỉ bù ──────────────────────┐ │
+│ │ Còn 9,5 / 13 ngày     │ │ 2 ngày · hết 31/03   │ │ 6 giờ còn · 4 giờ dự kiến     │ │
+│ │ Chờ duyệt 1           │ │                      │ │ 2 giờ hết hạn 15/02           │ │
+│ └───────────────────────┘ └──────────────────────┘ └───────────────────────────────┘ │
+│ [Đơn nghỉ] [Tăng ca] [Số dư & sổ bút toán]                                         │
+│ Loại           Từ – đến          Số ngày  Trạng thái        Gửi lúc      ⋯         │
+│ Phép năm       30/03 – 02/04     4        ● Chờ duyệt       25/03 09:12  Hủy        │
+│ Ốm đau         12/02 (sáng)      0,5      ● Đã duyệt        12/02 07:40  Bổ sung giấy│
+└─────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 3.2 Gửi đơn nghỉ
+```text
+┌ Gửi đơn nghỉ ──────────────────────────────────────────────────────────────┐
+│ (HR) Nhân viên   [Tìm NV…                     ]                            │
+│ Loại nghỉ        [Phép năm                  ▾]  Đơn vị: nửa ngày · trừ phép │
+│ Từ ngày [30/03/2027] [Cả ngày ▾]   Đến ngày [02/04/2027] [Cả ngày ▾]        │
+│ Lý do            [                                                       ]  │
+│ Giấy tờ          [Chọn tệp]  (không bắt buộc, bổ sung sau được)             │
+│ ┌ Xem trước ──────────────────────────────────────────────────────────────┐ │
+│ │ T2 30/03  1   tồn 2026      │ T5 02/04  1   phép 2027                  │ │
+│ │ T3 31/03  1   tồn 2026      │ T7 03/04  –   nghỉ tuần                  │ │
+│ │ T4 01/04  1   phép 2027     │                                          │ │
+│ │ Tổng 4 ngày · Còn lại sau đơn 5,5 · Duyệt: TBP                          │ │
+│ │ ⚠ W7005 Phép tồn 2026 hết hạn 31/03                                    │ │
+│ └─────────────────────────────────────────────────────────────────────────┘ │
+│                                                     [Hủy]  [Gửi đơn]       │
+└────────────────────────────────────────────────────────────────────────────┘
+```
+- Xem trước gọi `tinhSoNgayNghi` khi loại / ngày / buổi thay đổi (debounce 300 ms). `loi` của xem trước hiện ngay dưới khối, nút Gửi bị khóa.
+- Loại nghỉ bù: thay "buổi" bằng "Số giờ", xem trước liệt kê nguồn nghỉ bù và hạn.
+- Đơn hồi tố: trường Lý do chuyển bắt buộc, hiện W7002.
+
+### 3.3 Hộp duyệt (`/don-tu/duyet`)
+```text
+┌ Duyệt đơn ─────────────── [Nghỉ phép 5] [Tăng ca 3]   Bộ phận [Tất cả ▾]       ┐
+│ ☐  NV               Loại / thời gian            Số lượng  Cấp   Ghi chú        │
+│ ☐  Trần B (FO)      Phép năm 30/03–02/04        4 ngày    1     còn 9,5 → 5,5   │
+│ ☐  Lê C (FB)        OT 31/12 22:00–06:00        8 giờ     2     ⚠ 36/40 h tháng │
+│ ☐  Phạm D (HK)      Ốm đau 12/02 sáng           0,5       1     📎 giấy ốm     │
+│                                       [Từ chối…]  [Duyệt đã chọn (2)]          │
+└────────────────────────────────────────────────────────────────────────────────┘
+```
+- Bấm dòng ⇒ drawer tóm tắt (lịch sử, số dư, phân đoạn OT). Từ chối mở hộp thoại nhập lý do (Q7003).
+- Duyệt nhiều: kết quả từng dòng (✓ / mã lỗi) hiện tại chỗ, dòng thành công biến mất.
+
+### 3.4 Phiếu OT (TBP)
+```text
+┌ Lập phiếu tăng ca ─────────────────────────────────────────────────────────┐
+│ Nhân viên   [Lê C ×] [Ngô E ×] [+ thêm]           ☐ Làm lễ trong ca         │
+│ Ngày OT [31/12/2026]  Từ [22:00]  Đến [06:00]  (sang 01/01/2027)            │
+│ Hình thức bù  (•) Trả tiền  ( ) Nghỉ bù        Lý do [Tiệc tất niên      ]  │
+│ ┌ Xem trước – Lê C ───────────────────────────────────────────────────────┐ │
+│ │ 31/12 22:00–24:00  Ngày thường · đêm   2h × 210% … (*)                 │ │
+│ │ 01/01 00:00–06:00  Ngày lễ · đêm       6h × 390%                        │ │
+│ │ Tháng 12: 34 / 40 h ▓▓▓▓▓▓▓▓░  ·  Tháng 01: 6 / 40 h  ·  Năm: 150 / 200 │ │
+│ │ ⚠ W7001 ≥ 80% trần tháng – cần GM duyệt                                │ │
+│ └─────────────────────────────────────────────────────────────────────────┘ │
+│ (*) hệ số đêm ngày thường phụ thuộc đã có OT ban ngày cùng ngày                │
+│                                                        [Hủy] [Lập phiếu]   │
+└────────────────────────────────────────────────────────────────────────────┘
+```
+- Mỗi NV một khối xem trước (thu gọn được); NV lỗi tô đỏ, nút Lập phiếu khóa đến khi bỏ NV đó hoặc sửa giờ.
+- Thanh trần dùng màu trạng thái Fluent: < 80% trung tính, 80–100% cảnh báo.
+
+### 3.5 Chi tiết phiếu OT – xác nhận giờ
+Bảng phân đoạn (ngày lịch, loại ngày, đêm, giờ, hệ số, giờ × hệ số), dòng tổng. Nút **Xác nhận giờ** mở hộp thoại hai ô giờ thực tế (mặc định = giờ duyệt) và xem trước phân đoạn mới. Phiếu chọn nghỉ bù hiện "Sẽ cộng X giờ nghỉ bù, hạn …".
+
+### 3.6 Số dư NV & sổ bút toán
+Bảng: NV, bộ phận, định mức, đã dùng, chờ duyệt, còn lại, tồn năm trước (hạn), nghỉ bù còn / sắp hết. Bộ lọc nhanh "Sắp mất phép tồn" (tháng 2–3), "Nghỉ bù sắp hết hạn". Trang chi tiết: thẻ số dư + bảng bút toán (ngày, loại bút toán, quỹ, năm phép, số lượng ±, hạn, nguồn – liên kết đơn / phiếu, người tạo, ghi chú). Nút "Điều chỉnh" (HR) mở trang điều chỉnh có NV điền sẵn.
+
+### 3.7 Lịch nghỉ tuần (TBP)
+Lưới NV xoay ca × 14 ngày (cuộn tuần). Ô: "Làm" / "Nghỉ tuần" (quy ước: nhạt; khai báo: đậm) / "Lễ" (khóa). Bấm ô đổi trạng thái, nút **Lưu** gửi `khaiBaoNgayNghiTuan` theo NV. Ngày thuộc kỳ chốt bị khóa.
+
+### 3.8 Chốt kỳ & tổng hợp tháng
+```text
+┌ Kỳ đơn từ  [◀ 12/2026 ▶]   Trạng thái: ● Mở                              ┐
+│ Còn 2 đơn chờ duyệt · 3 phiếu OT chưa xác nhận giờ · 1 đơn thiếu giấy tờ │
+│                                    [Xuất Excel]  [Chốt kỳ]  (khóa nếu còn việc dở) │
+│ NV        Phép  Ốm  KL  ...  OT thường  OT nghỉ tuần  OT lễ  OT đêm  Bù quy đổi  Chênh │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+Các con số "việc dở" là liên kết sang danh sách đã lọc. Kỳ mở ⇒ nhãn "Tạm tính" trên bảng.
+
+### 3.9 Cấu hình nghỉ phép
+- Tab **Loại nghỉ**: bảng (mã, tên, nhóm, trả lương, đơn vị, giới hạn, cấp 2 >, trạng thái); thêm / sửa trang riêng; ngừng bằng hộp thoại (Q7006).
+- Tab **Ngày lễ**: chọn năm; bảng (ngày, thứ, tên, loại); W7008 hiện thành gợi ý "Thêm ngày nghỉ bù lễ T2 dd/MM" một chạm.
+- Tab **Định mức**: bảng chức danh × số ngày cơ bản (sửa tại chỗ, lưu từng dòng); NV ghi đè quản lý ở trang số dư NV.
+
+### 3.10 Dashboard
+- Thẻ cá nhân: "Phép còn", "Nghỉ bù còn", dòng phụ "x giờ hết hạn trước dd/MM" (W7006).
+- Hàng chờ duyệt: mục Nghỉ phép / Tăng ca với số lượng; mở `/don-tu/duyet?loai=…`.
+
+## 4. Badge trạng thái
+
+| Trạng thái | Nhãn vi | Màu (token Fluent) |
+|---|---|---|
+| `CHO_DUYET` | Chờ duyệt | Cảnh báo (vàng) |
+| `CHO_GM_DUYET` | Chờ GM duyệt | Cảnh báo đậm |
+| `DA_DUYET` | Đã duyệt | Thành công |
+| `TU_CHOI` | Từ chối | Nguy hiểm |
+| `DA_HUY` | Đã hủy | Trung tính |
+| Phiếu `DA_DUYET` + chưa xác nhận | Chờ xác nhận giờ | Thông tin (xanh) |
+| Kỳ `MO` / `DA_CHOT_CONG` / `DA_KHOA` | Mở / Đã chốt / Đã khóa lương | Thông tin / Thành công / Trung tính |
+
+## 5. Thành phần FE
+
+| Thành phần | Vai trò |
+|---|---|
+| `components/don-tu/FormDonNghi.vue` | Form gửi đơn (NV / đơn hộ), khối xem trước |
+| `components/don-tu/XemTruocDonNghi.vue` | Lưới ngày, phân bổ quỹ, cảnh báo |
+| `components/don-tu/FormPhieuOT.vue`, `XemTruocPhanDoan.vue`, `ThanhTranOT.vue` | Phiếu OT, phân đoạn, thanh trần |
+| `components/don-tu/BangPhanDoanOT.vue` | Bảng đoạn (dùng ở chi tiết, drawer, hộp thoại xác nhận) |
+| `components/don-tu/DrawerDon.vue` | Tóm tắt đơn / phiếu |
+| `components/don-tu/HopThoai{Duyet,TuChoi,Huy,RutNgan,XacNhanGio,ChotKy}.vue` | Hộp thoại thao tác |
+| `components/don-tu/TheSoDu.vue` | Thẻ số dư (Đơn của tôi, Dashboard, chi tiết NV) |
+| `components/don-tu/BangButToan.vue` | Sổ bút toán |
+| `components/don-tu/LuoiNghiTuan.vue` | Lưới khai báo ngày nghỉ tuần |
+| `composables/useDonTu.ts`, `useSoDuNghi.ts`, `usePhieuOT.ts` | Gọi GraphQL (Apollo), làm mới cache sau mutation |
+| `graphql/donTu/*.graphql` | Document; type sinh bằng codegen |
+
+Mỗi tệp ≤ 300 dòng, không `any`; dùng lại `WinButton`, `WinDialog`, `WinDrawer`, `WinDataTable`, `WinCursorPager`, `WinDatePicker`, `WinComboBox`, `WinBadge`, `WinInfoBar`, `WinFileUpload` hiện có. Chưa có ô chọn giờ ⇒ thêm `WinTimePicker` (24h, bước 15 phút) vào `components/ui` theo skill `win11-fluent-ui`.
+
+## 6. i18n & mã thông báo
+
+Khóa nhãn theo không gian `donTu.*`, `nghiPhep.*`, `tangCa.*`, `soDu.*`, `kyDonTu.*`, `loaiNghi.{MA}` (tên loại nghỉ seed), khai báo đủ **vi / en / fr**. Mã lỗi E7001–E7026 và W7001–W7008: [04 §8](04-thiet-ke-api.md#8-bảng-mã-lỗi). Bổ sung:
+
+| Mã | vi |
+|---|---|
+| N7001 | Đã gửi đơn nghỉ {loai} từ {tu} đến {den}. |
+| N7002 | Đã duyệt đơn. |
+| N7003 | Đã duyệt {n} đơn; {m} đơn không duyệt được. |
+| N7004 | Đã từ chối đơn. |
+| N7005 | Đã hủy đơn. |
+| N7006 | Đã rút ngắn đơn đến {ngay}. |
+| N7007 | Đã lập {n} phiếu tăng ca. |
+| N7008 | Đã xác nhận {gio} giờ tăng ca. |
+| N7009 | Đã chuyển phiếu sang nghỉ bù. |
+| N7010 | Đã lưu loại nghỉ {ma}. |
+| N7011 | Đã lưu ngày lễ {ngay}. |
+| N7012 | Đã chốt kỳ {thang}/{nam}. |
+| N7013 | Đã mở khóa kỳ {thang}/{nam}. |
+| N7014 | Đã điều chỉnh số dư {nv}. |
+| N7015 | Đã nhập số dư đầu kỳ cho {n} nhân viên. |
+| N7016 | Đã cấp phép năm {nam} cho {n} nhân viên. |
+| N7017 | Đã lưu định mức phép. |
+| N7018 | Đã lưu lịch nghỉ tuần. |
+| N7019 | Đã bổ sung giấy tờ. |
+| Q7001 | Gửi đơn này? Đơn có cảnh báo: {canhBao}. |
+| Q7002 | Hủy đơn {ma}? Số dư đã giữ sẽ được hoàn lại. |
+| Q7003 | Từ chối đơn của {nv}? Nhập lý do. |
+| Q7004 | Chốt kỳ {thang}/{nam}? Sau khi chốt không gửi, duyệt hay hủy đơn trong kỳ. |
+| Q7005 | Mở khóa kỳ {thang}/{nam}? Nhập lý do. |
+| Q7006 | Ngừng sử dụng loại nghỉ {ma}? Đơn đã gửi không bị ảnh hưởng. |
+| Q7007 | Xóa ngày lễ {ngay}? |
+| Q7008 | Rút ngắn đơn đến {ngay}? Ngày bỏ đi sẽ được hoàn số dư. |
+
+Bản en / fr soạn cùng lúc triển khai, kiểm bằng test i18n hiện có (đủ khóa cho 3 ngôn ngữ).
+
+## 7. Trạng thái rỗng / lỗi / tải
+- Rỗng: "Bạn chưa có đơn nào. Gửi đơn nghỉ đầu tiên." kèm nút; hộp duyệt rỗng: "Không còn đơn chờ bạn duyệt."
+- Đang tải: skeleton bảng / thẻ; xem trước hiện spinner nhỏ trong khối, không khóa cả form.
+- Lỗi mạng: thông báo E0xxx chung + nút thử lại. Lỗi nghiệp vụ hiện theo mã, không hiện `message` thô trừ `DU_LIEU_KHONG_HOP_LE`.
+- Xung đột `rowVersion`: thông báo "Đơn vừa được người khác xử lý", tự tải lại đơn.
+
+## 8. Khả năng tiếp cận & đáp ứng
+- Ô ngày / giờ có nhãn và định dạng theo locale; xem trước có `aria-live="polite"`.
+- Màu badge luôn kèm chữ; thanh trần có nhãn số.
+- < 640 px: bảng chuyển dạng thẻ; hộp duyệt chọn từng đơn, nút cố định đáy.

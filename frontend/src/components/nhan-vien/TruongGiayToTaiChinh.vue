@@ -18,8 +18,8 @@ const co = (t: TabHoSo) => props.tabs.includes(t)
     <WinTextBox
       v-model="form.soCCCD"
       label="Số CCCD"
-      inputmode="numeric"
-      :maxlength="14"
+      chi-so
+      :maxlength="12"
       :error="props.loi.soCCCD"
       hint="12 chữ số. Bắt buộc với công dân Việt Nam."
       autocomplete="off"
@@ -29,8 +29,8 @@ const co = (t: TabHoSo) => props.tabs.includes(t)
     <WinTextBox
       v-model="form.maSoThue"
       label="Mã số thuế cá nhân"
-      inputmode="numeric"
-      :maxlength="14"
+      chi-so
+      :maxlength="12"
       :error="props.loi.maSoThue"
       hint="10 hoặc 12 chữ số."
       autocomplete="off"
@@ -39,7 +39,7 @@ const co = (t: TabHoSo) => props.tabs.includes(t)
 
   <fieldset v-if="co('baoHiemThue')" class="grid gap-4 sm:grid-cols-2">
     <legend class="mb-2 text-sm font-semibold text-fg">Bảo hiểm – thuế</legend>
-    <WinTextBox v-model="form.maSoBHXH" label="Mã số BHXH" inputmode="numeric" :maxlength="12" :error="props.loi.maSoBHXH" hint="10 chữ số." />
+    <WinTextBox v-model="form.maSoBHXH" label="Mã số BHXH" chi-so :maxlength="10" :error="props.loi.maSoBHXH" hint="10 chữ số." />
     <WinDatePicker v-model="form.ngayThamGiaBHXH" label="Ngày tham gia BHXH" :error="props.loi.ngayThamGiaBHXH" />
     <WinTextBox v-model="form.noiKCBMa" label="Mã nơi KCB ban đầu" :maxlength="DO_DAI.noiKcbMa" :error="props.loi.noiKCBMa" />
     <WinTextBox v-model="form.noiKCBTen" label="Tên nơi KCB ban đầu" :maxlength="DO_DAI.chiTiet" :error="props.loi.noiKCBTen" />
@@ -62,7 +62,7 @@ const co = (t: TabHoSo) => props.tabs.includes(t)
     <WinTextBox
       v-model="form.soTaiKhoan"
       label="Số tài khoản"
-      inputmode="numeric"
+      chi-so
       :maxlength="DO_DAI.soTaiKhoan"
       :error="props.loi.soTaiKhoan"
       autocomplete="off"

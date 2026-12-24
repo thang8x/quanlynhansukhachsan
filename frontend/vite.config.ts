@@ -14,7 +14,8 @@ export default defineConfig(({ mode }) => {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },
     server: {
-      port: 5173,
+      // E2E chạy Vite riêng (VITE_PORT=5174) trỏ API E2E – không đụng API dev ở 5188.
+      port: Number(env.VITE_PORT) || 5173,
       strictPort: true,
       proxy: {
         '/graphql': { target: apiTarget, changeOrigin: true },

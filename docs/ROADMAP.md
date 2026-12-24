@@ -19,9 +19,10 @@
 flowchart LR
     M1[M1<br/>Khung dự án] --> M2[M2<br/>Hồ sơ NV & Bộ phận]
     M2 --> M3[M3<br/>Hợp đồng LĐ]
-    M3 --> M4[M4<br/>Ca xoay vòng, Chấm công,<br/>Nghỉ phép/bù, Tăng ca]
-    M4 --> M5[M5<br/>Tính lương]
-    M5 --> M6[M6<br/>Bảo hiểm & Thuế TNCN<br/>Hoàn thiện, go-live]
+    M3 --> M4[M4<br/>Nghỉ phép, Nghỉ bù<br/>& Tăng ca]
+    M4 --> M5[M5<br/>Ca xoay vòng<br/>& Chấm công]
+    M5 --> M6[M6<br/>Tính lương]
+    M6 --> M7[M7<br/>Bảo hiểm & Thuế TNCN<br/>Hoàn thiện, go-live]
 ```
 
 ---
@@ -87,11 +88,11 @@ flowchart LR
 
 ---
 
-## Mô hình dữ liệu cốt lõi (M2–M6) — ✅ dựng trước 2026-12-17
-- [x] Toàn bộ entity, khóa ngoại, ràng buộc cho các phân hệ M2–M5 (35 bảng nghiệp vụ) – migration `ThemMoHinhDuLieuCotLoi`, script `/database/init_schema.sql` + `schema.sql`; thiết kế chi tiết tại [THIET_KE_CSDL.md](THIET_KE_CSDL.md).
+## Mô hình dữ liệu cốt lõi (M2–M7) — ✅ dựng trước 2026-12-17
+- [x] Toàn bộ entity, khóa ngoại, ràng buộc cho các phân hệ M2–M6 (35 bảng nghiệp vụ) – migration `ThemMoHinhDuLieuCotLoi`, script `/database/init_schema.sql` + `schema.sql`; thiết kế chi tiết tại [THIET_KE_CSDL.md](THIET_KE_CSDL.md).
 - [x] Tài khoản & phân quyền động, danh mục dùng chung – migration `ThemTaiKhoanVaDanhMuc`: đổi tên bảng Identity sang tiếng Việt (`NguoiDung`, `VaiTro`, `NguoiDungVaiTro`…), `Quyen` + `VaiTroQuyen` (ma trận mặc định PRD §2), `NhatKyDangNhap`, `LoaiDanhMuc` + `DanhMuc` (138 mục seed); NV thêm dân tộc, tôn giáo, quốc tịch, học vấn, hôn nhân, quê quán.
 - [x] Quyết định nhân sự, BHXH, thuế TNCN, hồ sơ kê khai – migration `ThemQuyetDinhBaoHiemThue` (12 bảng: `ChucVu`, `QuyetDinhNhanSu`, `QuyetDinhPhuCap`, `BoNhiemChucVu`, `HoSoKeKhai`, `BienDongBaoHiem`, `BangDongBaoHiem`, `BangDongBaoHiemChiTiet`, `HoSoHuongCheDo`, `HoSoThueNam`, `QuyetToanThueChiTiet`, `ChungTuKhauTruThue`); 7 quyền mới (Id 38–44); NV đổi `SoSoBHXH` → `MaSoBHXH` + thông tin BH/cư trú/công đoàn.
-- Cột **DB** trong bảng lát cắt của M2–M6 đã có sẵn mô hình; mỗi lát cắt vẫn làm tiếp GraphQL → UI → seed và chỉ bổ sung migration khi cần điều chỉnh.
+- Cột **DB** trong bảng lát cắt của M2–M7 đã có sẵn mô hình; mỗi lát cắt vẫn làm tiếp GraphQL → UI → seed và chỉ bổ sung migration khi cần điều chỉnh.
 
 ---
 
@@ -120,92 +121,122 @@ flowchart LR
 ---
 
 ## M3 – Hợp đồng lao động
-**Mục tiêu**: Quản lý vòng đời hợp đồng và lịch sử lương – nền tảng dữ liệu cho tính lương.
+**Mục tiêu**: Quản lý vòng đời hợp đồng (lập → GM duyệt → in trình ký theo mẫu → xác nhận đã ký → hiệu lực) và lịch sử lương – nền tảng dữ liệu cho tính lương.
+**Thiết kế chi tiết**: [`docs/module-3/`](module-3/README.md) (cập nhật 2026-12-21 theo PRD v0.6; 2026-12-23 theo PRD v0.7 – lương thỏa thuận = lương cơ bản + lương hiệu quả, đề xuất tăng lương; 2026-12-23 theo PRD v0.8 – 3C bản cơ bản, bản scan tạm hoãn). **Quy tắc UI**: thêm / sửa = trang riêng; drawer chỉ xem tóm tắt; xóa / hủy / duyệt = hộp thoại.
 
-| Lát cắt dọc | DB | GraphQL | UI |
-|---|---|---|---|
-| 3.1 Danh mục phụ cấp | `LoaiPhuCap` (cờ chịu thuế/tính BH) | CRUD | Danh mục |
-| 3.2 Hợp đồng | `HopDong`, `HopDongPhuCap` | `taoHopDongLaoDong`, `kichHoatHopDong`, `chamDutHopDong`, `danhSachHopDong` | Form HĐ, tab HĐ trong hồ sơ NV |
-| 3.3 Phụ lục | `PhuLucHopDong` | `taoPhuLucHopDong`, `luongApDungTheoNgay` | Lịch sử thay đổi lương |
-| 3.4 Quy tắc & cảnh báo | Validation 1 HĐ hiệu lực, giới hạn 2 lần HĐ xác định thời hạn | `hopDongSapHetHan` | Dashboard HĐ sắp hết hạn / hết thử việc |
-| 3.5 In hợp đồng | – | – | Xuất HĐ theo mẫu (PDF/Word) |
-| 3.6 Dashboard | – | Nối `canhBaoHopDong` (HĐ ≤ 30 ngày, thử việc sắp hết, HĐ quá hạn) | Khối Cảnh báo hợp đồng dùng dữ liệu thật |
-| 3.7 Quyết định → lương & BHXH | `QuyetDinhPhuCap`, `PhuLucHopDong.QuyetDinhId`, `BienDongBaoHiem` | `apDungQuyetDinh` mở rộng: sinh phụ lục + `HopDongPhuCap` (miễn nhiệm cắt phụ cấp chức vụ); tự sinh biến động BHXH **tăng mới** (kích hoạt HĐ), **điều chỉnh** (đổi lương đóng BH/chức danh), **giảm** (chấm dứt HĐ) | Xem phụ lục/phụ cấp sinh từ quyết định; danh sách biến động BHXH chờ kê khai |
+| Lát cắt dọc | Đợt | DB | GraphQL | UI |
+|---|---|---|---|---|
+| 3.1 Nền tảng | 3A | `LoaiPhuCap` (cờ chịu thuế/tính BH), `ThongTinDonVi`, `LuongToiThieuVung`, `NguoiKyDaiDien`, tham số `HD_*`, quyền `HOP_DONG.DUYET`, `MAU_VAN_BAN.QUAN_LY`, `HOP_DONG.XEM_LUONG` | CRUD phụ cấp, người ký, đơn vị | Trang cấu hình hợp đồng |
+| 3.2 Hợp đồng & duyệt | 3B | `HopDong` (trạng thái mở rộng `ChoDuyet/ChoKy/DaKy/DaHuy`, `LuongHieuQua`), `HopDongPhuCap`, `LichSuXuLyHopDong` | `taoHopDongLaoDong`, `trinhDuyetHopDong`, `duyetHopDong`, `traLaiHopDong`, `thuHoiHopDong`, `huyHopDong`, `danhSachHopDong`, `goiYHopDong` | Danh sách + drawer tóm tắt, trang lập/sửa, chi tiết, tab HĐ hồ sơ NV, HĐ của tôi |
+| 3.3 Mẫu văn bản & in trình ký *(🟨 bản cơ bản xong 2026-12-23 – BE + FE, test BE 422/422, FE 127/127; chưa: scan (hoãn), xem trước, nhập HĐ đã ký, E2E)* | 3C | `MauVanBan`, `MauVanBanPhienBan`, `LichSuInVanBan`; ~~bản scan~~ (tạm hoãn) | `taiLenMauVanBan`, ~~`xemTruocMauVanBan`~~ (chưa), `truongTronMauVanBan`, `thongTinIn`, `inTrinhKyHopDong`, `xacNhanDaKyHopDong`, `kichHoatHopDong` | Tab "Mẫu văn bản" trong Cấu hình hợp đồng (trường trộn, phiên bản), trang in trình ký (.docx/.pdf), dialog xác nhận đã ký / kích hoạt |
+| 3.4 Phụ lục, lương áp dụng & quyết định *(✅ xong 2026-12-23 – BE + FE, migration `MoRongPhuLucHopDong` đã áp DB dev, test BE 443/443, FE 141/141; điểm lệch đã duyệt – PRD v0.10; chưa: E2E)* | 3D | `PhuLucHopDong` (trạng thái; ~~scan~~ hoãn), `PhuLucPhuCapDeXuat`, `vw_LuongApDung`; `QuyetDinhPhuCap`, `PhuLucHopDong.QuyetDinhId` | `taoPhuLucHopDong` (+ quy trình như HĐ), `luongApDungTheoNgay`, `luongApDungTheoKhoang`; `apDungQuyetDinh` mở rộng: QĐ thay đổi lương / bổ nhiệm / miễn nhiệm (cắt phụ cấp chức vụ) sinh phụ lục `ChoKy`; QĐ thôi việc chấm dứt HĐ; tiếp nhận sinh HĐ thử việc nháp | Trang lập phụ lục, dòng thời gian lương & phụ lục |
+| 3.5 Job, cảnh báo, BHXH | 3E | – *(v0.11: bỏ `vw_HopDongSapHetHan`; index chống trùng biến động BH tùy chọn)* | Job kích hoạt / hết hạn; ~~`hopDongSapHetHan`~~ ⇒ `xuatDanhSachHopDong`; nối `canhBaoHopDong` (HĐ ≤ 30 ngày, thử việc sắp hết, HĐ quá hạn); biến động BHXH **tăng mới** (kích hoạt HĐ), **điều chỉnh** (đổi lương đóng BH/chức danh), **giảm** (áp dụng QĐ thôi việc – v0.11) | Khối Cảnh báo hợp đồng dữ liệu thật; danh sách HĐ sắp hết hạn |
+| 3.6 Dữ liệu mẫu & nghiệm thu | 3F | Seed NV + HĐ mẫu (cờ `Seed:DuLieuMau`, chỉ Development / E2E), 4 mẫu .docx chuẩn, DB `HotelHR_E2E` | – | E2E Playwright, UAT |
+| 3.7 Đề xuất tăng lương *(2026-12-23 – chờ phân tích, PRD §4.8, §11.2 #20)* | sau 3D | Hệ số hiệu quả tháng, đề xuất tăng lương (TBD) | Đề xuất → QĐ `ThayDoiLuong` → phụ lục (TBD) | TBD |
 
-**Kiểm thử trọng tâm**: `luongApDungTheoNgay` trả đúng lương khi có nhiều phụ lục; chuyển thử việc → chính thức cập nhật trạng thái NV; quyết định bổ nhiệm có phụ cấp → phụ lục + biến động BHXH đúng tháng hiệu lực; miễn nhiệm đóng nhiệm kỳ và cắt phụ cấp.
+**Kiểm thử trọng tâm**: `luongApDungTheoNgay` trả đúng lương khi có nhiều phụ lục (coalesce từng trường); chuyển thử việc → chính thức cập nhật trạng thái NV; quy tắc 2 lần XĐTH / 36 tháng / 85% / lương tối thiểu vùng; trộn mẫu .docx (run Word bị tách, bảng lặp phụ cấp, số tiền bằng chữ); in lại ghi lịch sử & mã tra cứu; quyết định bổ nhiệm có phụ cấp → phụ lục + biến động BHXH đúng tháng hiệu lực; miễn nhiệm đóng nhiệm kỳ và cắt phụ cấp; TBP không thấy lương.
 
-**Deliverable**: 100% NV mẫu có HĐ hiệu lực; tra cứu được lương áp dụng tại một ngày bất kỳ.
+**Deliverable**: 100% NV mẫu có HĐ hiệu lực; in trình ký HĐ & phụ lục từ mẫu Word; tra cứu được lương áp dụng tại một ngày bất kỳ.
 
 ---
 
-## M4 – Ca xoay vòng, Chấm công, Nghỉ phép/bù & Tăng ca
-**Mục tiêu**: Vận hành lịch 24/7 và có **bảng công tháng đã chốt** làm đầu vào cho lương. Đây là milestone lớn nhất – chia 3 đợt.
+## Đánh số lại mốc (2026-12-23, PRD v0.12 §11.1 #27)
+Nghỉ phép, nghỉ bù & tăng ca tách khỏi mốc Ca & Chấm công và làm **trước**. Mốc M4 tự đủ: tự quản lý ngày lễ, dùng lịch quy ước, có chốt kỳ đơn từ. Ca & Chấm công cắm vào sau qua giao diện nguồn lịch / giờ thực tế.
 
-### Đợt 4A – Ca & Phân ca
+| Cũ | Mới | Nội dung |
+|---|---|---|
+| M4 – đợt 4C (nghỉ phép, OT, nghỉ bù) | **M4** | Nghỉ phép, Nghỉ bù & Tăng ca |
+| M4 – đợt 4A, 4B và phần bảng công / chốt công của 4C | **M5** | Ca xoay vòng & Chấm công |
+| M5 | **M6** | Tính lương |
+| M6 | **M7** | Bảo hiểm & Thuế TNCN, Hoàn thiện (go-live) |
+
+> Nợ kỹ thuật: mã nguồn còn ghi mốc cũ (`frontend/src/config/menu.ts` – `moc`, chú thích `TODO(M4/M5/M6)` ở BE / FE). Đồng bộ dần khi triển khai từng mốc ([`module-4/TIEN_DO.md`](module-4/TIEN_DO.md)).
+
+---
+
+## M4 – Nghỉ phép, Nghỉ bù & Tăng ca
+**Mục tiêu**: NV gửi đơn nghỉ, TBP lập phiếu OT, duyệt 1–2 cấp. Quỹ phép năm và quỹ nghỉ bù quản lý bằng sổ bút toán, có cấp phép, chuyển năm và hết hạn tự động. Giờ OT được phân đoạn theo loại ngày / đêm, có hệ số snapshot. Cuối tháng chốt kỳ đơn từ và xuất tổng hợp cho Kế toán.
+**Thiết kế chi tiết**: [`docs/module-4/`](module-4/README.md) (PRD v0.12 §6; phân tích [khai-quat-chuc-nang-dot-4c.md](module-4/analyze/khai-quat-chuc-nang-dot-4c.md) – chấp nhận theo đề xuất BA, mục ⚖️ chờ pháp chế). **Trạng thái**: ⏳ chờ duyệt thiết kế (G3 / G4) – chưa code.
+
+| Lát cắt dọc | Đợt | DB | GraphQL | UI |
+|---|---|---|---|---|
+| 4.1 Nền tảng | 4A | `LoaiNghiPhep` (+ seed), `NgayLe.TheoLuat`, định mức phép (`ChucDanh.SoNgayPhepNamCoBan`, `NhanVien.SoNgayPhepNamRieng`), tham số `PHEP_*` / `OT_*` / `NGHI_BU_*` / `DON_*`, quyền `PHEP.QUAN_LY`, HR có `DON.TAO` toàn KS | `danhSachLoaiNghi`, `taoLoaiNghi`, `capNhatLoaiNghi`, `ngungLoaiNghi`, `danhSachNgayLe`, `taoNgayLe`, `capNhatNgayLe`, `xoaNgayLe`, `capNhatDinhMucPhep`; dịch vụ **lịch quy ước** (`ILichLamViecNguon`) | Cấu hình nghỉ phép (loại nghỉ, ngày lễ, tham số) |
+| 4.2 Quỹ phép & số dư | 4B | `SoDuNghi` (index chống trùng job) | Engine bút toán; job cấp phép 01/01 + tích lũy tháng năm đầu, job hủy phép tồn 01/04; `capPhepNam`, `dieuChinhSoDuNghi`, `nhapSoDuDauKy`, `soDuNghiCuaToi`, `soDuNghiNhanVien`, `danhSachSoDuNghi`, `soButToanNghi` | Số dư của tôi, danh sách số dư NV, sổ bút toán, import đầu kỳ; thẻ số dư trên Dashboard |
+| 4.3 Đơn nghỉ & duyệt | 4C | `DonNghiPhep` (+ `LoaiNghiPhepId`, buổi bắt đầu / kết thúc), `DonNghiPhepNgay`, `DonTu.NguoiLapId`, `DonTu.TaiLieuId` | `tinhSoNgayNghi`, `guiDonNghiPhep` (gồm đơn hộ), `duyetDon`, `tuChoiDon`, `huyDon`, `danhSachDonNghi`, `chiTietDonNghi`, `donCuaToi`, `donChoDuyet`; tín hiệu tạm dừng BHXH | Đơn của tôi, form gửi đơn, hộp duyệt; khối Hàng chờ `NghiPhep` |
+| 4.4 Tăng ca | 4D | `PhieuOT` (+ giờ thực tế, `GioCongNhan`), `PhieuOTPhanDoan` | Engine phân đoạn 00:00 / 22:00 / 06:00 + hệ số; trần ngày / tháng / năm; `xemTruocPhieuOT`, `taoPhieuOT`, `xacNhanGioOT`, `danhSachPhieuOT`, `chiTietPhieuOT`, `tongHopGioOT` | Form phiếu OT có xem trước phân đoạn, danh sách, báo cáo giờ OT; khối Hàng chờ `TangCa` |
+| 4.5 Nghỉ bù & chốt kỳ | 4E | Bút toán quỹ nghỉ bù (giờ, hạn), `KyLuong` dùng cho chốt kỳ đơn từ | `quyDoiOTSangNghiBu`, nghỉ bù làm lễ / lễ trùng ngày OFF (job), trừ FIFO, job hết hạn ⇒ chuyển tiền; hook QĐ thôi việc; `chotKyDonTu`, `moKhoaKyDonTu`, `trangThaiKyDonTu`, `tongHopNghiVaOTThang` (+ xuất Excel) | Quỹ nghỉ bù theo hạn, màn chốt kỳ, tổng hợp tháng |
+| 4.6 Dữ liệu mẫu & nghiệm thu | 4F | Seed loại nghỉ, ngày lễ 2026–2027, số dư / đơn / phiếu mẫu cho NV `DEMO` | – | E2E Playwright, UAT |
+
+**Kiểm thử trọng tâm**: phép năm đầu tích lũy theo tháng và làm tròn; thâm niên +1 ngày / 5 năm; đơn vắt qua 31/03 trừ hai năm phép; job 01/01, 01/04 chạy lặp không trùng; OT ca 22:00 31/12 → 06:00 01/01 tách đoạn đúng hệ số; trần 40h / 200h / ngày; nghỉ bù FIFO, hết hạn; hủy đơn hoàn số dư; kỳ đã chốt chặn thao tác; không tự duyệt; TBP chỉ thấy bộ phận mình.
+
+**Deliverable**: 1 tháng dữ liệu mẫu (đơn nghỉ, phiếu OT, nghỉ bù) → tổng hợp tháng khớp tính tay; số dư phép NV mẫu khớp bảng tính của HR.
+
+---
+
+## M5 – Ca xoay vòng & Chấm công
+**Mục tiêu**: Vận hành lịch 24/7 và có **bảng công tháng đã chốt** làm đầu vào cho lương. Thay lịch quy ước của M4 bằng lịch phân ca thật và đối chiếu giờ OT với giờ quét.
+**Phụ thuộc M4**: dùng `NgayLe`, `ILichLamViecNguon`, quỹ phép / đơn nghỉ / phiếu OT đã duyệt; chốt bảng công dùng chung cờ chốt kỳ của M4.
+
+### Đợt 5A – Ca & Phân ca
 | Lát cắt dọc | DB | GraphQL | UI |
 |---|---|---|---|
 | Định nghĩa ca | `Ca`, `CaDoanGio` (ca gãy, qua đêm) | `danhSachCa`, `taoCa` | Danh mục ca, preview timeline 24h |
 | Mẫu xoay vòng & kíp | `MauXoayVong`, `MauXoayVongChiTiet`, `Kip` | `danhSachMauXoayVong`, `taoMauXoayVong`, `ganKipNhanVien` | Trình soạn mẫu (kéo thả ô ca theo chu kỳ) |
-| Ngày lễ & định biên | `NgayLe`, `DinhBien` | `danhSachNgayLe`, `taoNgayLe`, `kiemTraDinhBien` | Lịch ngày lễ, cấu hình định biên |
-| Lịch làm việc | `LichLamViec` | `sinhLichTheoMau`, `phanCaNhanVien`, `congBoLich`, `lichLamViecBoPhan`, `lichCuaToi`; tự sinh lịch hành chính (ca HC T2–T6) cho nhóm **BO** | **Calendar dạng lưới NV × ngày**, cảnh báo ràng buộc (12h nghỉ, trùng ca, thiếu định biên) |
-| Đổi ca | `DonTu` (loại đổi ca) | `deNghiDoiCa`, `duyetDoiCa` | Luồng đổi/nhận ca |
+| Định biên | `DinhBien` | `kiemTraDinhBien` | Cấu hình định biên *(ngày lễ đã có ở M4)* |
+| Lịch làm việc | `LichLamViec` | `sinhLichTheoMau`, `phanCaNhanVien`, `congBoLich`, `lichLamViecBoPhan`, `lichCuaToi`; tự sinh lịch hành chính (ca HC T2–T6) cho nhóm **BO**; triển khai `ILichLamViecNguon` theo lịch đã công bố | **Calendar dạng lưới NV × ngày**, cảnh báo ràng buộc (12h nghỉ, trùng ca, thiếu định biên, trùng đơn nghỉ đã duyệt) |
+| Đổi ca | `DonTu` (loại đổi ca) | `deNghiDoiCa`, `duyetDoiCa` | Luồng đổi / nhận ca |
 
-### Đợt 4B – Chấm công
+### Đợt 5B – Chấm công
 | Lát cắt dọc | DB | GraphQL | UI |
 |---|---|---|---|
 | Log chấm công | `LogChamCong`, `LichSuImport` | `importLogChamCong` | Tải file mẫu, upload **Excel (.xlsx)**, báo cáo dòng lỗi (PRD §5.5) |
-| Engine ghép ca | `NgayCong` | `bangChamCongNgay`, `congCuaToi` | Bảng chấm công ngày, tô màu trạng thái |
+| Engine ghép ca | `NgayCong` | `bangChamCongNgay`, `congCuaToi`; đối chiếu giờ OT công nhận của M4 với giờ quét | Bảng chấm công ngày, tô màu trạng thái |
 | Chấm công thủ công & giải trình | Audit | `nhapChamCongThuCong`, đơn giải trình | Form sửa công có lý do |
 
-### Đợt 4C – Nghỉ phép, OT, Nghỉ bù & Chốt công
+### Đợt 5C – Bảng công & chốt
 | Lát cắt dọc | DB | GraphQL | UI |
 |---|---|---|---|
-| Đơn từ & duyệt | `DonTu`, `LichSuDuyet` | `guiDonNghiPhep`, `duyetDon`, `tuChoiDon`, `huyDon`, `donChoDuyet` | Hộp đơn chờ duyệt (mobile-friendly) |
-| Tạm dừng BHXH theo đơn nghỉ | `BienDongBaoHiem` (nguồn `DonTuId`) | Duyệt đơn thai sản / không lương ≥ 14 ngày / ốm ≥ 14 ngày → sinh biến động **tạm dừng**; đi làm lại → **tăng lại** (PRD §7.5) | Cảnh báo trong hộp duyệt đơn |
-| Quỹ phép | `SoDuNghi` (bút toán) | `capPhepNam` (job đầu năm), job **01/04 hủy phép tồn** năm trước (không quy đổi tiền), `soDuNghiCuaToi`, `soDuNghiNhanVien` | Số dư phép/bù |
-| Tăng ca | `PhieuOT` | `taoPhieuOT`, `danhSachPhieuOT`, kiểm tra trần 40h/200h | Phiếu OT, báo cáo giờ OT |
-| Nghỉ bù | Bút toán quỹ nghỉ bù + hạn dùng | `quyDoiOTSangNghiBu` | Chọn trả tiền / nghỉ bù |
-| Bảng công & chốt | `KyLuong`, `BangCong` | `taoKyLuong`, `danhSachKyLuong`, `bangCongThang`, `xacNhanBangCongBoPhan`, `chotBangCong`, `moKhoaBangCong` | Bảng công tháng, nút xác nhận/chốt |
-| Dashboard | – | Nối `hangChoDuyet` (đơn nghỉ, OT, đổi ca, giải trình, bảng công chờ xác nhận) + số dư phép cho thẻ cá nhân | Khối Hàng chờ duyệt có thao tác duyệt nhanh |
+| Bảng công & chốt | `KyLuong`, `BangCong` | `taoKyLuong`, `danhSachKyLuong`, `bangCongThang` (gộp nghỉ / OT từ M4), `xacNhanBangCongBoPhan`, `chotBangCong`, `moKhoaBangCong` | Bảng công tháng, nút xác nhận / chốt |
+| Dashboard | – | Bổ sung `hangChoDuyet`: đổi ca, giải trình, bảng công chờ xác nhận | Khối Hàng chờ duyệt |
 
-**Kiểm thử trọng tâm**: ca qua đêm, ca gãy, OT ngày OFF/ngày lễ/ban đêm, phép tỷ lệ năm đầu, thâm niên +1 ngày/5 năm, nghỉ bù hết hạn.
+**Kiểm thử trọng tâm**: ca qua đêm, ca gãy, OT ngày OFF thực tế theo lịch, chuyển nguồn lịch từ quy ước sang lịch phân ca không đổi số dư đã trừ.
 
 **Deliverable**: Chạy thử 1 tháng dữ liệu mẫu cho Lễ tân (3 ca 4 kíp) & Bếp (ca gãy) → bảng công chốt khớp tính tay.
 
 ---
 
-## M5 – Tính lương
+## M6 – Tính lương
 **Mục tiêu**: Tính lương tự động, chính xác, có kiểm soát.
 
 | Lát cắt dọc | DB | GraphQL | UI |
 |---|---|---|---|
 | Cấu hình lương | `KhoanLuong`, `BieuThueTNCN`, tham số BH/giảm trừ (theo ngày hiệu lực) | `thamSoHeThong`, `bieuThueTNCN`, `capNhatThamSo`, `capNhatBieuThue` | Màn hình cấu hình |
 | Biến động | `BienDongLuong` (thưởng, phạt, tạm ứng, SVC) | `nhapBienDongLuong` (import Excel) | Nhập/Import |
-| Engine tính lương | `BangLuong`, `BangLuongChiTiet`, `KhoanLuongDong` (snapshot tham số) | `tinhLuongThang`, `bangLuong`: ngày công chuẩn theo nhóm lao động, service charge chỉ cho Xoay ca FO/F&B/An ninh/HK, phụ cấp ăn uống cộng vào lương (PRD §7.2) | Bảng lương nháp, xem chi tiết từng khoản |
+| Engine tính lương | `BangLuong`, `BangLuongChiTiet`, `KhoanLuongDong` (snapshot tham số) | `tinhLuongThang`, `bangLuong`: ngày công chuẩn theo nhóm lao động, service charge chỉ cho Xoay ca FO/F&B/An ninh/HK, phụ cấp ăn uống cộng vào lương (PRD §7.2); tiền OT từ phân đoạn OT của M4 (gồm phần chênh khi nghỉ bù) | Bảng lương nháp, xem chi tiết từng khoản |
 | Duyệt & khóa | Trạng thái, truy thu/truy lĩnh kỳ sau | `duyetBangLuong`, `khoaBangLuong`; nối "bảng lương chờ duyệt" vào `hangChoDuyet` của Dashboard | Luồng duyệt Kế toán → GM |
 | Đầu ra | – | `phieuLuongCuaToi`, `xuatFileChiTra`, `baoCaoQuyLuong` | Phiếu lương (PDF), file ngân hàng, báo cáo quỹ lương/OT/BH/thuế |
-| Lương cuối khi nghỉ việc | Thanh toán phép năm chưa nghỉ (gồm phép tồn còn hạn) + nghỉ bù chưa dùng | Tích hợp vào `tinhLuongThang` | – |
+| Lương cuối khi nghỉ việc | Thanh toán phép năm chưa nghỉ (gồm phép tồn còn hạn) + nghỉ bù chưa dùng (bút toán `ThanhToanNghiViec` của M4) | Tích hợp vào `tinhLuongThang` | – |
 | Thuế theo hồ sơ NV | Tình trạng cư trú, cam kết 08, đoàn phí (đoàn viên) | Engine: không cư trú 20% toàn phần; HĐ < 3 tháng khấu trừ 10% trừ khi có cam kết 08; khấu trừ đoàn phí khi bật cấu hình (PRD §7.2) | – |
 
 **Deliverable**: Bảng lương tháng dữ liệu mẫu khớp tính tay của Kế toán (≥ 20 tình huống).
 
 ---
 
-## M6 – Bảo hiểm & Thuế TNCN, Hoàn thiện (go-live)
+## M7 – Bảo hiểm & Thuế TNCN, Hoàn thiện (go-live)
 **Mục tiêu**: Hoàn thành nghĩa vụ kê khai với cơ quan nhà nước (BHXH, thuế, lao động) từ dữ liệu lương đã khóa – **điều kiện go-live**; hoàn thiện hệ thống. Chỉ bắt đầu sau khi HR/Kế toán xác nhận **mẫu biểu hiện hành** (PRD §11.2 câu 5).
 
 | Lát cắt dọc | DB | GraphQL | UI |
 |---|---|---|---|
-| 6.1 Tham số BH & mẫu xuất file | `ThamSoHeThong`: tỷ lệ chi tiết phần DN, KPCĐ, đoàn phí (bật/tắt), kỳ kê khai thuế, thuế suất không cư trú, ngưỡng khấu trừ 10%; bảng ánh xạ mã phương án & cột mẫu Excel | `thamSoHeThong`, `capNhatThamSo` | Màn hình cấu hình BH/thuế, quản lý mẫu Excel |
-| 6.2 Hồ sơ kê khai (khung chung) | `HoSoKeKhai` | `danhSachHoSoKeKhai`, `lapHoSoKeKhai`, `chotHoSoKeKhai`, `xuatFileKeKhai`, `ghiNhanNopHoSo`, `ghiNhanKetQuaHoSo`, `lapHoSoBoSung` | Danh sách hồ sơ theo loại/kỳ, vòng đời, đính kèm file nộp/kết quả |
-| 6.3 Biến động BHXH & D02-LT | `BienDongBaoHiem` | `bienDongBaoHiemChoKeKhai`, `taoBienDongBaoHiem` (truy thu/thoái thu thủ công); xuất TK1-TS từ hồ sơ NV, D02-LT | Rà soát biến động, gom vào hồ sơ, cảnh báo biến động chưa kê khai trên Dashboard |
-| 6.4 Danh sách đóng BH & đối chiếu C12 | `BangDongBaoHiem`, `BangDongBaoHiemChiTiet` | `lapBangDongBaoHiem` (sau khóa lương), `bangDongBaoHiem`, `doiChieuC12` | Bảng đóng BH tháng theo quỹ, nhập số đã nộp/C12, chênh lệch |
-| 6.5 Hưởng chế độ BHXH (01B-HSB) | `HoSoHuongCheDo` | `taoHoSoHuongCheDo`, `hoSoHuongCheDo`, `ghiNhanChiTraCheDo` | Danh sách đề nghị theo đợt, theo dõi tiền được duyệt/đã chi NLĐ |
-| 6.6 Tờ khai khấu trừ thuế 05/KK | `HoSoKeKhai` (snapshot chỉ tiêu) | `toKhaiKhauTruThue(nam, thang, quy)` | Tờ khai tháng/quý, tờ khai bổ sung |
-| 6.7 Quyết toán thuế năm | `HoSoThueNam`, `QuyetToanThueChiTiet` | `capNhatHoSoThueNam` (ủy quyền, cam kết 08), `lapQuyetToanThue`, `quyetToanThueNam`; chênh lệch → khoản `TRUY_THU_THUE`/`HOAN_THUE` kỳ lương sau | Bảng kê 05-1/05-2/05-3, nhắc hạn 31/03 |
-| 6.8 Đăng ký NPT & chứng từ khấu trừ | `NguoiPhuThuoc` (trạng thái đăng ký), `ChungTuKhauTruThue` | `dangKyNguoiPhuThuoc` (lô 07/ĐK-NPT), `phatHanhChungTuKhauTru`, `huyChungTuKhauTru`, `chungTuKhauTruCuaToi` | Lô đăng ký NPT, phát hành/in chứng từ; NV xem chứng từ của mình |
-| 6.9 Báo cáo lao động 6 tháng/năm | `HoSoKeKhai` | `baoCaoTinhHinhLaoDong(nam, ky)` | Báo cáo tăng/giảm, cơ cấu lao động; lưu bản đã nộp |
-| 6.10 Self-service | – | `quaTrinhDongBaoHiemCuaToi`, `quyetDinhCuaToi` | NV xem quá trình đóng BH, quyết định, chứng từ thuế |
+| 7.1 Tham số BH & mẫu xuất file | `ThamSoHeThong`: tỷ lệ chi tiết phần DN, KPCĐ, đoàn phí (bật/tắt), kỳ kê khai thuế, thuế suất không cư trú, ngưỡng khấu trừ 10%; bảng ánh xạ mã phương án & cột mẫu Excel | `thamSoHeThong`, `capNhatThamSo` | Màn hình cấu hình BH/thuế, quản lý mẫu Excel |
+| 7.2 Hồ sơ kê khai (khung chung) | `HoSoKeKhai` | `danhSachHoSoKeKhai`, `lapHoSoKeKhai`, `chotHoSoKeKhai`, `xuatFileKeKhai`, `ghiNhanNopHoSo`, `ghiNhanKetQuaHoSo`, `lapHoSoBoSung` | Danh sách hồ sơ theo loại/kỳ, vòng đời, đính kèm file nộp/kết quả |
+| 7.3 Biến động BHXH & D02-LT | `BienDongBaoHiem` | `bienDongBaoHiemChoKeKhai`, `taoBienDongBaoHiem` (truy thu/thoái thu thủ công); xuất TK1-TS từ hồ sơ NV, D02-LT; biến động tạm dừng / tăng lại từ tín hiệu đơn nghỉ của M4 | Rà soát biến động, gom vào hồ sơ, cảnh báo biến động chưa kê khai trên Dashboard |
+| 7.4 Danh sách đóng BH & đối chiếu C12 | `BangDongBaoHiem`, `BangDongBaoHiemChiTiet` | `lapBangDongBaoHiem` (sau khóa lương), `bangDongBaoHiem`, `doiChieuC12` | Bảng đóng BH tháng theo quỹ, nhập số đã nộp/C12, chênh lệch |
+| 7.5 Hưởng chế độ BHXH (01B-HSB) | `HoSoHuongCheDo` | `taoHoSoHuongCheDo`, `hoSoHuongCheDo`, `ghiNhanChiTraCheDo` | Danh sách đề nghị theo đợt, theo dõi tiền được duyệt/đã chi NLĐ |
+| 7.6 Tờ khai khấu trừ thuế 05/KK | `HoSoKeKhai` (snapshot chỉ tiêu) | `toKhaiKhauTruThue(nam, thang, quy)` | Tờ khai tháng/quý, tờ khai bổ sung |
+| 7.7 Quyết toán thuế năm | `HoSoThueNam`, `QuyetToanThueChiTiet` | `capNhatHoSoThueNam` (ủy quyền, cam kết 08), `lapQuyetToanThue`, `quyetToanThueNam`; chênh lệch → khoản `TRUY_THU_THUE`/`HOAN_THUE` kỳ lương sau | Bảng kê 05-1/05-2/05-3, nhắc hạn 31/03 |
+| 7.8 Đăng ký NPT & chứng từ khấu trừ | `NguoiPhuThuoc` (trạng thái đăng ký), `ChungTuKhauTruThue` | `dangKyNguoiPhuThuoc` (lô 07/ĐK-NPT), `phatHanhChungTuKhauTru`, `huyChungTuKhauTru`, `chungTuKhauTruCuaToi` | Lô đăng ký NPT, phát hành/in chứng từ; NV xem chứng từ của mình |
+| 7.9 Báo cáo lao động 6 tháng/năm | `HoSoKeKhai` | `baoCaoTinhHinhLaoDong(nam, ky)` | Báo cáo tăng/giảm, cơ cấu lao động; lưu bản đã nộp |
+| 7.10 Self-service | – | `quaTrinhDongBaoHiemCuaToi`, `quyetDinhCuaToi` | NV xem quá trình đóng BH, quyết định, chứng từ thuế |
 
 **Kiểm thử trọng tâm**: phân rã quỹ BH khớp tỷ lệ & trần; tạm dừng/tăng lại đúng tháng; tờ khai 05/KK khớp tổng bảng lương đã khóa; quyết toán năm (NV đổi số NPT giữa năm, NV vào giữa năm, NV không cư trú) khớp tính tay; hồ sơ đã nộp không sửa được.
 
@@ -227,3 +258,4 @@ flowchart LR
 - Xuất XML chuẩn HTKK/I-VAN; gửi hồ sơ BHXH/thuế điện tử trực tiếp; ký số quyết định & chứng từ khấu trừ.
 - Thông báo đẩy (email/Zalo) cho lịch ca, đơn duyệt, phiếu lương.
 - Tuyển dụng: bắt buộc giấy khám sức khỏe / chứng chỉ ATTP khi tiếp nhận ứng viên vào khối Bếp, F&B (hoãn từ M2.11 – 2026-12-21).
+- Hợp đồng: ký số / hợp đồng điện tử thay cho in ký giấy + bản scan; soạn mẫu văn bản trực tiếp trên web; dùng mẫu .docx cho quyết định nhân sự (ngoài phạm vi M3 – 2026-12-21).

@@ -13,7 +13,8 @@ namespace HotelHR.Application.Services.QuyetDinh;
 /// <see cref="ApDungQuyetDinhService"/>, chưa SaveChanges. Lỗi nghiệp vụ ném ra ⇒ rollback toàn bộ.
 /// </summary>
 public sealed class ApDungTheoLoai(
-    IAppDbContext db, KiemTraQuyetDinh kiemTra, IBoPhanService boPhan, IThuHoiTaiKhoanNhanVien taiKhoan)
+    IAppDbContext db, KiemTraQuyetDinh kiemTra, IBoPhanService boPhan, IThuHoiTaiKhoanNhanVien taiKhoan,
+    HopDongLaoDong.IChamDutHopDongService chamDut)
 {
     /// <returns>Id tài khoản bị vô hiệu (thôi việc) để xóa cache phiên sau commit.</returns>
     public async Task<int?> ApDungAsync(QuyetDinhNhanSu qd, NhanVien nv, CancellationToken ct)
@@ -33,6 +34,8 @@ public sealed class ApDungTheoLoai(
                 return await ThoiViecAsync(qd, nv, ct);
             case LoaiQuyetDinh.KhenThuong or LoaiQuyetDinh.KyLuat:
                 return null; // chỉ lưu hồ sơ – khoản tiền đưa vào biến động lương ở M5
+            case LoaiQuyetDinh.ThayDoiLuong:
+                return null; // 3D: lương đổi qua phụ lục sinh khi ký QĐ – áp dụng không đổi hồ sơ NV
             default:
                 throw new LoiNghiepVuException(MaLoiQuyetDinh.LoaiChuaHoTro, "Loại quyết định chưa được hỗ trợ.");
         }
@@ -156,7 +159,8 @@ public sealed class ApDungTheoLoai(
         var dangMo = await kiemTra.NhiemKyMo(qd.NgayHieuLuc).Include(n => n.ChucVu)
             .Where(n => n.NhanVienId == nv.Id).ToListAsync(ct);
         foreach (var nk in dangMo) await DongAsync(nk, qd, ct);
-        // TODO(M3): chấm dứt hợp đồng; TODO(M6): sinh biến động BHXH giảm lao động.
+        await chamDut.TheoQuyetDinhAsync(nv.Id, qd, ct); // 3D – BR-43
+        // TODO(M6): sinh biến động BHXH giảm lao động.
         return await taiKhoan.VoHieuHoaAsync(nv.Id, ct);
     }
 

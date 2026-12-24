@@ -1,64 +1,30 @@
-# HANDOFF — Module 2 → GitHub Copilot
+# HANDOFF — Module 3 / Đợt 3A (Nền tảng hợp đồng)
 
-## Task hiện tại
+## Trạng thái hiện tại
 
-Bàn giao công việc Module 2 (Hồ sơ nhân viên, Bộ phận & Tuyển dụng). Yêu cầu hiện tại là dừng triển khai tính năng mới và chuyển trạng thái cho Copilot. Không commit, push, xóa hoặc hoàn tác thay đổi.
+- Nhánh `develop`. Không commit/push, không hoàn tác thay đổi M2 có sẵn trong working tree.
+- **Đợt 3A xong ở mức code** (B3A.1–B3A.3, F3A.1–F3A.2); chi tiết, sai khác và nợ kỹ thuật tại [TIEN_DO M3](../docs/module-3/TIEN_DO.md).
+- Backend: enum M3, entity `ThongTinDonVi`/`LuongToiThieuVung`/`NguoiKyDaiDien`, seed phụ cấp/tham số `HD_*`/quyền 49–51/lương tối thiểu vùng, migration `ThemNenTangHopDong`, `MayTrangThaiHopDong`, service `Services/HopDongLaoDong/*`, GraphQL `CauHinhHopDongQueries/Mutations`.
+- Frontend: màn `/nhan-su/hop-dong/cau-hinh` (4 tab) + 4 trang form (`views/hop-dong/`, route trong `router/routeHopDong.ts`), i18n `hopDong` vi/en/fr, mã E0012, E6001, E6028–E6034, N6014–N6020, Q6009, Q6011, Q6012.
 
-Không thấy mã issue hoặc task cụ thể trong tài liệu handoff trước đó (cả `TASK.md` và `HANDOFF.md` khi bắt đầu đều rỗng). Phạm vi dưới đây được nhận diện từ tài liệu và nội dung working tree, không phải xác nhận mới từ người dùng.
+## Kiểm chứng đã chạy
 
-## Tiến độ thực tế
+- `dotnet build`: 0 cảnh báo · `dotnet test`: 338/338 · `has-pending-model-changes`: sạch.
+- Đã sinh `database/schema.sql`, `database/init_schema.sql`, `backend/schema.graphql`; migration đã áp lên DB dev `HotelHR_Dev` (sao lưu trước khi áp).
+- `npm run codegen` · `vue-tsc -b` sạch · `npm test` 101/101 · `npm run build` đạt (cảnh báo chunk lớn có sẵn).
+- Lưu ý Windows: chạy `npm test` từ đường dẫn `D:\` viết hoa, nếu không Vitest báo "reading 'config'".
 
-- Nhánh `develop`, tracking `origin/develop`.
-- Git ghi nhận 58 file tracked đã sửa (diff: 6,478 additions / 368 deletions) và 160 file untracked; không có staged changes. Các thay đổi đã tồn tại trước khi cập nhật tài liệu bàn giao. Giữ nguyên tất cả; không suy luận chủ sở hữu.
-- Nhật ký `docs/module-2/TIEN_DO.md` ghi **46/53 task**; thiết kế và các đợt 2A–2E được đánh dấu hoàn tất; đợt 2F chưa bắt đầu.
-- Phần nổi bật đã có trong working tree: backend/domain/migration/GraphQL cho tuyển dụng và quyết định, giao diện tuyển dụng/quyết định, tài liệu và các test tương ứng. Đây là trạng thái file; chưa xác nhận toàn bộ bằng build/test trong lượt bàn giao.
-- `frontend/src/views/nhan-su/ToChucView.vue` được gắn thẻ trong yêu cầu nhưng không modified theo Git.
-- Không có test/build chạy trong lượt bàn giao này.
+## Việc còn lại
 
-## Những phần đã hoàn thành (theo nhật ký dự án)
+1. Khởi động lại API rồi thử UI thật màn Cấu hình hợp đồng.
+2. Chốt NK-M3-06, NK-M3-07 với người dùng/HR.
+3. Bắt đầu đợt 3B.
 
-- B2D.1–B2D.5, F2D.1–F2D.3: quyết định nhân sự, áp dụng quyết định, UI và test.
-- B2E.1–B2E.7, F2E.1–F2E.5: backend và frontend quy trình tuyển dụng/tiếp nhận.
-- Migrations/schema, GraphQL schema và test backend/frontend có cập nhật theo ghi nhận tại `docs/module-2/TIEN_DO.md`.
-- Đợt 2A–2C cũng được nhật ký đánh dấu hoàn tất.
+## Lịch sử
 
-## Những phần còn thiếu
+Danh sách file ở lần bàn giao trước được giữ phía dưới để tham khảo; không dùng như danh sách diff hiện tại.
 
-Đợt 2F chưa bắt đầu:
-
-- B2F.1: Dashboard dữ liệu thật.
-- B2F.2: Seed 50 nhân viên và liên kết tài khoản demo.
-- B2F.3: đo hiệu năng và cập nhật `THIET_KE_CSDL.md` v2.1.
-- F2F.1: UI Dashboard dữ liệu thật.
-- T2F.1: Playwright và CI.
-- T2F.2: kịch bản E2E.
-- T2F.3: UAT với HR và biên bản.
-
-Ngoài ra, nhật ký còn ghi chưa kiểm tra UI 2E trên trình duyệt/backend thật, kéo-thả Kanban thực tế và giao diện sáng/tối; cổng G1 cần HR/pháp chế rà seed 63 tỉnh thành và seed tổ chức trước khi chạy trên DB dùng thật. Kiểm tra các ghi chú/nợ kỹ thuật NK-01, NK-05, NK-07–NK-12, NK-14–NK-17 trong `docs/module-2/TIEN_DO.md` trước khi đóng Module 2.
-
-## Lỗi đang tồn tại / rủi ro
-
-- Không quan sát thấy lỗi build/test mới trong lượt bàn giao; không chạy xác minh lại.
-- Nhật ký ghi chưa có kiểm thử trình duyệt/backend thật cho FE 2E; chưa có Playwright/E2E và UAT Module 2.
-- Nợ kỹ thuật/điểm chờ đã biết: xác nhận dữ liệu seed (NK-07), chuẩn i18n chưa đồng nhất (NK-12, NK-17), TODO liên quan M3/M4/M5 (NK-05, NK-14), concurrency SQL Server và các mục khác trong bảng nợ kỹ thuật. Đây là các ghi nhận từ tài liệu, cần kiểm tra lại trước khi xử lý.
-- `git diff` có cảnh báo chuyển LF sang CRLF cho một số file. Chưa có bằng chứng đây là lỗi ứng dụng; tránh thay đổi định dạng ngoài phạm vi.
-
-## Kiểm thử đã ghi nhận
-
-Kết quả bên dưới là kết quả lịch sử được ghi trong `docs/module-2/TIEN_DO.md`, không được chạy lại trong lượt bàn giao:
-
-- Backend đợt 2E: `dotnet build` — 0 cảnh báo; `dotnet test` — 284/284; kiểm tra pending model changes sạch; `backend/schema.graphql` đã xuất lại.
-- Frontend đợt 2E: `npm run codegen`, `vue-tsc -b`, `npm run build` — đạt; `npm test` — 78/78; kiểm tra palette đã chạy.
-- Chưa có kết quả Playwright/E2E, thử UI thực tế trên browser với backend thật, hoặc UAT cho toàn Module 2.
-
-## Hành động tiếp theo Copilot cần thực hiện
-
-1. Đọc lại `AGENTS.md`, `AI_WORKFLOW/TASK.md`, file này và `docs/module-2/TIEN_DO.md`; kiểm tra lại `git status --short --untracked-files=all` và diff mới nhất trước khi sửa bất kỳ mã nào.
-2. Giữ nguyên toàn bộ thay đổi sẵn có; không commit/push/xóa/hoàn tác. Xác nhận với người dùng nếu phạm vi hiện tại khác Module 2 hoặc có thay đổi không rõ quyền sở hữu.
-3. Nếu được giao tiếp tục Module 2, làm rõ ưu tiên 2F và cổng G1; sau đó thực hiện theo tài liệu kế hoạch `docs/module-2/06-ke-hoach-trien-khai.md`, bổ sung kiểm tra tự động và browser/E2E/UAT phù hợp.
-4. Cập nhật `docs/module-2/TIEN_DO.md`, `TASK.md` và `HANDOFF.md` với kết quả kiểm thử thực tế sau mỗi phần việc; không đánh dấu hoàn tất nếu chưa kiểm chứng.
-
-## File đã sửa (58 tracked)
+## File đã sửa ở lần bàn giao trước (lịch sử, 58 tracked)
 
 `CLAUDE.md`
 
@@ -80,7 +46,7 @@ Kết quả bên dưới là kết quả lịch sử được ghi trong `docs/mo
 
 `frontend/package-lock.json`, `frontend/package.json`, `frontend/src/assets/main.css`, `frontend/src/components/dashboard/KhoiHangChoDuyet.vue`, `frontend/src/components/layout/AppTitleBar.vue`, `frontend/src/components/nhan-vien/TabLichSuCongTac.vue`, `frontend/src/components/to-chuc/TabChucVu.vue`, `frontend/src/components/ui/WinTextBox.vue`, `frontend/src/components/ui/index.ts`, `frontend/src/composables/useNhanVien.ts`, `frontend/src/config/menu.ts`, `frontend/src/graphql/generated/gql.ts`, `frontend/src/graphql/generated/graphql.ts`, `frontend/src/graphql/nhanVien.ts`, `frontend/src/main.ts`, `frontend/src/router/index.ts`, `frontend/src/utils/loi.ts`, `frontend/src/views/nhan-su/ChiTietNhanVienView.vue`
 
-## File mới / untracked (160)
+## File mới ở lần bàn giao trước (lịch sử, 160 untracked)
 
 `AGENTS.md`, `AI_WORKFLOW/DECISIONS.md`, `AI_WORKFLOW/HANDOFF.md`, `AI_WORKFLOW/TASK.md`
 

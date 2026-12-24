@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { WinButton, WinComboBox, WinDatePicker, WinInfoBar, WinModal, WinTextBox } from '@/components/ui'
+import { WinButton, WinComboBox, WinDatePicker, WinInfoBar, WinModal, WinNumberBox, WinTextBox } from '@/components/ui'
 import { useQuyTrinhTuyenDung } from '@/composables/useQuyTrinhTuyenDung'
 import { useChonNhanVienLienKet } from '@/composables/useTaiKhoan'
 import type { HinhThucPhongVan } from '@/graphql/generated/graphql'
@@ -60,8 +60,8 @@ async function luu(): Promise<void> {
   <WinModal v-model:open="open" size="md" :title="t('tuyenDung.hoSo.hanhDong.datLich')" :persistent="dangLuu">
     <form id="form-dat-lich" class="flex flex-col gap-4" novalidate @submit.prevent="luu">
       <WinInfoBar v-if="loi" severity="error" :message="loi" />
-      <div class="grid gap-4 sm:grid-cols-[6rem_1fr_7rem]">
-        <WinTextBox v-model="vong" type="number" inputmode="numeric" :label="t('tuyenDung.phongVan.truong.vong')" required />
+      <div class="grid gap-4 sm:grid-cols-[8rem_1fr_7rem]">
+        <WinNumberBox v-model="vong" :min="1" spin :label="t('tuyenDung.phongVan.truong.vong')" required />
         <WinDatePicker v-model="ngay" :label="t('tuyenDung.phongVan.truong.ngay')" required />
         <WinTextBox v-model="gio" type="time" :label="t('tuyenDung.phongVan.truong.gio')" required />
       </div>

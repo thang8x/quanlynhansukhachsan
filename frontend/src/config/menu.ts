@@ -87,6 +87,10 @@ export const MENU: readonly NhomMenu[] = [
         ma: 'ca-nhan.phong-van', ten: 'Lịch phỏng vấn', icon: CalendarCheck, routeName: 'ca-nhan.phong-van', duongDan: '/ca-nhan/phong-van',
         dieuKien: { canNhanVien: true }, trangThai: 'san-sang', tuKhoa: ['phong van', 'ung vien'], moTa: 'Các buổi phỏng vấn bạn được phân công.',
       },
+      {
+        ma: 'ca-nhan.hop-dong', ten: 'Hợp đồng của tôi', icon: FileSignature, routeName: 'ca-nhan.hop-dong', duongDan: '/ca-nhan/hop-dong',
+        dieuKien: { quyen: ['HOP_DONG.XEM'], canNhanVien: true }, trangThai: 'san-sang', moTa: 'Hợp đồng lao động đã duyệt của bạn.',
+      },
       sapCo({ ma: 'ca-nhan.lich', ten: 'Lịch của tôi', icon: CalendarDays, routeName: 'ca-nhan.lich', duongDan: '/ca-nhan/lich',
         dieuKien: { quyen: ['LICH.XEM'], canNhanVien: true }, moc: 'M4', loiTat: true, moTa: 'Lịch ca làm việc theo tuần/tháng.' }),
       sapCo({ ma: 'ca-nhan.cham-cong', ten: 'Công của tôi', icon: Clock, routeName: 'ca-nhan.cham-cong', duongDan: '/ca-nhan/cham-cong',
@@ -123,8 +127,17 @@ export const MENU: readonly NhomMenu[] = [
         dieuKien: { quyen: ['QUYET_DINH.XEM'], phamViToiThieu: 'BO_PHAN' }, trangThai: 'san-sang', tuKhoa: ['bo nhiem', 'dieu chuyen', 'thoi viec'],
         moTa: 'Bổ nhiệm, điều chuyển, khen thưởng, kỷ luật, thôi việc.',
       },
-      sapCo({ ma: 'nhan-su.hop-dong', ten: 'Hợp đồng', icon: FileSignature, routeName: 'nhan-su.hop-dong', duongDan: '/nhan-su/hop-dong',
-        dieuKien: { quyen: ['HOP_DONG.XEM'], phamViToiThieu: 'BO_PHAN' }, moc: 'M3', moTa: 'Hợp đồng lao động, phụ lục, cảnh báo hết hạn.' }),
+      {
+        ma: 'nhan-su.hop-dong.cau-hinh', ten: 'Cấu hình hợp đồng', icon: SlidersHorizontal, routeName: 'nhan-su.hop-dong.cau-hinh',
+        duongDan: '/nhan-su/hop-dong/cau-hinh', dieuKien: { quyen: ['HOP_DONG.QUAN_LY', 'MAU_VAN_BAN.QUAN_LY', 'CAU_HINH.XEM'] },
+        trangThai: 'san-sang', tuKhoa: ['nguoi ky', 'phu cap', 'thong tin don vi', 'luong toi thieu vung'],
+        moTa: 'Người ký đại diện, loại phụ cấp, thông tin đơn vị, lương tối thiểu vùng.',
+      },
+      {
+        ma: 'nhan-su.hop-dong', ten: 'Hợp đồng', icon: FileSignature, routeName: 'nhan-su.hop-dong', duongDan: '/nhan-su/hop-dong',
+        dieuKien: { quyen: ['HOP_DONG.XEM'], phamViToiThieu: 'BO_PHAN' }, trangThai: 'san-sang', loiTat: true,
+        tuKhoa: ['hop dong lao dong', 'tai ky', 'het han'], moTa: 'Hợp đồng lao động: lập, trình duyệt, theo dõi hạn.',
+      },
     ],
   },
   {

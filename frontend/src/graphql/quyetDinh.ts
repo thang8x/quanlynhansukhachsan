@@ -32,6 +32,23 @@ export const QuyetDinhFields = graphql(`
     ngayTao
     nguoiTao
     rowVersion
+    anLuong
+    luongCoBanMoi
+    luongHieuQuaMoi
+    luongDongBaoHiemMoi
+    phuCap {
+      loaiPhuCapId
+      tenLoaiPhuCap
+      soTienMoi
+      tyLeMoi
+      donViTinh
+      coSoTinh
+    }
+    phuLucHopDong {
+      id
+      soPhuLuc
+      trangThai
+    }
     hanhDongDuocPhep
     nhanVien {
       id

@@ -31,6 +31,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<HopDong> HopDong => Set<HopDong>();
     public DbSet<PhuLucHopDong> PhuLucHopDong => Set<PhuLucHopDong>();
     public DbSet<HopDongPhuCap> HopDongPhuCap => Set<HopDongPhuCap>();
+    public DbSet<PhuLucPhuCapDeXuat> PhuLucPhuCapDeXuat => Set<PhuLucPhuCapDeXuat>();
+    public DbSet<LichSuXuLyHopDong> LichSuXuLyHopDong => Set<LichSuXuLyHopDong>();
+    public DbSet<ThongTinDonVi> ThongTinDonVi => Set<ThongTinDonVi>();
+    public DbSet<LuongToiThieuVung> LuongToiThieuVung => Set<LuongToiThieuVung>();
+    public DbSet<NguoiKyDaiDien> NguoiKyDaiDien => Set<NguoiKyDaiDien>();
+    public DbSet<MauVanBan> MauVanBan => Set<MauVanBan>();
+    public DbSet<MauVanBanPhienBan> MauVanBanPhienBan => Set<MauVanBanPhienBan>();
+    public DbSet<LichSuInVanBan> LichSuInVanBan => Set<LichSuInVanBan>();
 
     // Ca, lịch & chấm công (PRD §5)
     public DbSet<Ca> Ca => Set<Ca>();
@@ -96,7 +104,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<PhongVanDanhGia> PhongVanDanhGia => Set<PhongVanDanhGia>();
     public DbSet<DeNghiTuyenDung> DeNghiTuyenDung => Set<DeNghiTuyenDung>();
     public DbSet<LichSuXuLyTuyenDung> LichSuXuLyTuyenDung => Set<LichSuXuLyTuyenDung>();
+    public DbSet<KpiNhanSuView> KpiNhanSu => Set<KpiNhanSuView>();
     public DbSet<TienDoTuyenDungView> TienDoTuyenDung => Set<TienDoTuyenDungView>();
+    public DbSet<LuongApDungView> LuongApDung => Set<LuongApDungView>();
 
     public void DatRowVersionGoc(BaseEntity entity, byte[] rowVersion)
     {

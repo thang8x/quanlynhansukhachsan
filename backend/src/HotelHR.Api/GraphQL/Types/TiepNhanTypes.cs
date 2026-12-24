@@ -18,6 +18,11 @@ public static partial class KetQuaTiepNhanType
     public static Task<QuyetDinhDto> GetQuyetDinhTiepNhanAsync(
         [Parent] KetQuaTiepNhanDto k, IQuyetDinhTruyVanService s, CancellationToken ct)
         => s.ChiTietAsync(k.QuyetDinhTiepNhanId, ct);
+
+    /// <summary>HĐ nháp sinh khi tiếp nhận (3D); null khi người gọi không xem được HĐ (vẫn có <c>hopDongNhapId</c>).</summary>
+    public static async Task<HotelHR.Application.Services.HopDongLaoDong.HopDongDto?> GetHopDongNhapAsync(
+        [Parent] KetQuaTiepNhanDto k, IHopDongTheoIdDataLoader l, CancellationToken ct)
+        => k.HopDongNhapId is int id ? await l.LoadAsync(id, ct) : null;
 }
 
 [ExtendObjectType<HoSoTuyenDungDto>]

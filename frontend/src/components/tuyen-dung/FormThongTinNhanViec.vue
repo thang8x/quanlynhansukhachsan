@@ -73,7 +73,7 @@ const tr = (k: string) => t(`tuyenDung.nhanViec.truong.${k}`)
       <WinInfoBar v-if="loiChung" severity="error" :message="loiChung" />
       <fieldset class="grid gap-4 sm:grid-cols-3">
         <legend class="mb-3 text-base font-semibold text-fg">{{ t('tuyenDung.nhanViec.nhom.giayTo') }}</legend>
-        <WinTextBox v-model="form.soCCCD" inputmode="numeric" :maxlength="12" :label="tr('soCCCD')" :error="loi.soCCCD" />
+        <WinTextBox v-model="form.soCCCD" chi-so :maxlength="12" :label="tr('soCCCD')" :error="loi.soCCCD" />
         <WinDatePicker v-model="form.ngayCapCCCD" :label="tr('ngayCapCCCD')" :max="homNay" clearable :error="loi.ngayCapCCCD" />
         <WinTextBox v-model="form.noiCapCCCD" :label="tr('noiCapCCCD')" :maxlength="200" />
       </fieldset>
@@ -87,14 +87,14 @@ const tr = (k: string) => t(`tuyenDung.nhanViec.truong.${k}`)
       </fieldset>
       <fieldset class="grid gap-4 sm:grid-cols-2">
         <legend class="mb-3 text-base font-semibold text-fg">{{ t('tuyenDung.nhanViec.nhom.thue') }}</legend>
-        <WinTextBox v-model="form.maSoThue" inputmode="numeric" :maxlength="12" :label="tr('maSoThue')" :error="loi.maSoThue" />
-        <WinTextBox v-model="form.maSoBHXH" inputmode="numeric" :maxlength="10" :label="tr('maSoBHXH')" :error="loi.maSoBHXH" />
+        <WinTextBox v-model="form.maSoThue" chi-so :maxlength="12" :label="tr('maSoThue')" :error="loi.maSoThue" />
+        <WinTextBox v-model="form.maSoBHXH" chi-so :maxlength="10" :label="tr('maSoBHXH')" :error="loi.maSoBHXH" />
       </fieldset>
       <fieldset class="grid gap-4 sm:grid-cols-2">
         <legend class="mb-3 text-base font-semibold text-fg">{{ t('tuyenDung.nhanViec.nhom.nganHang') }}</legend>
         <WinComboBox v-model="form.nganHangId" :options="luaChonNganHang" :label="tr('nganHangId')" clearable :error="loi.nganHangId" />
         <WinTextBox v-model="form.chiNhanhNganHang" :label="tr('chiNhanhNganHang')" :maxlength="200" />
-        <WinTextBox v-model="form.soTaiKhoan" inputmode="numeric" :label="tr('soTaiKhoan')" :maxlength="30" />
+        <WinTextBox v-model="form.soTaiKhoan" chi-so :label="tr('soTaiKhoan')" :maxlength="30" />
         <WinTextBox v-model="form.chuTaiKhoan" :label="tr('chuTaiKhoan')" :maxlength="200" :hint="t('tuyenDung.nhanViec.goiY.chuTaiKhoan')" />
       </fieldset>
       <fieldset class="grid gap-4 sm:grid-cols-2">

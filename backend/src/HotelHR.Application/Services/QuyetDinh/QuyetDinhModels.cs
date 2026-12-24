@@ -32,7 +32,9 @@ public static class MaLoiQuyetDinh
 public sealed record ThongTinQuyetDinhLenh(
     DateOnly NgayHieuLuc, DateOnly? NgayHetHieuLuc, string? SoQuyetDinh, string? NoiDung,
     int? BoPhanMoiId, int? ChucDanhMoiId, int? CapBacMoiId, NhomLaoDong? NhomLaoDongMoi,
-    int? ChucVuId, int? BoPhanChucVuId, bool LaKiemNhiem, int? LyDoNghiViecId, decimal? SoTien);
+    int? ChucVuId, int? BoPhanChucVuId, bool LaKiemNhiem, int? LyDoNghiViecId, decimal? SoTien,
+    decimal? LuongCoBanMoi = null, decimal? LuongHieuQuaMoi = null, decimal? LuongDongBaoHiemMoi = null,
+    IReadOnlyList<HopDongLaoDong.PhuCapLenh>? PhuCap = null);
 
 public sealed record TaoQuyetDinhLenh(LoaiQuyetDinh Loai, int NhanVienId, ThongTinQuyetDinhLenh ThongTin);
 
@@ -65,7 +67,8 @@ public sealed record QuyetDinhDto(
     string? NoiDung, int? BoPhanMoiId, int? ChucDanhMoiId, int? CapBacMoiId, NhomLaoDong? NhomLaoDongMoi,
     int? ChucVuId, int? BoPhanChucVuId, bool LaKiemNhiem, int? LyDoNghiViecId, decimal? SoTien, string? LyDoHuy,
     string? LoiApDung, DateTime? ThoiDiemApDung, string? TenFileBanScan, DateTime NgayTao, string? NguoiTao,
-    byte[] RowVersionGoc)
+    byte[] RowVersionGoc, decimal? LuongCoBanMoi, decimal? LuongHieuQuaMoi, decimal? LuongDongBaoHiemMoi,
+    int? PhuLucHopDongId)
 {
     public bool CoBanScan => TenFileBanScan is not null;
 
@@ -79,14 +82,14 @@ public sealed record QuyetDinhDto(
         x.ChucDanhMoiId, x.CapBacMoiId, x.NhomLaoDongMoi, x.ChucVuId,
         x.Loai == LoaiQuyetDinh.BoNhiem || x.Loai == LoaiQuyetDinh.MienNhiem ? x.BoPhanMoiId : null,
         x.LaKiemNhiem, x.LyDoNghiViecId, x.SoTien, x.LyDoHuy, x.LoiApDung, x.ThoiDiemApDung, x.TenFileBanScan,
-        x.NgayTao, x.NguoiTao, x.RowVersion);
+        x.NgayTao, x.NguoiTao, x.RowVersion, x.LuongCoBanMoi, x.LuongHieuQuaMoi, x.LuongDongBaoHiemMoi, x.PhuLucHopDongId);
 
     public static QuyetDinhDto Tu(QuyetDinhNhanSu x) => new(
         x.Id, x.SoQuyetDinh, x.Loai, x.TrangThai, x.NhanVienId, x.NgayKy, x.NgayHieuLuc, x.NgayHetHieuLuc,
         x.NguoiKy, x.ChucVuNguoiKy, x.NoiDung, LaChucVu(x.Loai) ? null : x.BoPhanMoiId, x.ChucDanhMoiId,
         x.CapBacMoiId, x.NhomLaoDongMoi, x.ChucVuId, LaChucVu(x.Loai) ? x.BoPhanMoiId : null, x.LaKiemNhiem,
         x.LyDoNghiViecId, x.SoTien, x.LyDoHuy, x.LoiApDung, x.ThoiDiemApDung, x.TenFileBanScan, x.NgayTao,
-        x.NguoiTao, x.RowVersion);
+        x.NguoiTao, x.RowVersion, x.LuongCoBanMoi, x.LuongHieuQuaMoi, x.LuongDongBaoHiemMoi, x.PhuLucHopDongId);
 }
 
 /// <summary>Công tác trước QĐ (thẻ "Giá trị cũ → mới"): đã áp dụng ⇒ từ lịch sử công tác, chưa ⇒ hồ sơ hiện tại.</summary>

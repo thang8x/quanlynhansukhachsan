@@ -68,7 +68,13 @@ internal sealed class QuyetDinhPhuCapConfiguration : IEntityTypeConfiguration<Qu
 {
     public void Configure(EntityTypeBuilder<QuyetDinhPhuCap> b)
     {
-        b.ToTable("QuyetDinhPhuCap", t => t.HasCheckConstraint("CK_QuyetDinhPhuCap_SoTien", "[SoTienMoi] >= 0"));
+        b.ToTable("QuyetDinhPhuCap", t =>
+        {
+            t.HasCheckConstraint("CK_QuyetDinhPhuCap_SoTien", "([SoTienMoi] IS NULL OR [SoTienMoi] >= 0) AND ([TyLeMoi] IS NULL OR [TyLeMoi] >= 0)");
+            t.HasCheckConstraint("CK_QuyetDinhPhuCap_MotGiaTri",
+                "([SoTienMoi] IS NULL AND [TyLeMoi] IS NOT NULL) OR ([SoTienMoi] IS NOT NULL AND [TyLeMoi] IS NULL)");
+        });
+        b.Property(x => x.TyLeMoi).HasPrecision(9, 4);
         b.HasIndex(x => new { x.QuyetDinhId, x.LoaiPhuCapId }).IsUnique().HasFilter(ChuaXoa);
 
         b.HasOne(x => x.QuyetDinh).WithMany(x => x.PhuCap).HasForeignKey(x => x.QuyetDinhId).OnDelete(DeleteBehavior.Cascade);

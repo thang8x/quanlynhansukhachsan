@@ -1,4 +1,5 @@
 using HotChocolate.Authorization;
+using HotelHR.Application.Services.HopDongLaoDong;
 using HotelHR.Application.Services.QuyetDinh;
 using HotelHR.Domain.Common;
 using HotelHR.Domain.Enums;
@@ -21,10 +22,12 @@ public static class QuyetDinhMutations
         LoaiQuyetDinh loai, int nhanVienId, DateOnly ngayHieuLuc, DateOnly? ngayHetHieuLuc, string? soQuyetDinh,
         string? noiDung, int? boPhanMoiId, int? chucDanhMoiId, int? capBacMoiId, NhomLaoDong? nhomLaoDongMoi,
         int? chucVuId, int? boPhanChucVuId, bool? laKiemNhiem, int? lyDoNghiViecId, decimal? soTien,
+        decimal? luongCoBanMoi, decimal? luongHieuQuaMoi, decimal? luongDongBaoHiemMoi, IReadOnlyList<PhuCapLenh>? phuCap,
         IQuyetDinhService s, CancellationToken ct)
         => s.TaoAsync(new TaoQuyetDinhLenh(loai, nhanVienId, new ThongTinQuyetDinhLenh(
             ngayHieuLuc, ngayHetHieuLuc, soQuyetDinh, noiDung, boPhanMoiId, chucDanhMoiId, capBacMoiId, nhomLaoDongMoi,
-            chucVuId, boPhanChucVuId, laKiemNhiem ?? false, lyDoNghiViecId, soTien)), ct);
+            chucVuId, boPhanChucVuId, laKiemNhiem ?? false, lyDoNghiViecId, soTien, luongCoBanMoi, luongHieuQuaMoi,
+            luongDongBaoHiemMoi, phuCap)), ct);
 
     /// <summary>Chỉ khi nháp; loại và NV không đổi.</summary>
     [Authorize(Policy = DanhSachQuyen.QuyetDinhQuanLy)]
@@ -34,10 +37,12 @@ public static class QuyetDinhMutations
         int id, string rowVersion, DateOnly ngayHieuLuc, DateOnly? ngayHetHieuLuc, string? soQuyetDinh,
         string? noiDung, int? boPhanMoiId, int? chucDanhMoiId, int? capBacMoiId, NhomLaoDong? nhomLaoDongMoi,
         int? chucVuId, int? boPhanChucVuId, bool? laKiemNhiem, int? lyDoNghiViecId, decimal? soTien,
+        decimal? luongCoBanMoi, decimal? luongHieuQuaMoi, decimal? luongDongBaoHiemMoi, IReadOnlyList<PhuCapLenh>? phuCap,
         IQuyetDinhService s, CancellationToken ct)
         => s.CapNhatAsync(new CapNhatQuyetDinhLenh(id, rowVersion, new ThongTinQuyetDinhLenh(
             ngayHieuLuc, ngayHetHieuLuc, soQuyetDinh, noiDung, boPhanMoiId, chucDanhMoiId, capBacMoiId, nhomLaoDongMoi,
-            chucVuId, boPhanChucVuId, laKiemNhiem ?? false, lyDoNghiViecId, soTien)), ct);
+            chucVuId, boPhanChucVuId, laKiemNhiem ?? false, lyDoNghiViecId, soTien, luongCoBanMoi, luongHieuQuaMoi,
+            luongDongBaoHiemMoi, phuCap)), ct);
 
     [Authorize(Policy = DanhSachQuyen.QuyetDinhKy)]
     [Error<LoiNghiepVu>]

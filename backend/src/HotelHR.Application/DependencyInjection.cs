@@ -3,6 +3,10 @@ using HotelHR.Application.Common.Tep;
 using HotelHR.Application.Common.Xuat;
 using HotelHR.Application.Services.Dashboard;
 using HotelHR.Application.Services.DanhMucChung;
+using HotelHR.Application.Services.HopDongLaoDong;
+using HotelHR.Application.Services.HopDongLaoDong.InVanBan;
+using HotelHR.Application.Services.HopDongLaoDong.LuongApDung;
+using HotelHR.Application.Services.HopDongLaoDong.PhuLuc;
 using HotelHR.Application.Services.HoSoNhanVien;
 using HotelHR.Application.Services.PhanQuyen;
 using HotelHR.Application.Services.QuyetDinh;
@@ -20,6 +24,7 @@ public static class DependencyInjection
     /// </summary>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        services.AddScoped<CanhBaoHetHan>();
         services.AddScoped<IDashboardService, DashboardService>();
 
         // Hạ tầng chung M2 (B2A.4)
@@ -82,6 +87,50 @@ public static class DependencyInjection
         services.AddScoped<IHuyTiepNhanService, HuyTiepNhanService>();
         services.AddScoped<IAnDanhHoSoTuyenDungService, AnDanhHoSoTuyenDungService>();
         services.AddScoped<IBaoCaoTuyenDungService, BaoCaoTuyenDungService>();
+
+        // Hợp đồng – nền tảng (3A)
+        services.AddScoped<ILoaiPhuCapService, LoaiPhuCapService>();
+        services.AddScoped<INguoiKyDaiDienService, NguoiKyDaiDienService>();
+        services.AddScoped<IThongTinDonViService, ThongTinDonViService>();
+        services.AddScoped<ILuongToiThieuVungService, LuongToiThieuVungService>();
+
+        // Hợp đồng – vòng đời (3B)
+        services.AddScoped<LichSuHopDong>();
+        services.AddScoped<IHopDongService, HopDongService>();
+        services.AddScoped<IGoiYHopDongService, GoiYHopDongService>();
+        services.AddScoped<KiemTraHopDongCsdl>();
+        services.AddScoped<IHopDongTruyVanService, HopDongTruyVanService>();
+        services.AddScoped<IQuyTrinhHopDongService, QuyTrinhHopDongService>();
+
+        // Hợp đồng – mẫu văn bản, in trình ký, xác nhận ký, kích hoạt (3C)
+        services.AddScoped<PhanTichMauVanBan>();
+        services.AddScoped<IMauVanBanService, MauVanBanService>();
+        services.AddScoped<DuLieuTronHopDong>();
+        services.AddScoped<IInVanBanService, InVanBanService>();
+        services.AddScoped<KichHoatHopDong>();
+        services.AddScoped<IKyHopDongService, KyHopDongService>();
+        // Đợt 3D – phụ lục, lương áp dụng
+        services.AddScoped<ILuongApDungService, LuongApDungService>();
+        services.AddScoped<KiemTraPhuLuc>();
+        services.AddScoped<SinhPhuLuc>();
+        services.AddScoped<HuyPhuLucHopDong>();
+        services.AddScoped<IPhuLucTruyVanService, PhuLucTruyVanService>();
+        services.AddScoped<IPhuLucService, PhuLucService>();
+        services.AddScoped<IQuyTrinhPhuLucService, QuyTrinhPhuLucService>();
+        services.AddScoped<KichHoatPhuLuc>();
+        services.AddScoped<IKyPhuLucService, KyPhuLucService>();
+        services.AddScoped<PhuLucTuQuyetDinh>();
+        services.AddScoped<IChamDutHopDongService, ChamDutHopDongService>();
+        // Đợt 3E – hết hạn, biến động BHXH từ HĐ
+        services.AddScoped<IHetHanHopDongService, HetHanHopDongService>();
+        services.AddScoped<BienDongBaoHiemTuHopDong>();
+        services.AddScoped<IXuatHopDongService, XuatHopDongService>();
+        services.AddScoped<HopDongTuTuyenDung>();
+        services.AddScoped<DuLieuTronPhuLuc>();
+        services.AddScoped<IInPhuLucService, InPhuLucService>();
+        services.AddScoped<INguonTep, NguonTepVanBanIn>();
+        services.AddScoped<INguonTep, NguonTepMauVanBan>();
+        services.AddScoped<INguonTep, NguonTepMauKhoiDau>();
         return services;
     }
 }

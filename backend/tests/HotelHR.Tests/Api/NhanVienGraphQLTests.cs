@@ -39,6 +39,51 @@ public class NhanVienGraphQLTests(NhanVienApiFixture f) : IClassFixture<NhanVien
     }
 
     [Fact]
+    public async Task Danh_sach_100_nhan_vien_khong_vuot_gioi_han_field_cost()
+    {
+        var json = await f.GuiAsync("""
+            query(
+              $first: Int
+              $after: String
+              $where: NhanVienFilterInput
+              $order: [NhanVienSortInput!]
+              $timKiem: String
+              $boPhanId: Int
+              $gomBoPhanCon: Boolean! = true
+            ) {
+              danhSachNhanVien(
+                first: $first
+                after: $after
+                where: $where
+                order: $order
+                timKiem: $timKiem
+                boPhanId: $boPhanId
+                gomBoPhanCon: $gomBoPhanCon
+              ) {
+                totalCount
+                pageInfo { hasNextPage endCursor }
+                nodes {
+                  id maNhanVien hoTen gioiTinh anhDaiDienUrl ngayVaoLam trangThai nhomLaoDong soDienThoai
+                  boPhan { id ten }
+                  chucDanh { id ten }
+                }
+              }
+            }
+            """, await f.DangNhapAsync("hr.demo"), new
+            {
+                first = 100,
+                after = (string?)null,
+                where = (object?)null,
+                order = (object?)null,
+                timKiem = (string?)null,
+                boPhanId = (int?)null,
+                gomBoPhanCon = true,
+            });
+
+        Assert.Equal(4, NhanVienApiFixture.Data(json, "danhSachNhanVien").GetProperty("nodes").GetArrayLength());
+    }
+
+    [Fact]
     public async Task Truong_bo_phan_chi_thay_bo_phan_minh_gom_con_va_bi_che()
     {
         var json = await DanhSachAsync("tbp.demo");

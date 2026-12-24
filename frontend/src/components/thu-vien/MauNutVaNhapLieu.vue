@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { BadgeCheck, Plus, Save, Search, Star, Trash2, UserRound } from 'lucide-vue-next'
-import { WinBadge, WinButton, WinCard, WinCheckbox, WinTextBox } from '@/components/ui'
+import { WinBadge, WinButton, WinCard, WinCheckbox, WinNumberBox, WinTextBox } from '@/components/ui'
 
+const luong = ref('15000000')
+const heSo = ref('1.25')
+const soNgay = ref('60')
+const cccd = ref('')
 const hoTen = ref('')
 const timKiem = ref('')
 const matKhau = ref('')
@@ -58,6 +62,18 @@ function luuThu(): void {
         <WinCheckbox v-model="ghiNho" label="Ghi nhớ đăng nhập" />
         <WinCheckbox label="Vô hiệu" disabled />
       </div>
+    </WinCard>
+
+    <WinCard title="Ô nhập số" subtitle="WinNumberBox – nhóm nghìn khi gõ · WinTextBox chi-so cho mã định danh" class="lg:col-span-2">
+      <div class="grid gap-4 sm:grid-cols-3">
+        <WinNumberBox v-model="luong" label="Lương chính thức" suffix="₫" required />
+        <WinNumberBox v-model="heSo" label="Hệ số" :decimals="2" :step="0.1" spin />
+        <WinNumberBox v-model="soNgay" label="Số ngày thử việc" suffix="ngày" spin :max="180" />
+        <WinTextBox v-model="cccd" label="Số CCCD" chi-so :maxlength="12" hint="Chỉ nhận chữ số, giữ số 0 đầu." />
+        <WinNumberBox model-value="-5" label="Lỗi" error="Phải là số không âm." />
+        <WinNumberBox model-value="25000000" label="Chỉ đọc" suffix="₫" readonly />
+      </div>
+      <p class="mt-3 text-xs tabular-nums text-fg-muted">v-model: {{ luong || '∅' }} · {{ heSo || '∅' }} · {{ soNgay || '∅' }} · {{ cccd || '∅' }}</p>
     </WinCard>
   </div>
 </template>

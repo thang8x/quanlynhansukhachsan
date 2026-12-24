@@ -3,8 +3,10 @@ using HotelHR.Application.Common;
 using HotelHR.Application.Common.Tep;
 using HotelHR.Application.Services.DanhMucChung;
 using HotelHR.Application.Services.HoSoNhanVien;
+using HotelHR.Application.Services.PhanQuyen;
 using HotelHR.Application.Services.QuyetDinh;
 using HotelHR.Application.Services.ToChuc;
+using HotelHR.Domain.Common;
 using HotelHR.Domain.Enums;
 
 namespace HotelHR.Api.GraphQL.Types;
@@ -16,9 +18,41 @@ public static partial class QuyetDinhType
     static partial void Configure(IObjectTypeDescriptor<QuyetDinhDto> descriptor)
     {
         descriptor.Ignore(x => x.RowVersionGoc);
+        descriptor.Ignore(x => x.LuongCoBanMoi);
+        descriptor.Ignore(x => x.LuongHieuQuaMoi);
+        descriptor.Ignore(x => x.LuongDongBaoHiemMoi);
+        descriptor.Ignore(x => x.PhuLucHopDongId);
     }
 
     public static string GetRowVersion([Parent] QuyetDinhDto qd) => DongThoi.MaHoa(qd.RowVersionGoc);
+
+    /// <summary>3D: ẩn lương / phụ cấp QĐ khi người xem không có <c>HOP_DONG.XEM_LUONG</c> với NV (trừ chính NV).</summary>
+    public static async Task<bool> GetAnLuongAsync(
+        [Parent] QuyetDinhDto qd, ICurrentUser user, IPhamViDuLieuService phamVi, CancellationToken ct)
+        => user.NhanVienId != qd.NhanVienId
+           && !await phamVi.CoTrongPhamViAsync(qd.NhanVienId, DanhSachQuyen.HopDongXemLuong, ct);
+
+    public static async Task<decimal?> GetLuongCoBanMoiAsync(
+        [Parent] QuyetDinhDto qd, ICurrentUser user, IPhamViDuLieuService phamVi, CancellationToken ct)
+        => await GetAnLuongAsync(qd, user, phamVi, ct) ? null : qd.LuongCoBanMoi;
+
+    public static async Task<decimal?> GetLuongHieuQuaMoiAsync(
+        [Parent] QuyetDinhDto qd, ICurrentUser user, IPhamViDuLieuService phamVi, CancellationToken ct)
+        => await GetAnLuongAsync(qd, user, phamVi, ct) ? null : qd.LuongHieuQuaMoi;
+
+    public static async Task<decimal?> GetLuongDongBaoHiemMoiAsync(
+        [Parent] QuyetDinhDto qd, ICurrentUser user, IPhamViDuLieuService phamVi, CancellationToken ct)
+        => await GetAnLuongAsync(qd, user, phamVi, ct) ? null : qd.LuongDongBaoHiemMoi;
+
+    public static async Task<IReadOnlyList<HotelHR.Application.Services.HopDongLaoDong.PhuLuc.PhuCapDeXuatDto>> GetPhuCapAsync(
+        [Parent] QuyetDinhDto qd, ICurrentUser user, IPhamViDuLieuService phamVi, IPhuCapTheoQuyetDinhDataLoader l,
+        CancellationToken ct)
+        => await GetAnLuongAsync(qd, user, phamVi, ct) ? [] : await l.LoadAsync(qd.Id, ct) ?? [];
+
+    /// <summary>Phụ lục sinh khi ký QĐ (3D); null khi chưa có hoặc ngoài phạm vi xem HĐ.</summary>
+    public static async Task<HotelHR.Application.Services.HopDongLaoDong.PhuLuc.PhuLucDto?> GetPhuLucHopDongAsync(
+        [Parent] QuyetDinhDto qd, IPhuLucTheoIdDataLoader l, CancellationToken ct)
+        => qd.PhuLucHopDongId is int id ? await l.LoadAsync(id, ct) : null;
 
     public static string? GetBanScanUrl([Parent] QuyetDinhDto qd) =>
         qd.CoBanScan ? DuongDanTep.Tep(NguonTepQuyetDinh.MaLoai, qd.Id) : null;

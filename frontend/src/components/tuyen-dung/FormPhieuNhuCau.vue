@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { WinButton, WinComboBox, WinDatePicker, WinDrawer, WinInfoBar, WinTextArea, WinTextBox } from '@/components/ui'
+import { WinButton, WinComboBox, WinDatePicker, WinDrawer, WinInfoBar, WinTextArea, WinNumberBox, WinTextBox } from '@/components/ui'
 import { useLuaChonDanhMuc } from '@/composables/useDanhMuc'
 import { useChonNhanVienLienKet } from '@/composables/useTaiKhoan'
 import { useCapBac, useCayBoPhan, useChucDanh } from '@/composables/useToChuc'
@@ -99,7 +99,7 @@ async function luu(): Promise<void> {
             :disabled="!form.boPhanId" :error="loi.chucDanhId"
           />
           <WinComboBox v-model="form.capBacId" :options="luaChonCb" :label="t('tuyenDung.phieu.truong.capBacId')" clearable />
-          <WinTextBox v-model="form.soLuong" type="number" inputmode="numeric" :label="t('tuyenDung.phieu.truong.soLuong')" required :error="loi.soLuong" />
+          <WinNumberBox v-model="form.soLuong" :min="1" spin :label="t('tuyenDung.phieu.truong.soLuong')" required :error="loi.soLuong" />
           <WinComboBox v-model="form.loaiHinhLamViec" :options="luaChonLoaiHinh" :label="t('tuyenDung.phieu.truong.loaiHinhLamViec')" required />
           <WinComboBox
             v-model="form.nhomLaoDong" :options="luaChonNhom" :label="t('tuyenDung.phieu.truong.nhomLaoDong')" required
@@ -131,11 +131,11 @@ async function luu(): Promise<void> {
           <WinTextBox v-model="form.yeuCauNgoaiNgu" :label="t('tuyenDung.phieu.truong.yeuCauNgoaiNgu')" :maxlength="DO_DAI_PHIEU.yeuCau" />
           <WinTextBox v-model="form.yeuCauKinhNghiem" :label="t('tuyenDung.phieu.truong.yeuCauKinhNghiem')" :maxlength="DO_DAI_PHIEU.yeuCau" />
           <WinTextBox v-model="form.yeuCauChungChi" :label="t('tuyenDung.phieu.truong.yeuCauChungChi')" :maxlength="DO_DAI_PHIEU.yeuCau" />
-          <WinTextBox
-            v-model="form.luongDuKienTu" inputmode="numeric" :label="t('tuyenDung.phieu.truong.luongDuKienTu')"
+          <WinNumberBox
+            v-model="form.luongDuKienTu" :suffix="t('chung.donVi.tien')" :label="t('tuyenDung.phieu.truong.luongDuKienTu')"
             :hint="t('tuyenDung.phieu.goiY.luong')" :error="loi.luongDuKien"
           />
-          <WinTextBox v-model="form.luongDuKienDen" inputmode="numeric" :label="t('tuyenDung.phieu.truong.luongDuKienDen')" />
+          <WinNumberBox v-model="form.luongDuKienDen" :suffix="t('chung.donVi.tien')" :label="t('tuyenDung.phieu.truong.luongDuKienDen')" />
         </div>
       </fieldset>
     </form>

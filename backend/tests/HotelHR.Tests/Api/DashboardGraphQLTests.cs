@@ -36,14 +36,14 @@ public class DashboardGraphQLTests(HotelHRApiFactory factory) : IClassFixture<Ho
         """;
 
     [Theory]
-    [InlineData("admin", SqliteTestHost.AdminMatKhau, "QUAN_TRI", "TOAN_KHACH_SAN", null)] // không có quyền duyệt
-    [InlineData("hr.demo", TaiKhoanDemo.MatKhau, "QUAN_TRI", "TOAN_KHACH_SAN", "CAN_TOI_DUYET")]
-    [InlineData("tbp.demo", TaiKhoanDemo.MatKhau, "QUAN_LY", "BO_PHAN", "CAN_TOI_DUYET")]
-    [InlineData("kt.demo", TaiKhoanDemo.MatKhau, "QUAN_LY", "TOAN_KHACH_SAN", null)]      // không có quyền duyệt
-    [InlineData("gm.demo", TaiKhoanDemo.MatKhau, "QUAN_LY", "TOAN_KHACH_SAN", "CAN_TOI_DUYET")]
-    [InlineData("nv.demo", TaiKhoanDemo.MatKhau, "NHAN_VIEN", "CA_NHAN", "DON_CUA_TOI")]
+    [InlineData("admin", SqliteTestHost.AdminMatKhau, "QUAN_TRI", "TOAN_KHACH_SAN", null, false)]
+    [InlineData("hr.demo", TaiKhoanDemo.MatKhau, "QUAN_TRI", "TOAN_KHACH_SAN", "CAN_TOI_DUYET", true)]
+    [InlineData("tbp.demo", TaiKhoanDemo.MatKhau, "QUAN_LY", "BO_PHAN", "CAN_TOI_DUYET", false)]
+    [InlineData("kt.demo", TaiKhoanDemo.MatKhau, "QUAN_LY", "TOAN_KHACH_SAN", null, false)]
+    [InlineData("gm.demo", TaiKhoanDemo.MatKhau, "QUAN_LY", "TOAN_KHACH_SAN", "CAN_TOI_DUYET", true)]
+    [InlineData("nv.demo", TaiKhoanDemo.MatKhau, "NHAN_VIEN", "CA_NHAN", "DON_CUA_TOI", false)]
     public async Task Moi_tai_khoan_thay_dung_nhom_va_dashboard_theo_pham_vi(
-        string ten, string matKhau, string nhom, string phamVi, string? cheDoHangCho)
+        string ten, string matKhau, string nhom, string phamVi, string? cheDoHangCho, bool hangChoDaTrienKhai)
     {
         var (token, nguoiDung) = await DangNhapAsync(ten, matKhau);
         Assert.Equal(nhom, nguoiDung.GetProperty("nhomGiaoDien").GetString());
@@ -63,14 +63,16 @@ public class DashboardGraphQLTests(HotelHRApiFactory factory) : IClassFixture<Ho
         else
         {
             Assert.Equal(cheDoHangCho, hangCho.GetProperty("cheDo").GetString());
-            Assert.False(hangCho.GetProperty("daTrienKhai").GetBoolean()); // M1: chưa triển khai
+            Assert.Equal(hangChoDaTrienKhai, hangCho.GetProperty("daTrienKhai").GetBoolean());
         }
         Assert.Equal(30, d.GetProperty("canhBaoHopDong").GetProperty("soNgayCanhBao").GetInt32());
 
         var laCaNhan = phamVi == "CA_NHAN";
         Assert.Equal(laCaNhan, d.GetProperty("kpiNhanSu").ValueKind == JsonValueKind.Null);
         Assert.Equal(laCaNhan, d.GetProperty("theCaNhan").ValueKind != JsonValueKind.Null);
-        Assert.False(d.GetProperty("canhBaoHopDong").GetProperty("daTrienKhai").GetBoolean());
+        Assert.True(d.GetProperty("canhBaoHopDong").GetProperty("daTrienKhai").GetBoolean());
+        if (!laCaNhan)
+            Assert.True(d.GetProperty("kpiNhanSu").GetProperty("daTrienKhai").GetBoolean());
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { taoRouteSapCo, timMucTheoRoute } from '@/config/menu'
+import { routeFormCauHinhHopDong, routeHopDong } from './routeHopDong'
 import { useXacThucStore } from '@/stores/useXacThucStore'
 import { duongDanQuayLai, thoaMan } from '@/utils/quyen'
 
@@ -45,6 +46,20 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/nhan-su/ToChucView.vue'),
         meta: metaTuMenu('nhan-su.to-chuc'),
       },
+      {
+        path: 'nhan-su/hop-dong/cau-hinh',
+        name: 'nhan-su.hop-dong.cau-hinh',
+        component: () => import('@/views/hop-dong/CauHinhHopDongView.vue'),
+        meta: metaTuMenu('nhan-su.hop-dong.cau-hinh'),
+      },
+      ...routeFormCauHinhHopDong(),
+      {
+        path: 'nhan-su/hop-dong',
+        name: 'nhan-su.hop-dong',
+        component: () => import('@/views/hop-dong/HopDongView.vue'),
+        meta: metaTuMenu('nhan-su.hop-dong'),
+      },
+      ...routeHopDong(),
       {
         path: 'nhan-su/nhan-vien',
         name: 'nhan-su.nhan-vien',
@@ -95,6 +110,20 @@ const routes: RouteRecordRaw[] = [
         meta: { tieuDe: 'Tuyển dụng', dieuKien: { quyen: ['TUYEN_DUNG.XEM'], phamViToiThieu: 'BO_PHAN' as const } },
       },
       {
+        path: 'nhan-su/tuyen-dung/ho-so/tao',
+        name: 'nhan-su.tuyen-dung.ho-so.tao',
+        component: () => import('@/views/nhan-su/FormHoSoView.vue'),
+        props: (route) => ({ phieu: /^\d+$/.test(String(route.query.phieu ?? '')) ? Number(route.query.phieu) : null }),
+        meta: { tieuDe: 'Tuyển dụng', dieuKien: { quyen: ['TUYEN_DUNG.QUAN_LY'] } },
+      },
+      {
+        path: 'nhan-su/tuyen-dung/ho-so/:id(\\d+)/sua',
+        name: 'nhan-su.tuyen-dung.ho-so.sua',
+        component: () => import('@/views/nhan-su/FormHoSoView.vue'),
+        props: (route) => ({ id: Number(route.params.id) }),
+        meta: { tieuDe: 'Tuyển dụng', dieuKien: { quyen: ['TUYEN_DUNG.QUAN_LY'] } },
+      },
+      {
         path: 'nhan-su/tuyen-dung/ho-so/:id(\\d+)',
         name: 'nhan-su.tuyen-dung.ho-so',
         component: () => import('@/views/nhan-su/ChiTietHoSoView.vue'),
@@ -107,6 +136,12 @@ const routes: RouteRecordRaw[] = [
         name: 'ca-nhan.phong-van',
         component: () => import('@/views/ca-nhan/PhongVanCuaToiView.vue'),
         meta: metaTuMenu('ca-nhan.phong-van'),
+      },
+      {
+        path: 'ca-nhan/hop-dong',
+        name: 'ca-nhan.hop-dong',
+        component: () => import('@/views/ca-nhan/HopDongCuaToiView.vue'),
+        meta: metaTuMenu('ca-nhan.hop-dong'),
       },
       {
         path: 'ca-nhan/ho-so',

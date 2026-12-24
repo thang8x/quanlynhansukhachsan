@@ -45,6 +45,8 @@ public class QuyetDinhNhanSu : BaseEntity
     /// <summary>Khen thưởng / kỷ luật – chỉ lưu hồ sơ (M5 mới đưa vào lương).</summary>
     public decimal? SoTien { get; set; }
     public decimal? LuongCoBanMoi { get; set; }
+    /// <summary>Mức chuẩn lương hiệu quả mới (BR-45, đợt 3D).</summary>
+    public decimal? LuongHieuQuaMoi { get; set; }
     public decimal? LuongDongBaoHiemMoi { get; set; }
 
     // Kết quả áp dụng

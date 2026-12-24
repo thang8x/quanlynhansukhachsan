@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { WinCheckbox, WinComboBox, WinTextBox } from '@/components/ui'
+import { WinCheckbox, WinComboBox, WinNumberBox } from '@/components/ui'
 import { useLuaChonDanhMuc } from '@/composables/useDanhMuc'
 import { useNhiemKyChucVu } from '@/composables/useQuyetDinh'
 import { useCapBac, useCayBoPhan, useChucDanh, useChucVu } from '@/composables/useToChuc'
@@ -110,8 +110,8 @@ watch(chucDanh, (ds) => {
   </template>
 
   <template v-else-if="nhom === 'tien'">
-    <WinTextBox
-      v-model="form.soTien" :label="t('quyetDinh.truong.soTien')" inputmode="numeric" :hint="t('quyetDinh.goiY.soTien')"
+    <WinNumberBox
+      v-model="form.soTien" :label="t('quyetDinh.truong.soTien')" :suffix="t('chung.donVi.tien')" :hint="t('quyetDinh.goiY.soTien')"
       :error="props.loi.soTien"
     />
   </template>

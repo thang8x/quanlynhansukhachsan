@@ -36,7 +36,7 @@ export const MAU_TRANG_THAI_QD: Readonly<Record<TrangThaiQuyetDinh, StatusVarian
   NHAP: 'neutral', DA_KY: 'warning', DA_AP_DUNG: 'success', DA_HUY: 'danger',
 }
 /** Loại backend chưa áp dụng được (LOAI_QUYET_DINH_CHUA_HO_TRO) – ẩn khỏi form tạo. */
-export const LOAI_CHUA_HO_TRO: readonly LoaiQuyetDinh[] = ['THAY_DOI_LUONG']
+export const LOAI_CHUA_HO_TRO: readonly LoaiQuyetDinh[] = []
 
 /** Tải lại các truy vấn phụ thuộc sau khi đổi trạng thái quyết định. */
 const NAP_LAI = ['DanhSachQuyetDinh', 'ChiTietQuyetDinh', 'NhiemKyChucVu', 'LichSuCongTac', 'ChiTietNhanVien']

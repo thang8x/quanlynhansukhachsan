@@ -39,6 +39,7 @@
 | UC-18 | Tiếp nhận ứng viên thành NV (gồm tái tuyển, hủy tiếp nhận) | HR | 2.11 | FR-TD-11…13 |
 | UC-19 | Ẩn danh hóa & báo cáo tuyển dụng | Hệ thống, HR | 2.11 | FR-TD-15…16 |
 | UC-20 | Dashboard nhân sự dữ liệu thật | Mọi người | 2.8 | FR-DB-01…03 |
+| UC-21 | Phân tích, ưu tiên & dự báo nhu cầu tuyển dụng | HR, TBP/HOD | 2.11 | FR-TD-18 |
 
 ## 3. Yêu cầu chức năng
 
@@ -140,6 +141,7 @@
 | FR-TD-15 | Job hằng ngày **ẩn danh hóa** hồ sơ `KhongTuyen` quá N tháng (tham số, mặc định 12); HR ẩn danh ngay theo yêu cầu ứng viên | M | Hồ sơ kết thúc 13 tháng trước · Thì CCCD, SĐT, email, địa chỉ, tệp bị xóa, `daAnDanh = true` | §3.7.5, §11.2 #11 |
 | FR-TD-16 | Báo cáo tuyển dụng: phiếu đang tuyển & số còn thiếu, phễu theo trạng thái, thời gian tuyển trung bình, tỷ lệ theo nguồn | S | – | §3.7.5 |
 | FR-TD-17 | Danh mục tiêu chí phỏng vấn `TIEU_CHI_PHONG_VAN` (HR thêm/ngừng) | M | – | §11.2 #13 |
+| FR-TD-18 | Phân tích nhu cầu: KPI tuyển dụng, nhãn `Gấp`/`Bình thường` theo hạn cần người và biểu đồ đường dự báo nhu cầu theo tháng/mùa cho HR/TBP | M | Số liệu đúng phạm vi; ngưỡng ưu tiên cấu hình được; dưới 24 tháng lịch sử thì không hiển thị dự báo mùa vụ; biểu đồ tách lịch sử, nhu cầu đã duyệt và dự báo | §3.7.6 |
 
 ### 3.8 Dashboard (2.8)
 

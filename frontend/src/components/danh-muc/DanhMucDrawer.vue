@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
-import { WinButton, WinDrawer, WinInfoBar, WinTextBox } from '@/components/ui'
+import { WinButton, WinDrawer, WinInfoBar, WinNumberBox, WinTextBox } from '@/components/ui'
 import { useLuuDanhMuc } from '@/composables/useDanhMuc'
 import type { DanhMucFieldsFragment } from '@/graphql/generated/graphql'
 import { useThongBaoStore } from '@/stores/useThongBaoStore'
@@ -96,10 +96,10 @@ async function luu(): Promise<void> {
       <WinTextBox v-model="form.ma" label="Mã" required :error="loiTruong.ma" autocomplete="off" />
       <WinTextBox v-model="form.ten" label="Tên" required :error="loiTruong.ten" autocomplete="off" />
       <WinTextBox v-model="form.tenVietTat" label="Tên viết tắt" :error="loiTruong.tenVietTat" autocomplete="off" />
-      <WinTextBox
+      <WinNumberBox
         v-model="form.thuTu"
         label="Thứ tự"
-        inputmode="numeric"
+        spin
         :hint="laSua ? undefined : 'Bỏ trống để xếp cuối danh sách.'"
         :error="loiTruong.thuTu"
       />

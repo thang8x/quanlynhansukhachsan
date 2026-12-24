@@ -19,7 +19,7 @@ export default {
     ngayHetHieuLuc: 'Ngày hết hiệu lực', noiDung: 'Nội dung', boPhanMoi: 'Bộ phận mới', chucDanhMoi: 'Chức danh mới',
     capBacMoi: 'Cấp bậc mới', nhomLaoDongMoi: 'Nhóm lao động mới', chucVu: 'Chức vụ', boPhanChucVu: 'Bộ phận của chức vụ',
     laKiemNhiem: 'Kiêm nhiệm (không tính là chức vụ chính)', ngayNghiViec: 'Ngày nghỉ việc', lyDoNghiViec: 'Lý do nghỉ việc',
-    soTien: 'Số tiền (VNĐ)', ghiChu: 'Ghi chú', ngayKy: 'Ngày ký', nguoiKy: 'Người ký', chucVuNguoiKy: 'Chức vụ người ký',
+    soTien: 'Số tiền', ghiChu: 'Ghi chú', ngayKy: 'Ngày ký', nguoiKy: 'Người ký', chucVuNguoiKy: 'Chức vụ người ký',
     lyDoHuy: 'Lý do hủy', chucVuDangGiu: 'Chức vụ đang giữ', banScan: 'Bản scan', giuNguyen: 'Giữ nguyên', theoBoPhan: 'Theo bộ phận mới',
   },
   goiY: {

@@ -25,7 +25,8 @@ public interface ITiepNhanService
 
 public sealed class TiepNhanService(
     IAppDbContext db, TimeProvider time, KiemTraTiepNhan kiemTra, IKiemTraTrungUngVien trung, IChucDanhService chucDanh,
-    IMaTuSinhService maTuSinh, IThuHoiTaiKhoanNhanVien taiKhoan, LichSuTuyenDung lichSu) : ITiepNhanService
+    IMaTuSinhService maTuSinh, IThuHoiTaiKhoanNhanVien taiKhoan, LichSuTuyenDung lichSu,
+    HopDongLaoDong.HopDongTuTuyenDung hopDong) : ITiepNhanService
 {
     public Task<IReadOnlyList<string>> TruongConThieuAsync(int hoSoId, CancellationToken ct = default) =>
         kiemTra.TruongConThieuAsync(hoSoId, null, ct);
@@ -110,7 +111,8 @@ public sealed class TiepNhanService(
                 MoTa = $"Từ hồ sơ tuyển dụng {h.MaHoSo}",
             });
 
-        // TODO(M3): sinh HĐ thử việc / chính thức nháp theo đề nghị (NK-05).
+        // 3D (NK-05, Q-3D-11): HĐ nháp theo đề nghị – HR rà soát, trình duyệt sau.
+        var hdNhap = await hopDong.SinhNhapAsync(nv, h, deNghi, l.BoPhanId, l.ChucDanhId, l.NhomLaoDong, l.NgayVaoLam, ct);
         var qd = new QuyetDinhNhanSu
         {
             Loai = LoaiQuyetDinh.TiepNhan, NhanVien = nv, TrangThai = TrangThaiQuyetDinh.Nhap, NgayHieuLuc = l.NgayVaoLam,
@@ -135,7 +137,8 @@ public sealed class TiepNhanService(
         await db.LuuCoKiemTraAsync(ct);
 
         var tk = await taiKhoan.TaiKhoanCuaNhanVienAsync(nv.Id, ct);
-        return new KetQuaTiepNhanDto(nv.Id, qd.Id, laTaiTuyen, tk is { DangHoatDong: false } ? tk.Id : null, tk is null);
+        return new KetQuaTiepNhanDto(nv.Id, qd.Id, laTaiTuyen, tk is { DangHoatDong: false } ? tk.Id : null, tk is null,
+            hdNhap.Id);
     }
 
     private async Task KiemTraCongViecAsync(TiepNhanUngVienLenh l, HoSoTuyenDung h, CancellationToken ct)

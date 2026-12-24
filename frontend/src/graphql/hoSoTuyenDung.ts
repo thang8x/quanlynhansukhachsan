@@ -268,6 +268,8 @@ export const TiepNhanUngVienMutation = graphql(`
         goiYTaoTaiKhoan
         taiKhoanCanMoLaiId
         quyetDinhTiepNhanId
+        hopDongNhapId
+        hopDongNhap { id soHopDong }
         nhanVien { id maNhanVien hoTen }
       }
       loi { ... on LoiNghiepVu { ma message } }

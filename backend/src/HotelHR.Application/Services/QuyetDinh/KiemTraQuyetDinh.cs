@@ -1,5 +1,6 @@
 using HotelHR.Application.Common;
 using HotelHR.Application.Services.DanhMucChung;
+using HotelHR.Application.Services.HopDongLaoDong.PhuLuc;
 using HotelHR.Application.Services.ToChuc;
 using HotelHR.Domain.Common;
 using HotelHR.Domain.Entities;
@@ -13,7 +14,7 @@ namespace HotelHR.Application.Services.QuyetDinh;
 /// kèm tên trường; trường không thuộc loại ⇒ bỏ (null). Dùng chung cho lập, sửa và tiện ích điều chuyển / nghỉ việc.
 /// </summary>
 public sealed class KiemTraQuyetDinh(
-    IAppDbContext db, IChucDanhService chucDanh, IDanhMucService danhMuc, TimeProvider time)
+    IAppDbContext db, IChucDanhService chucDanh, IDanhMucService danhMuc, PhuLucTuQuyetDinh phuLuc, TimeProvider time)
 {
     public const int DoDaiSo = 50;
     public const int DoDaiNoiDung = 4000;
@@ -22,9 +23,6 @@ public sealed class KiemTraQuyetDinh(
 
     public async Task GanAsync(QuyetDinhNhanSu qd, NhanVien nv, ThongTinQuyetDinhLenh l, CancellationToken ct)
     {
-        if (qd.Loai == LoaiQuyetDinh.ThayDoiLuong)
-            throw new LoiNghiepVuException(MaLoiQuyetDinh.LoaiChuaHoTro,
-                "Quyết định thay đổi lương sẽ hỗ trợ cùng phân hệ Hợp đồng (M3).");
         if (nv.TrangThai == TrangThaiNhanVien.DaNghiViec)
             throw new LoiNghiepVuException(MaLoiQuyetDinh.NhanVienDaNghiViec, "Nhân viên đã nghỉ việc.");
         if (l.NgayHetHieuLuc is { } het && het < l.NgayHieuLuc)
@@ -39,6 +37,7 @@ public sealed class KiemTraQuyetDinh(
         qd.NhomLaoDongMoi = null;
         qd.LaKiemNhiem = false;
         qd.SoTien = null;
+        qd.LuongCoBanMoi = qd.LuongHieuQuaMoi = qd.LuongDongBaoHiemMoi = null;
 
         var thieu = new List<string>();
         switch (qd.Loai)
@@ -60,6 +59,27 @@ public sealed class KiemTraQuyetDinh(
         }
         if (thieu.Count > 0)
             throw new LoiNghiepVuException(MaLoiQuyetDinh.ThieuThongTin, $"Còn thiếu: {string.Join(", ", thieu)}.");
+        await LuongAsync(qd, l, ct);
+    }
+
+    /// <summary>
+    /// Nội dung lương / phụ cấp (đợt 3D, 04 §8): chỉ cho thay đổi lương, bổ nhiệm, miễn nhiệm, điều chuyển; kiểm như phụ lục
+    /// (HĐ bao phủ ngày QĐ, không thử việc, có thay đổi). Thay toàn bộ phụ cấp QĐ.
+    /// </summary>
+    private async Task LuongAsync(QuyetDinhNhanSu qd, ThongTinQuyetDinhLenh l, CancellationToken ct)
+    {
+        var phuCap = PhuLucTuQuyetDinh.CoTheSinh(qd.Loai) ? l.PhuCap ?? [] : [];
+        if (PhuLucTuQuyetDinh.CoTheSinh(qd.Loai))
+        {
+            qd.LuongCoBanMoi = l.LuongCoBanMoi;
+            qd.LuongHieuQuaMoi = l.LuongHieuQuaMoi;
+            qd.LuongDongBaoHiemMoi = l.LuongDongBaoHiemMoi;
+            await phuLuc.KiemTraAsync(qd, phuCap, ct);
+        }
+        if (qd.Id != 0)
+            db.QuyetDinhPhuCap.RemoveRange(await db.QuyetDinhPhuCap.Where(p => p.QuyetDinhId == qd.Id).ToListAsync(ct));
+        foreach (var p in phuCap)
+            qd.PhuCap.Add(new QuyetDinhPhuCap { LoaiPhuCapId = p.LoaiPhuCapId, SoTienMoi = p.SoTien, TyLeMoi = p.TyLe });
     }
 
     /// <summary>Số QĐ trim, ≤ 50 ký tự, duy nhất (BR-14) – bỏ qua chính QĐ <paramref name="boQuaId"/>.</summary>

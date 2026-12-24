@@ -170,6 +170,34 @@ public class TiepNhanServiceTests
         Assert.Equal(0, await DbAsync(host, db => db.PhieuNhuCauTuyenDung.Where(p => p.Id == c.Phieu).Select(p => p.SoDaTiepNhan).SingleAsync()));
     }
 
+    [Fact] // 3D TC-TH: tiếp nhận sinh HĐ thử việc nháp; hủy tiếp nhận hủy HĐ nháp hoặc chặn khi HĐ đã ký
+    public async Task Tiep_nhan_sinh_hop_dong_thu_viec_nhap_va_huy_theo()
+    {
+        await using var host = await SqliteTestHost.CreateAsync();
+        var c = await DungAsync(host, soLuong: 3);
+        await host.DangNhapHrAsync();
+        var kq = await TiepNhanAsync(host, c);
+
+        var hd = await DbAsync(host, db => db.HopDong.SingleAsync(x => x.Id == kq.HopDongNhapId));
+        Assert.Equal((LoaiHopDong.ThuViec, TrangThaiHopDong.Nhap, NguonTaoHopDong.TuyenDung, kq.NhanVienId, HomNay),
+            (hd.Loai, hd.TrangThai, hd.NguonTao, hd.NhanVienId, hd.NgayHieuLuc));
+        Assert.Equal((HomNay.AddDays(29), 7_000_000m, 8_000_000m), (hd.NgayHetHan, hd.LuongCoBan, hd.LuongCoBanChinhThuc));
+
+        await HuyAsync(host, c.HoSo);
+        Assert.Equal(TrangThaiHopDong.DaHuy,
+            await DbAsync(host, db => db.HopDong.IgnoreQueryFilters().Where(x => x.Id == hd.Id).Select(x => x.TrangThai).SingleAsync()));
+
+        // Tiếp nhận lại, HĐ đã ký ⇒ không hủy tiếp nhận được (E6018).
+        kq = await TiepNhanAsync(host, c);
+        await DbAsync(host, async db =>
+        {
+            var x = await db.HopDong.SingleAsync(h => h.Id == kq.HopDongNhapId);
+            x.TrangThai = TrangThaiHopDong.DaKy;
+            return await db.SaveChangesAsync();
+        });
+        Assert.Equal("DA_CO_HOP_DONG_KY", (await Assert.ThrowsAsync<LoiNghiepVuException>(() => HuyAsync(host, c.HoSo))).Ma);
+    }
+
     internal sealed record Canh(int Phieu, int HoSo, int LeTan, int NvLeTan, int Hue, int NganHang, int HkBp);
 
     /// <summary>Phiếu lễ tân đang tuyển + hồ sơ "nhận việc" đủ trường, có đề nghị đồng ý, 1 chứng chỉ, 1 tệp.</summary>

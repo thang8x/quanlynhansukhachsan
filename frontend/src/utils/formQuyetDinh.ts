@@ -5,6 +5,8 @@ import type {
   QuyetDinhFieldsFragment,
   TaoQuyetDinhInput,
 } from '@/graphql/generated/graphql'
+import type { DongPhuCap, TraLoaiPhuCap } from '@/utils/formHopDong'
+import { docSoThapPhan } from '@/utils/kiemTraForm'
 
 /**
  * Trạng thái form quyết định (tạo / sửa nháp) – khớp `TaoQuyetDinhInput` / `CapNhatQuyetDinhInput` (04 §13).
@@ -27,10 +29,21 @@ export interface FormQuyetDinh {
   laKiemNhiem: boolean
   lyDoNghiViecId: number | null
   soTien: string
+  /** Lương / phụ cấp mới (3D) – chỉ loại `coLuong`; ô trống = giữ nguyên; phụ cấp 0 = bỏ. */
+  luongCoBanMoi: string
+  luongHieuQuaMoi: string
+  luongDongBaoHiemMoi: string
+  phuCap: DongPhuCap[]
 }
 
 export type TruongLoi = 'loai' | 'nhanVienId' | 'ngayHieuLuc' | 'ngayHetHieuLuc' | 'noiDung' | 'boPhanMoiId'
   | 'chucDanhMoiId' | 'chucVuId' | 'boPhanChucVuId' | 'lyDoNghiViecId' | 'soTien'
+  | 'luongCoBanMoi' | 'luongHieuQuaMoi' | 'luongDongBaoHiemMoi' | 'phuCap' | 'luong'
+
+/** Loại QĐ sinh phụ lục HĐ khi có nội dung lương (backend `PhuLucTuQuyetDinh.CoTheSinh`, 04 §8). */
+export const LOAI_CO_LUONG: readonly LoaiQuyetDinh[] = ['THAY_DOI_LUONG', 'BO_NHIEM', 'MIEN_NHIEM', 'DIEU_CHUYEN']
+export const coLuong = (loai: LoaiQuyetDinh | null): boolean => loai !== null && LOAI_CO_LUONG.includes(loai)
+const chuoiSo = (v: number | null | undefined) => (v === null || v === undefined ? '' : String(v))
 /** Lỗi theo trường: mã thông báo + tham số (dịch ở component để đổi ngôn ngữ vẫn đúng). */
 export type LoiFormQuyetDinh = Partial<Record<TruongLoi, { ma: string; thamSo?: Record<string, string> }>>
 
@@ -60,6 +73,7 @@ export function formRong(): FormQuyetDinh {
     loai: null, nhanVienId: null, ngayHieuLuc: '', ngayHetHieuLuc: '', soQuyetDinh: '', noiDung: '',
     boPhanMoiId: null, chucDanhMoiId: null, capBacMoiId: null, nhomLaoDongMoi: null,
     chucVuId: null, boPhanChucVuId: null, laKiemNhiem: false, lyDoNghiViecId: null, soTien: '',
+    luongCoBanMoi: '', luongHieuQuaMoi: '', luongDongBaoHiemMoi: '', phuCap: [],
   }
 }
 
@@ -80,6 +94,10 @@ export function formTuQuyetDinh(qd: QuyetDinhFieldsFragment): FormQuyetDinh {
     laKiemNhiem: qd.laKiemNhiem,
     lyDoNghiViecId: qd.lyDoNghiViecId ?? null,
     soTien: qd.soTien == null ? '' : String(qd.soTien),
+    luongCoBanMoi: chuoiSo(qd.luongCoBanMoi),
+    luongHieuQuaMoi: chuoiSo(qd.luongHieuQuaMoi),
+    luongDongBaoHiemMoi: chuoiSo(qd.luongDongBaoHiemMoi),
+    phuCap: qd.phuCap.map((p) => ({ loaiPhuCapId: p.loaiPhuCapId, giaTri: chuoiSo(p.donViTinh === 'TY_LE' ? p.tyLeMoi : p.soTienMoi) })),
   }
 }
 
@@ -112,12 +130,65 @@ function thongTin(f: FormQuyetDinh) {
   }
 }
 
-export function sangInputTao(f: FormQuyetDinh): TaoQuyetDinhInput {
-  return { loai: f.loai as LoaiQuyetDinh, nhanVienId: f.nhanVienId as number, ...thongTin(f) }
+const tienHoacNull = (s: string) => {
+  const v = docSoTien(s)
+  return v === null || Number.isNaN(v) ? null : v
+}
+const laTyLe = (p: DongPhuCap, traLoai: TraLoaiPhuCap) => p.loaiPhuCapId !== null && traLoai(p.loaiPhuCapId)?.donViTinh === 'TY_LE'
+
+/**
+ * Phần lương của input – chỉ gửi khi loại có lương **và** người dùng xem được lương (`traLoai` ≠ null). Không gửi ⇒ backend
+ * giữ nguyên mức đã có khi sửa (người thiếu HOP_DONG.XEM_LUONG gửi lương bị chặn KHONG_DU_QUYEN).
+ */
+function phanLuong(f: FormQuyetDinh, traLoai: TraLoaiPhuCap | null) {
+  if (!traLoai || !coLuong(f.loai)) return {}
+  return {
+    luongCoBanMoi: tienHoacNull(f.luongCoBanMoi),
+    luongHieuQuaMoi: tienHoacNull(f.luongHieuQuaMoi),
+    luongDongBaoHiemMoi: tienHoacNull(f.luongDongBaoHiemMoi),
+    phuCap: f.phuCap.map((p) => {
+      const tyLe = laTyLe(p, traLoai)
+      return { loaiPhuCapId: p.loaiPhuCapId ?? 0, soTien: tyLe ? null : tienHoacNull(p.giaTri), tyLe: tyLe ? docSoThapPhan(p.giaTri) : null }
+    }),
+  }
 }
 
-export function sangInputCapNhat(f: FormQuyetDinh, id: number, rowVersion: string): CapNhatQuyetDinhInput {
-  return { id, rowVersion, ...thongTin(f) }
+export function sangInputTao(f: FormQuyetDinh, traLoai: TraLoaiPhuCap | null = null): TaoQuyetDinhInput {
+  return { loai: f.loai as LoaiQuyetDinh, nhanVienId: f.nhanVienId as number, ...thongTin(f), ...phanLuong(f, traLoai) }
+}
+
+export function sangInputCapNhat(
+  f: FormQuyetDinh, id: number, rowVersion: string, traLoai: TraLoaiPhuCap | null = null,
+): CapNhatQuyetDinhInput {
+  return { id, rowVersion, ...thongTin(f), ...phanLuong(f, traLoai) }
+}
+
+/**
+ * Kiểm tra phần lương (gọi khi người dùng xem được lương): số tiền hợp lệ, phụ cấp mỗi loại một dòng, không âm (E6036);
+ * QĐ thay đổi lương phải có ít nhất một thay đổi (E6021) – backend kiểm lại so với mức đang áp dụng.
+ */
+export function kiemTraLuong(f: FormQuyetDinh, traLoai: TraLoaiPhuCap): LoiFormQuyetDinh {
+  const loi: LoiFormQuyetDinh = {}
+  if (!coLuong(f.loai)) return loi
+  const kiemTien = (k: 'luongCoBanMoi' | 'luongHieuQuaMoi' | 'luongDongBaoHiemMoi', duong: boolean) => {
+    const v = docSoTien(f[k])
+    if (v === null) return
+    if (Number.isNaN(v)) loi[k] = { ma: 'E5102' }
+    else if (duong && v <= 0) loi[k] = { ma: 'E6033' }
+  }
+  kiemTien('luongCoBanMoi', true)
+  kiemTien('luongHieuQuaMoi', false)
+  kiemTien('luongDongBaoHiemMoi', true)
+  const dsLoai = f.phuCap.map((p) => p.loaiPhuCapId)
+  const giaTriSai = (p: DongPhuCap) => {
+    const v = laTyLe(p, traLoai) ? docSoThapPhan(p.giaTri) : docSoTien(p.giaTri)
+    return v === null || Number.isNaN(v) || v < 0
+  }
+  if (dsLoai.some((id) => id === null) || new Set(dsLoai).size !== dsLoai.length || f.phuCap.some(giaTriSai))
+    loi.phuCap = { ma: 'E6036' }
+  const khongDoi = [f.luongCoBanMoi, f.luongHieuQuaMoi, f.luongDongBaoHiemMoi].every((s) => !s.trim()) && f.phuCap.length === 0
+  if (f.loai === 'THAY_DOI_LUONG' && khongDoi) loi.luong = { ma: 'E6021' }
+  return loi
 }
 
 /** Kiểm tra phía client (trùng quy tắc backend) – trả lỗi theo trường; rỗng = hợp lệ. `nhan(truong)` dịch tên trường. */

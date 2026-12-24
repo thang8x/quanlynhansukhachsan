@@ -1,6 +1,6 @@
 # Module 2 – Hồ sơ nhân viên, Bộ phận & Tuyển dụng
 
-> Tham chiếu: [PRD §3](../PRD.md#3-phân-hệ-1--hồ-sơ-nhân-viên--bộ-phận) (§3.1–§3.7) · [ROADMAP M2](../ROADMAP.md#m2--hồ-sơ-nhân-viên--bộ-phận) · [THIET_KE_CSDL.md](../THIET_KE_CSDL.md) · Quy tắc: [CLAUDE.md](../../CLAUDE.md)
+> Tham chiếu: [PRD §3](../PRD.md#3-phân-hệ-1--hồ-sơ-nhân-viên--bộ-phận) (§3.1–§3.7.6) · [ROADMAP M2](../ROADMAP.md#m2--hồ-sơ-nhân-viên--bộ-phận) · [THIET_KE_CSDL.md](../THIET_KE_CSDL.md) · Quy tắc: [CLAUDE.md](../../CLAUDE.md)
 > Ngày lập: 2026-12-18 · Trạng thái: **Thiết kế – sẵn sàng triển khai đợt 2A** · Nền tảng: [Module 0](../module-0/README.md) (đăng nhập, phân quyền động, menu, Dashboard) đã xong
 
 Module 2 số hóa **tổ chức** (bộ phận, chức danh, cấp bậc), **hồ sơ nhân viên** và **vòng đời nhân sự trước hợp đồng**: tuyển dụng → tiếp nhận → điều chuyển / bổ nhiệm → thôi việc. Các module M3–M6 (hợp đồng, ca, công, lương, BH) đều đọc dữ liệu từ đây.
@@ -16,6 +16,7 @@ Module 2 số hóa **tổ chức** (bộ phận, chức danh, cấp bậc), **h�
 | 2. Thiết kế chi tiết | [05-thiet-ke-giao-dien.md](05-thiet-ke-giao-dien.md) | Sitemap, route, menu, wireframe, component Win11 mới, microcopy | FE, thiết kế |
 | 3. Kế hoạch phát triển | [06-ke-hoach-trien-khai.md](06-ke-hoach-trien-khai.md) | WBS 6 đợt (2A–2F), task B/F, phụ thuộc, ước lượng, Gantt | Cả nhóm |
 | 5. Kiểm thử | [07-ke-hoach-kiem-thu.md](07-ke-hoach-kiem-thu.md) | Chiến lược 3 tầng (unit / GraphQL / Playwright), test case TC ↔ FR, UAT | QA, HR |
+| Phân tích bổ sung | [08-phan-tich-du-bao-nhu-cau-nhan-su.md](08-phan-tich-du-bao-nhu-cau-nhan-su.md) | KPI, ưu tiên xử lý, biểu đồ và điều kiện dự báo nhu cầu theo mùa | HR, TBP/HOD, BA, BE/FE |
 | Theo dõi | [TIEN_DO.md](TIEN_DO.md) | Báo cáo tiến trình từng task, nợ kỹ thuật | Cả nhóm |
 
 ## 2. Phạm vi
@@ -30,7 +31,7 @@ Module 2 số hóa **tổ chức** (bộ phận, chức danh, cấp bậc), **h�
 | 2.6 – 2.7 | Hồ sơ của tôi; lọc phạm vi dữ liệu (toàn KS / bộ phận / cá nhân) | 2B |
 | 2.9 | Tài khoản, vai trò, ma trận quyền, nhật ký đăng nhập (UI) | 2C |
 | 2.5 + 2.10 | Quyết định nhân sự: tiếp nhận, bổ nhiệm/miễn nhiệm, điều chuyển, khen thưởng/kỷ luật, thôi việc | 2D |
-| 2.11 | Tuyển dụng: phiếu nhu cầu, hồ sơ tuyển dụng, phỏng vấn, đề nghị, **tiếp nhận tự động → NV**, tái tuyển | 2E |
+| 2.11 | Tuyển dụng: phiếu nhu cầu, hồ sơ tuyển dụng, phỏng vấn, đề nghị, **tiếp nhận tự động → NV**, tái tuyển; phân tích ưu tiên & dự báo (§3.7.6; phần mở rộng chưa xếp lịch) | 2E (quy trình lõi) / chưa lập lịch phần mở rộng |
 | 2.8 | Dashboard dữ liệu thật (KPI, cảnh báo chứng chỉ, hàng chờ) + seed 50 NV + nghiệm thu | 2F |
 
 **Ngoài phạm vi**
@@ -83,6 +84,8 @@ flowchart LR
 
 > Theo CLAUDE.md: mỗi đợt làm **theo chiều dọc** DB → GraphQL → Vue UI; trước khi đóng mỗi task chạy `dotnet build`, `dotnet test`, `npm run build`. Thay đổi entity → migration + `/database/schema.sql` (skill `ef-sql-sync`).
 
+> **Phạm vi mới:** báo cáo [08](08-phan-tich-du-bao-nhu-cau-nhan-su.md) phân tích phần mở rộng FR-TD-18. Đây là tài liệu yêu cầu/đề xuất; chưa có triển khai, chưa thay đổi trạng thái task hoặc cam kết lịch 2F.
+
 ## 5. Ma trận truy vết (tóm tắt)
 
 | Lát cắt | Yêu cầu ([01](01-dac-ta-yeu-cau.md)) | Thiết kế ([02](02-thiet-ke-nghiep-vu.md)) | Task ([06](06-ke-hoach-trien-khai.md)) | Kiểm thử ([07](07-ke-hoach-kiem-thu.md)) |
@@ -93,7 +96,7 @@ flowchart LR
 | 2.6–2.7 Cá nhân & phạm vi | FR-CN-01…02, FR-PV-01…03 | §5 | B2B.1, B2B.5–B2B.6, F2B.4–F2B.5 | TC-CN-*, TC-PV-* |
 | 2.9 Tài khoản & quyền | FR-TK-01…09 | §6 | B2C.*, F2C.* | TC-TK-* |
 | 2.5 + 2.10 Quyết định | FR-QD-01…09 | §7 | B2D.*, F2D.* | TC-QD-* |
-| 2.11 Tuyển dụng | FR-TD-01…17 | §8 | B2E.*, F2E.* | TC-TD-* |
+| 2.11 Tuyển dụng | FR-TD-01…18 | §8, báo cáo [08](08-phan-tich-du-bao-nhu-cau-nhan-su.md) | B2E.*, F2E.*; phần mở rộng cần xếp lịch | TC-TD-* |
 | 2.8 Dashboard | FR-DB-01…03 | §9 | B2F.1, F2F.1 | TC-DB-* |
 
 ## 6. Definition of Done – Module 2

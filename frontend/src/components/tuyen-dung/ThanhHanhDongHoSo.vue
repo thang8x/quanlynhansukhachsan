@@ -9,7 +9,6 @@ import DialogKetQuaTiepNhan from './DialogKetQuaTiepNhan.vue'
 import DialogKhongTuyen from './DialogKhongTuyen.vue'
 import DialogYKien from './DialogYKien.vue'
 import FormDeNghi from './FormDeNghi.vue'
-import FormHoSo from './FormHoSo.vue'
 import FormThongTinNhanViec from './FormThongTinNhanViec.vue'
 import MenuChuyenSang from './MenuChuyenSang.vue'
 import TiepNhanDrawer from './TiepNhanDrawer.vue'
@@ -36,7 +35,7 @@ const laHr = computed(() => props.hoSo.thongTinNhanViec !== null)
 const vongKe = computed(() => Math.max(0, ...props.hoSo.phongVan.map((p) => p.vong)) + 1)
 const macDinh = computed(() => ({ boPhanId: props.hoSo.phieuNhuCau.boPhanId, chucDanhId: props.hoSo.phieuNhuCau.chucDanhId }))
 
-const mo = ref({ sua: false, nhanViec: false, datLich: false, deNghi: false, tiepNhan: false, ketQua: false, loai: false, saoChep: false, anDanh: false, huyTn: false })
+const mo = ref({ nhanViec: false, datLich: false, deNghi: false, tiepNhan: false, ketQua: false, loai: false, saoChep: false, anDanh: false, huyTn: false })
 const ketQua = ref<KetQua | null>(null)
 
 async function chuyen(dich: TrangThaiHoSoTuyenDung): Promise<void> {
@@ -85,8 +84,11 @@ function xongTiepNhan(kq: KetQua): void {
 }
 function boSung(nhom: 'nhanViec' | 'hoSo'): void {
   mo.value.tiepNhan = false
-  mo.value[nhom === 'nhanViec' ? 'nhanViec' : 'sua'] = true
+  if (nhom === 'nhanViec') mo.value.nhanViec = true
+  else suaHoSo()
 }
+/** Sửa hồ sơ mở trang riêng (không dùng drawer). */
+const suaHoSo = () => router.push({ name: 'nhan-su.tuyen-dung.ho-so.sua', params: { id: props.hoSo.id } })
 const chuyenTay = computed(() => props.hoSo.chuyenSangDuoc)
 </script>
 
@@ -102,7 +104,7 @@ const chuyenTay = computed(() => props.hoSo.chuyenSangDuoc)
     <WinButton v-if="laHr && ['DE_NGHI', 'NHAN_VIEC'].includes(props.hoSo.trangThai)" :icon="ClipboardList" @click="mo.nhanViec = true">
       {{ t('tuyenDung.hoSo.hanhDong.nhanViec') }}
     </WinButton>
-    <WinButton v-if="duoc.has('CAP_NHAT')" :icon="Pencil" @click="mo.sua = true">{{ t('tuyenDung.hoSo.hanhDong.sua') }}</WinButton>
+    <WinButton v-if="duoc.has('CAP_NHAT')" :icon="Pencil" @click="suaHoSo">{{ t('tuyenDung.hoSo.hanhDong.sua') }}</WinButton>
     <WinButton v-if="duoc.has('SAO_CHEP')" variant="subtle" :icon="Copy" @click="phieuDich = null; mo.saoChep = true">{{ t('tuyenDung.hoSo.hanhDong.saoChep') }}</WinButton>
     <RouterLink v-if="props.hoSo.nhanVien" :to="{ name: 'nhan-su.nhan-vien.chi-tiet', params: { id: props.hoSo.nhanVien.id } }">
       <WinButton :icon="UserRound">{{ t('tuyenDung.hoSo.hanhDong.moNhanVien') }}</WinButton>
@@ -113,7 +115,6 @@ const chuyenTay = computed(() => props.hoSo.chuyenSangDuoc)
     <MenuChuyenSang :dich="chuyenTay.filter((d) => d !== 'KHONG_TUYEN')" @chon="chuyen" />
   </div>
 
-  <FormHoSo v-model:open="mo.sua" :ho-so="props.hoSo" />
   <FormThongTinNhanViec v-model:open="mo.nhanViec" :ho-so="props.hoSo" />
   <DialogDatLich v-model:open="mo.datLich" :ho-so-id="props.hoSo.id" :vong-ke="vongKe" />
   <FormDeNghi v-model:open="mo.deNghi" :ho-so-id="props.hoSo.id" :de-nghi="null" :mac-dinh="macDinh" />

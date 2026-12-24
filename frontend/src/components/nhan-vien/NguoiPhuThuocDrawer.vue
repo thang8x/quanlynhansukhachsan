@@ -100,8 +100,8 @@ async function luu(): Promise<void> {
       <WinTextBox v-model="form.hoTen" label="Họ và tên" required :maxlength="DO_DAI.hoTen" :error="loi.hoTen" autocomplete="off" />
       <WinComboBox v-model="form.quanHeId" :options="quanHe" label="Quan hệ" required :error="loi.quanHeId" />
       <WinDatePicker v-model="form.ngaySinh" label="Ngày sinh" :error="loi.ngaySinh" />
-      <WinTextBox v-model="form.soCCCD" label="Số CCCD" inputmode="numeric" :maxlength="14" :error="loi.soCCCD" />
-      <WinTextBox v-model="form.maSoThue" label="Mã số thuế" inputmode="numeric" :maxlength="14" :error="loi.maSoThue" />
+      <WinTextBox v-model="form.soCCCD" label="Số CCCD" chi-so :maxlength="12" :error="loi.soCCCD" />
+      <WinTextBox v-model="form.maSoThue" label="Mã số thuế" chi-so :maxlength="12" :error="loi.maSoThue" />
       <div class="grid gap-4 sm:grid-cols-2">
         <WinDatePicker v-model="form.giamTruTuNgay" label="Giảm trừ từ ngày" required :error="loi.giamTruTuNgay" />
         <WinDatePicker v-model="form.giamTruDenNgay" label="Đến ngày" :error="loi.giamTruDenNgay" hint="Bỏ trống = chưa kết thúc." />

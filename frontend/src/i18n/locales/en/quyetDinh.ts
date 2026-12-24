@@ -18,7 +18,7 @@ export default {
     ngayHetHieuLuc: 'End date', noiDung: 'Content', boPhanMoi: 'New department', chucDanhMoi: 'New job title',
     capBacMoi: 'New grade', nhomLaoDongMoi: 'New work group', chucVu: 'Position', boPhanChucVu: 'Department of the position',
     laKiemNhiem: 'Concurrent (not the main position)', ngayNghiViec: 'Leaving date', lyDoNghiViec: 'Reason for leaving',
-    soTien: 'Amount (VND)', ghiChu: 'Note', ngayKy: 'Signing date', nguoiKy: 'Signed by', chucVuNguoiKy: 'Signer title',
+    soTien: 'Amount', ghiChu: 'Note', ngayKy: 'Signing date', nguoiKy: 'Signed by', chucVuNguoiKy: 'Signer title',
     lyDoHuy: 'Cancellation reason', chucVuDangGiu: 'Current position', banScan: 'Scanned copy', giuNguyen: 'Unchanged', theoBoPhan: 'Default of new department',
   },
   goiY: {

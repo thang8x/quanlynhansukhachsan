@@ -159,6 +159,96 @@ public class TuyenDungGraphQLTests(NhanVienApiFixture fx) : IClassFixture<NhanVi
             await fx.GuiAsync("{ kiemTraTrungUngVien(soDienThoai: \"0900000000\") { chan } }", nv)));
     }
 
+    [Fact]
+    public async Task Danh_sach_phieu_va_dem_tab_khong_vuot_gioi_han_field_cost()
+    {
+        var json = await fx.GuiAsync("""
+            query DanhSachPhieuNhuCau(
+              $timKiem: String
+              $trangThai: [TrangThaiPhieuNhuCau!]
+              $boPhanId: Int
+              $canToiXuLy: Boolean
+              $first: Int
+              $after: String
+            ) {
+              danhSachPhieuNhuCauTuyenDung(
+                timKiem: $timKiem
+                trangThai: $trangThai
+                boPhanId: $boPhanId
+                canToiXuLy: $canToiXuLy
+                first: $first
+                after: $after
+              ) {
+                nodes {
+                  id soPhieu ngayLap nguoiDeXuat nguoiDeXuatId boPhanId chucDanhId capBacId
+                  soLuong soDaTiepNhan loaiHinhLamViec nhomLaoDong lyDo nhanVienThayTheId
+                  thoiVuTuNgay thoiVuDenNgay moTaCongViec trinhDoToiThieuId yeuCauKinhNghiem
+                  yeuCauNgoaiNgu yeuCauChungChi luongDuKienTu luongDuKienDen ngayCanCo
+                  trangThai ngayDuyet rowVersion hanhDongDuocPhep
+                  boPhan { id ten }
+                  chucDanh { id ten }
+                }
+                pageInfo { hasNextPage endCursor }
+                totalCount
+              }
+              soLuongPhieuNhuCauTuyenDung(timKiem: $timKiem, boPhanId: $boPhanId) {
+                canToiXuLy
+                theoTrangThai { trangThai soLuong }
+              }
+            }
+            """, await fx.DangNhapAsync("hr.demo"), new
+            {
+                timKiem = (string?)null,
+                trangThai = new[] { "DANG_TUYEN", "TAM_DUNG" },
+                boPhanId = (int?)null,
+                canToiXuLy = false,
+                first = 25,
+                after = (string?)null,
+            });
+
+        Assert.False(json.TryGetProperty("errors", out var errors), errors.ToString());
+    }
+
+    [Fact]
+    public async Task Danh_sach_ho_so_200_muc_khong_vuot_gioi_han_field_cost()
+    {
+        var json = await fx.GuiAsync("""
+            query DanhSachHoSo(
+              $phieuNhuCauId: Int
+              $trangThai: [TrangThaiHoSoTuyenDung!]
+              $timKiem: String
+              $first: Int
+              $after: String
+            ) {
+              danhSachHoSoTuyenDung(
+                phieuNhuCauId: $phieuNhuCauId
+                trangThai: $trangThai
+                timKiem: $timKiem
+                first: $first
+                after: $after
+              ) {
+                nodes {
+                  id maHoSo hoTen soDienThoai ngayNop trangThai daAnDanh
+                  phieuNhuCauTuyenDungId ngayKetThuc rowVersion chuyenSangDuoc
+                  nguonUngTuyen { id ten }
+                  lyDoKhongTuyen { id ten }
+                }
+                pageInfo { hasNextPage endCursor }
+                totalCount
+              }
+            }
+            """, await fx.DangNhapAsync("hr.demo"), new
+            {
+                phieuNhuCauId = (int?)null,
+                trangThai = (string[]?)null,
+                timKiem = (string?)null,
+                first = 200,
+                after = (string?)null,
+            });
+
+        Assert.False(json.TryGetProperty("errors", out var errors), errors.ToString());
+    }
+
     private async Task<JsonElement> ChiTietHoSoAsync(string token, int id) => NhanVienApiFixture.Data(await fx.GuiAsync(
         "query($id: Int!) { chiTietHoSoTuyenDung(id: $id) { trangThai rowVersion truongConThieuDeTiepNhan } }", token, new { id }),
         "chiTietHoSoTuyenDung");

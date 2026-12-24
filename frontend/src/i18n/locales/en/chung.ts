@@ -4,4 +4,6 @@ export default {
   tuNgay: 'From', denNgay: 'To', khongCo: '—', capBac: 'Grade {bac} – {ten}', ngonNgu: 'Language',
   tenNgonNgu: { vi: 'Tiếng Việt', en: 'English', fr: 'Français' },
   nhomLaoDong: { BO: 'Office (BO, 40h/week)', XOAY_CA: 'Rotating shifts (48h/week)' },
+  soHoc: { tang: 'Increase', giam: 'Decrease' },
+  donVi: { tien: '₫', ngay: 'days' },
 }

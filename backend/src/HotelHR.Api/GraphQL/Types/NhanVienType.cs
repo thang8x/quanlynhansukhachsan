@@ -3,9 +3,11 @@ using HotelHR.Application.Common;
 using HotelHR.Application.Common.Tep;
 using HotelHR.Application.Services.DanhMucChung;
 using HotelHR.Application.Services.HoSoNhanVien;
+using HotelHR.Application.Services.HopDongLaoDong;
 using HotelHR.Application.Services.QuyetDinh;
 using HotelHR.Application.Services.ToChuc;
 using HotelHR.Domain.Entities;
+using HotChocolate.CostAnalysis.Types;
 
 namespace HotelHR.Api.GraphQL.Types;
 
@@ -81,9 +83,12 @@ public static partial class NhanVienType
         s.DuocXemNhayCam(nv.Id) ? giaTri : CheThongTin.Che(giaTri);
 
     // ── Quan hệ (DataLoader) ──
+    // DataLoader gom các khóa của trang thành batch, không phát sinh một truy vấn DB cho mỗi nhân viên.
+    [Cost(1)]
     public static Task<BoPhanDto> GetBoPhanAsync([Parent] NhanVien nv, IBoPhanTheoIdDataLoader l, CancellationToken ct)
         => l.LoadRequiredAsync(nv.BoPhanId, ct);
 
+    [Cost(1)]
     public static Task<ChucDanhDto> GetChucDanhAsync([Parent] NhanVien nv, IChucDanhTheoIdDataLoader l, CancellationToken ct)
         => l.LoadRequiredAsync(nv.ChucDanhId, ct);
 
@@ -93,6 +98,11 @@ public static partial class NhanVienType
     public static async Task<NhanVienTomTatDto?> GetQuanLyTrucTiepAsync(
         [Parent] NhanVien nv, INhanVienTomTatTheoIdDataLoader l, CancellationToken ct)
         => nv.QuanLyTrucTiepId is int id ? await l.LoadAsync(id, ct) : null;
+
+    /// <summary>HĐ hiệu lực (module-3/04 §8); null khi chưa có hoặc người xem không có quyền xem HĐ của NV (V-TC-10).</summary>
+    public static Task<HopDongDto?> GetHopDongHienHanhAsync(
+        [Parent] NhanVien nv, IHopDongHienHanhTheoNhanVienDataLoader l, CancellationToken ct)
+        => l.LoadAsync(nv.Id, ct);
 
     public static Task<DanhMucDto?> GetQuocTichAsync([Parent] NhanVien nv, IDanhMucTheoIdDataLoader l, CancellationToken ct)
         => DanhMuc(nv.QuocTichId, l, ct);

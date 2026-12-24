@@ -44,7 +44,8 @@ public class QuyetDinhServiceTests
         Assert.Equal("THIEU_THONG_TIN_QUYET_DINH", await Loi(LoaiQuyetDinh.BoNhiem, ThongTin()));
         Assert.Equal("THIEU_THONG_TIN_QUYET_DINH", await Loi(LoaiQuyetDinh.ThoiViec, ThongTin()));
         Assert.Equal("THIEU_THONG_TIN_QUYET_DINH", await Loi(LoaiQuyetDinh.KhenThuong, ThongTin()));
-        Assert.Equal("LOAI_QUYET_DINH_CHUA_HO_TRO", await Loi(LoaiQuyetDinh.ThayDoiLuong, ThongTin()));
+        // 3D: thay đổi lương đã hỗ trợ – NV mẫu chưa có HĐ hiệu lực ⇒ E6017.
+        Assert.Equal("NHAN_VIEN_CHUA_CO_HOP_DONG", await Loi(LoaiQuyetDinh.ThayDoiLuong, ThongTin()));
         Assert.Equal("CHUC_DANH_KHONG_THUOC_BO_PHAN",
             await Loi(LoaiQuyetDinh.DieuChuyen, ThongTin(boPhanMoiId: buong, chucDanhMoiId: leTan)));
         Assert.Equal("DU_LIEU_KHONG_HOP_LE", await Loi(LoaiQuyetDinh.DieuChuyen,

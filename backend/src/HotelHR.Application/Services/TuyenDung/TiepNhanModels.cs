@@ -12,7 +12,8 @@ public sealed record HuyTiepNhanUngVienLenh(int HoSoTuyenDungId, string LyDo, st
 /// <param name="TaiKhoanCanMoLaiId">Tái tuyển: tài khoản cũ (đang khóa) của NV – FE gợi ý mở lại.</param>
 /// <param name="GoiYTaoTaiKhoan">NV chưa có tài khoản – FE gợi ý tạo.</param>
 public sealed record KetQuaTiepNhanDto(
-    int NhanVienId, int QuyetDinhTiepNhanId, bool LaTaiTuyen, int? TaiKhoanCanMoLaiId, bool GoiYTaoTaiKhoan);
+    int NhanVienId, int QuyetDinhTiepNhanId, bool LaTaiTuyen, int? TaiKhoanCanMoLaiId, bool GoiYTaoTaiKhoan,
+    int? HopDongNhapId = null);
 
 /// <summary>Mã trường còn thiếu để tiếp nhận (module-2/01 §5.3 cột "bắt buộc trước tiếp nhận") – FE dịch & đánh dấu ô.</summary>
 public static class TruongTiepNhan

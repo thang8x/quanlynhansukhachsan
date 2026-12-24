@@ -10,7 +10,7 @@ import type { IconComponent } from '@/types/ui'
 const props = withDefaults(
   defineProps<{
     label?: string
-    type?: 'text' | 'password' | 'email' | 'search' | 'tel' | 'number' | 'url' | 'time'
+    type?: 'text' | 'password' | 'email' | 'search' | 'tel' | 'url' | 'time'
     placeholder?: string
     hint?: string
     error?: string
@@ -25,6 +25,11 @@ const props = withDefaults(
     id?: string
     /** Nhãn cho trình đọc màn hình khi không có `label` hiển thị (VD: ô tìm kiếm trên thanh công cụ). */
     ariaLabel?: string
+    /**
+     * Chỉ nhận chữ số – cho mã định danh (CCCD, MST, mã BHXH, số tài khoản): giữ số 0 đầu, không nhóm nghìn.
+     * Tự bật `inputmode="numeric"`. Giá trị tiền / số lượng dùng `WinNumberBox`.
+     */
+    chiSo?: boolean
   }>(),
   { type: 'text' },
 )
@@ -40,9 +45,34 @@ const hienMatKhau = ref(false)
 const kieuThucTe = computed(() => (props.type === 'password' && hienMatKhau.value ? 'text' : props.type))
 const coLoi = computed(() => Boolean(props.error))
 const moTa = computed(() => props.error || props.hint)
+const dangNhapComposition = ref(false)
 
 const oNhap = ref<HTMLInputElement | null>(null)
 defineExpose({ focus: () => oNhap.value?.focus() })
+
+function capNhatModel(event: Event): void {
+  if (dangNhapComposition.value) return
+  const el = event.target as HTMLInputElement
+  if (!props.chiSo) {
+    model.value = el.value
+    return
+  }
+  const conTro = el.selectionStart ?? el.value.length
+  const soTruocConTro = el.value.slice(0, conTro).replace(/\D/g, '').length
+  const chuSo = el.value.replace(/\D/g, '')
+  model.value = chuSo
+  if (el.value !== chuSo) {
+    // Gõ / dán ký tự không phải số: gỡ khỏi ô ngay (model có thể không đổi nên Vue không tự vẽ lại).
+    el.value = chuSo
+    el.setSelectionRange(soTruocConTro, soTruocConTro)
+  }
+}
+
+function ketThucComposition(event: CompositionEvent): void {
+  if (!dangNhapComposition.value) return
+  dangNhapComposition.value = false
+  capNhatModel(event)
+}
 </script>
 
 <template>
@@ -59,19 +89,22 @@ defineExpose({ focus: () => oNhap.value?.focus() })
       <input
         :id="idInput"
         ref="oNhap"
-        v-model="model"
+        :value="model"
         :type="kieuThucTe"
         :placeholder="props.placeholder"
         :disabled="props.disabled"
         :readonly="props.readonly"
         :required="props.required"
         :autocomplete="props.autocomplete"
-        :inputmode="props.inputmode"
+        :inputmode="props.chiSo ? 'numeric' : props.inputmode"
         :maxlength="props.maxlength"
         :aria-label="props.label ? undefined : props.ariaLabel"
         :aria-invalid="coLoi || undefined"
         :aria-describedby="moTa ? idMoTa : undefined"
         class="h-full min-w-0 flex-1 bg-transparent px-2.5 text-sm text-fg outline-none placeholder:text-fg-subtle"
+        @input="capNhatModel"
+        @compositionstart="dangNhapComposition = true"
+        @compositionend="ketThucComposition"
         @blur="emit('blur', $event)"
         @keydown.enter="emit('enter')"
       />

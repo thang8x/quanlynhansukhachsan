@@ -17,6 +17,9 @@ public class HopDongPhuCap : BaseEntity
     public int LoaiPhuCapId { get; set; }
     public LoaiPhuCap LoaiPhuCap { get; set; } = null!;
 
-    public decimal SoTien { get; set; }
+    /// <summary>Số tiền mỗi kỳ (<c>LoaiPhuCap.CachTinh</c>) khi loại tính bằng tiền; null khi tính theo tỷ lệ.</summary>
+    public decimal? SoTien { get; set; }
+    /// <summary>Tỷ lệ % trên <c>LoaiPhuCap.CoSoTinh</c> khi loại tính theo tỷ lệ; null khi tính bằng tiền.</summary>
+    public decimal? TyLe { get; set; }
     public DateOnly NgayHieuLuc { get; set; }
 }

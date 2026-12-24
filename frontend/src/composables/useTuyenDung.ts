@@ -18,6 +18,7 @@ import {
   TuChoiPhieuNhuCauMutation,
 } from '@/graphql/tuyenDung'
 import type { KetQuaThamDinh, TaoPhieuNhuCauTuyenDungInput, TrangThaiPhieuNhuCau } from '@/graphql/generated/graphql'
+import { taoTuyChonNapLaiQueries } from '@/utils/apollo'
 import { moPayload } from '@/utils/loi'
 import { useTrangCursor, useTuKhoaTre } from '@/composables/useTrangCursor'
 
@@ -35,7 +36,9 @@ export const TRANG_THAI_THEO_NHOM: Readonly<Record<NhomPhieu, readonly TrangThai
 export const DS_NHOM_PHIEU = Object.keys(TRANG_THAI_THEO_NHOM) as NhomPhieu[]
 
 /** Tải lại sau khi phiếu đổi trạng thái (danh sách, chi tiết, ô chọn phiếu đang tuyển, báo cáo). */
-const NAP_LAI = ['DanhSachPhieuNhuCau', 'ChiTietPhieuNhuCau', 'PhieuNhuCauDangTuyen', 'BaoCaoTuyenDung']
+const TUY_CHON_NAP_LAI = taoTuyChonNapLaiQueries([
+  'DanhSachPhieuNhuCau', 'ChiTietPhieuNhuCau', 'PhieuNhuCauDangTuyen', 'BaoCaoTuyenDung',
+])
 
 export function useDanhSachPhieuNhuCau() {
   const { tuKhoa, daAp } = useTuKhoaTre()
@@ -102,7 +105,7 @@ export type HanhDongPhieu = 'GUI' | 'THAM_DINH_DAT' | 'TRA_LAI' | 'TU_CHOI' | 'D
 
 /** Ghi phiếu – mọi hàm ném `LoiUngDung` (đã dịch theo mã thông báo). */
 export function useGhiPhieuNhuCau() {
-  const opt = { refetchQueries: NAP_LAI }
+  const opt = TUY_CHON_NAP_LAI
   const tao = useMutation(TaoPhieuNhuCauMutation, opt)
   const capNhat = useMutation(CapNhatPhieuNhuCauMutation, opt)
   const gui = useMutation(GuiPhieuNhuCauMutation, opt)

@@ -4,4 +4,6 @@ export default {
   tuNgay: 'Du', denNgay: 'Au', khongCo: '—', capBac: 'Échelon {bac} – {ten}', ngonNgu: 'Langue',
   tenNgonNgu: { vi: 'Tiếng Việt', en: 'English', fr: 'Français' },
   nhomLaoDong: { BO: 'Bureau (BO, 40 h/sem.)', XOAY_CA: 'Postes tournants (48 h/sem.)' },
+  soHoc: { tang: 'Augmenter', giam: 'Diminuer' },
+  donVi: { tien: '₫', ngay: 'jours' },
 }

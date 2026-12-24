@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { ArrowLeft, ShieldAlert } from 'lucide-vue-next'
 import { WinBadge, WinButton, WinCard, WinEmptyState, WinInfoBar, WinSkeleton } from '@/components/ui'
 import BangHoSo from '@/components/tuyen-dung/BangHoSo.vue'
-import FormHoSo from '@/components/tuyen-dung/FormHoSo.vue'
 import GheTuyenDung from '@/components/tuyen-dung/GheTuyenDung.vue'
 import ThanhHanhDongPhieu from '@/components/tuyen-dung/ThanhHanhDongPhieu.vue'
 import TheThamDinhPhieu from '@/components/tuyen-dung/TheThamDinhPhieu.vue'
@@ -24,7 +23,7 @@ const router = useRouter()
 const { phieu, error } = useChiTietPhieuNhuCau(() => props.id)
 const loi = computed(() => (error.value ? chuanHoaLoi(error.value) : null))
 const { danhSach: hoSo, loading: dangTaiHoSo } = useDanhSachHoSo(() => props.id, '', () => !!phieu.value)
-const moThemHoSo = ref(false)
+const themHoSo = () => router.push({ name: 'nhan-su.tuyen-dung.ho-so.tao', query: { phieu: String(props.id) } })
 
 /** Phiếu nháp vừa bị trả lại ⇒ nhắc ý kiến người trả lại (W5004). */
 const lanTraLai = computed(() => {
@@ -77,7 +76,7 @@ function quayLai(): void {
             <GheTuyenDung :so-luong="phieu.soLuong" :so-da-tiep-nhan="phieu.soDaTiepNhan" :so-nhan-vien="phieu.tienDo.soNhanViec" />
           </div>
         </div>
-        <ThanhHanhDongPhieu :phieu="phieu" :so-ho-so-dang-mo="phieu.tienDo.soHoSoDangMo" @them-ho-so="moThemHoSo = true" />
+        <ThanhHanhDongPhieu :phieu="phieu" :so-ho-so-dang-mo="phieu.tienDo.soHoSoDangMo" @them-ho-so="themHoSo" />
       </header>
 
       <WinInfoBar v-if="lanTraLai" severity="warning" :message="t('thongBao.W5004', { yKien: lanTraLai.yKien ?? '' })" />
@@ -106,5 +105,4 @@ function quayLai(): void {
       <WinCard :title="t('tuyenDung.phieu.chiTiet.lichSu')"><TimelineXuLy :lich-su="phieu.lichSu" /></WinCard>
     </template>
   </div>
-  <FormHoSo v-model:open="moThemHoSo" :ho-so="null" :phieu-mac-dinh="props.id" />
 </template>

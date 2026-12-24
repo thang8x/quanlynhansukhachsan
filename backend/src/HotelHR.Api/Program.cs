@@ -43,6 +43,7 @@ try
     builder.Services.AddHostedService<SeedHostedService>();
     builder.Services.AddHostedService<HotelHR.Infrastructure.Jobs.ApDungQuyetDinhJob>();
     builder.Services.AddHostedService<HotelHR.Infrastructure.Jobs.AnDanhHoSoTuyenDungJob>();
+    builder.Services.AddHostedService<HotelHR.Infrastructure.Jobs.HopDongHangNgayJob>();
 
     var origins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [];
     builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod()));

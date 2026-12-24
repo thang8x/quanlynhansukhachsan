@@ -1,6 +1,8 @@
 using HotelHR.Application.Common;
 using HotelHR.Domain.Common;
+using HotelHR.Infrastructure.Data.Seed.DuLieuMau;
 using HotelHR.Infrastructure.Identity;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -20,6 +22,11 @@ public sealed class SeedOptions
 
     /// <summary>Tài khoản demo – CHỈ khai báo trong appsettings.Development.json, không dùng ở production.</summary>
     public List<TaiKhoanMau> TaiKhoanMau { get; set; } = [];
+
+    /// <summary>
+    /// B3F.1 – seed NV / HĐ / phụ lục / mẫu văn bản mẫu (mã DEMO..). CHỈ bật ở Development / E2E; Production luôn bỏ qua.
+    /// </summary>
+    public bool DuLieuMau { get; set; }
 }
 
 public sealed class TaiKhoanMau
@@ -39,9 +46,11 @@ public sealed class DbInitializer(
     AppDbContext db,
     IOptions<SeedOptions> options,
     TimeProvider time,
+    IServiceProvider services,
     ILogger<DbInitializer> logger)
 {
-    public async Task SeedAsync()
+    /// <param name="choPhepDuLieuMau">false ở Production – dữ liệu mẫu không bao giờ ghi vào môi trường thật.</param>
+    public async Task SeedAsync(bool choPhepDuLieuMau = false)
     {
         // Vai trò hệ thống (Id cố định 1–6), ma trận quyền và danh mục được seed bằng migration (HasData).
         foreach (var vaiTro in VaiTroHeThong.TatCa)
@@ -61,6 +70,11 @@ public sealed class DbInitializer(
             await TaoNeuChuaCoAsync(tk.TenDangNhap, tk.HoTen, tk.MatKhau, tk.VaiTro, tk.BatBuocDoiMatKhau);
 
         await BuTenKhongDauAsync();
+
+        if (opt.DuLieuMau && !choPhepDuLieuMau)
+            logger.LogWarning("Seed:DuLieuMau bị bỏ qua – không chạy dữ liệu mẫu ở môi trường này.");
+        else if (opt.DuLieuMau)
+            await services.GetRequiredService<DuLieuMauSeeder>().SeedAsync();
     }
 
     /// <summary>

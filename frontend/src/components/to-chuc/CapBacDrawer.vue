@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
-import { WinButton, WinDrawer, WinInfoBar, WinTextBox } from '@/components/ui'
+import { useI18n } from 'vue-i18n'
+import { WinButton, WinDrawer, WinInfoBar, WinNumberBox, WinTextBox } from '@/components/ui'
 import { useLuuToChuc } from '@/composables/useToChuc'
 import type { CapBacFieldsFragment } from '@/graphql/generated/graphql'
 import { useThongBaoStore } from '@/stores/useThongBaoStore'
@@ -19,6 +20,7 @@ const loiTruong = reactive<Partial<Record<Truong, string>>>({})
 const loiChung = ref('')
 const { dangLuu, taoCapBacAsync, capNhatCapBacAsync } = useLuuToChuc()
 const thongBao = useThongBaoStore()
+const { t } = useI18n()
 
 watch(open, (mo) => {
   if (!mo) return
@@ -81,20 +83,22 @@ async function luu(): Promise<void> {
   <WinDrawer v-model:open="open" :title="props.capBac ? 'Sửa cấp bậc' : 'Thêm cấp bậc'" :subtitle="props.capBac?.ten" :persistent="dangLuu">
     <form id="form-cap-bac" class="flex flex-col gap-4" novalidate @submit.prevent="luu">
       <WinInfoBar v-if="loiChung" severity="error" :message="loiChung" />
-      <div class="grid grid-cols-[1fr_96px] gap-3">
+      <div class="grid grid-cols-[1fr_128px] gap-3">
         <WinTextBox v-model="form.ma" label="Mã" required :error="loiTruong.ma" autocomplete="off" />
-        <WinTextBox v-model="form.bac" label="Bậc" required inputmode="numeric" :error="loiTruong.bac" />
+        <WinNumberBox v-model="form.bac" label="Bậc" required :min="1" spin :error="loiTruong.bac" />
       </div>
       <WinTextBox v-model="form.ten" label="Tên cấp bậc" required :error="loiTruong.ten" autocomplete="off" />
       <div class="grid grid-cols-2 gap-3">
-        <WinTextBox v-model="form.luongToiThieu" label="Lương tối thiểu (VNĐ)" required inputmode="decimal" :error="loiTruong.luongToiThieu" />
-        <WinTextBox v-model="form.luongToiDa" label="Lương tối đa (VNĐ)" required inputmode="decimal" :error="loiTruong.luongToiDa" />
+        <WinNumberBox v-model="form.luongToiThieu" label="Lương tối thiểu" required :suffix="t('chung.donVi.tien')" :error="loiTruong.luongToiThieu" />
+        <WinNumberBox v-model="form.luongToiDa" label="Lương tối đa" required :suffix="t('chung.donVi.tien')" :error="loiTruong.luongToiDa" />
       </div>
-      <WinTextBox
+      <WinNumberBox
         v-model="form.heSoDiemSVC"
         label="Hệ số điểm service charge"
         required
-        inputmode="decimal"
+        :decimals="2"
+        :step="0.1"
+        spin
         :error="loiTruong.heSoDiemSVC"
         hint="Dùng khi chia phí dịch vụ theo điểm (M5)."
       />

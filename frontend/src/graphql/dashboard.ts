@@ -59,6 +59,7 @@ export const DashboardCanhBaoQuery = graphql(`
           boPhan
           noiDung
           ngayHetHan
+          hopDongId
         }
       }
     }
