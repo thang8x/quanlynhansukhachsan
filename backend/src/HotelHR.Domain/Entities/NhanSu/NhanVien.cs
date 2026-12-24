@@ -93,6 +93,8 @@ public class NhanVien : BaseEntity
 
     // Nghỉ việc
     public DateOnly? NgayNghiViec { get; set; }
+    /// <summary>Ghi đè số ngày phép năm cơ bản của chức danh (12–16); null = theo chức danh.</summary>
+    public byte? SoNgayPhepNamRieng { get; set; }
     /// <summary>FK tới DanhMuc loại LY_DO_NGHI_VIEC – thống kê tỷ lệ nghỉ việc theo lý do.</summary>
     public int? LyDoNghiViecId { get; set; }
     public DanhMuc? LyDoNghiViec { get; set; }

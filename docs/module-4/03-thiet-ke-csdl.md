@@ -35,6 +35,7 @@ erDiagram
 | `LoaiOT` *(giữ)* | NgayThuong 1, NgayNghiTuan 2, NgayLe 3 | Dùng cho loại ngày của đoạn |
 | `LoaiButToanNghi` *(giữ)* | CapPhep 1 … DieuChinh 10 | Không thêm giá trị |
 | `TrangThaiDon` *(giữ)* | ChoDuyet, TBPDaDuyet, ChoGMDuyet, DaDuyet, TuChoi, DaHuy | `TBPDaDuyet` không dùng ở M4 (02 §4.1) |
+| `HanhDongDuyet` *(giữ, thêm giá trị)* | Gui 1, Duyet 2, TuChoi 3, Huy 4 + `DoiThoiGian = 5`, `RutNgan = 6` **(mới)** | Lưu dạng số, không đổi schema |
 | `LoaiTaiLieu` *(giữ, thêm giá trị)* | + `GiayToNghi = 9` **(mới)** | Giấy ốm, ĐKKH, khai sinh |
 
 ## 3. Bảng
@@ -187,6 +188,7 @@ Index **(mới)**: UQ `(NhanVienId, MaNguon)` WHERE `MaNguon IS NOT NULL AND DaX
 | `OT_LE_TRONG_CA_TINH_TRAN` | true | ⚖️ Q-4C-11b |
 | `DON_NGHI_TOI_DA_NGAY` | 180 | Độ dài tối đa một đơn |
 | `BH_NGUONG_TAM_DUNG_NGAY` | 14 | Ngưỡng tín hiệu tạm dừng BHXH |
+| `LICH_NGHI_CANH_BAO_TY_LE` | 0.3 | Lịch nghỉ phép: tô cảnh báo ngày có số người nghỉ ≥ tỷ lệ × NV bộ phận (tạm thay định biên đến M5) |
 
 Định mức cơ bản 12 lấy từ cột `ChucDanh` (3.8), không cần tham số `PHEP_NAM_CO_BAN` như phân tích ban đầu.
 

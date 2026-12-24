@@ -25,7 +25,8 @@ internal sealed class ChucDanhConfiguration : IEntityTypeConfiguration<ChucDanh>
 {
     public void Configure(EntityTypeBuilder<ChucDanh> b)
     {
-        b.ToTable("ChucDanh");
+        b.ToTable("ChucDanh", t => t.HasCheckConstraint("CK_ChucDanh_SoNgayPhepNamCoBan", "[SoNgayPhepNamCoBan] BETWEEN 12 AND 16"));
+        b.Property(x => x.SoNgayPhepNamCoBan).HasDefaultValue((byte)12);
         b.Property(x => x.Ma).HasMaxLength(20).IsRequired();
         b.Property(x => x.Ten).HasMaxLength(200).IsRequired();
         b.HasIndex(x => x.Ma).IsUnique().HasFilter(ChuaXoa);

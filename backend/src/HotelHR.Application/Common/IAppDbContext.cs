@@ -48,6 +48,10 @@ public interface IAppDbContext
     DbSet<MauVanBan> MauVanBan { get; }
     DbSet<MauVanBanPhienBan> MauVanBanPhienBan { get; }
     DbSet<LichSuInVanBan> LichSuInVanBan { get; }
+    DbSet<NgayLe> NgayLe { get; }
+    DbSet<KyLuong> KyLuong { get; }
+    DbSet<LoaiNghiPhep> LoaiNghiPhep { get; }
+    DbSet<NgayNghiTuanKhaiBao> NgayNghiTuanKhaiBao { get; }
     /// <summary>View <c>vw_KpiNhanSu</c> (chỉ đọc).</summary>
     DbSet<KpiNhanSuView> KpiNhanSu { get; }
     /// <summary>View <c>vw_TienDoTuyenDung</c> (chỉ đọc).</summary>

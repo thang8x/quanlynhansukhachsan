@@ -13,6 +13,10 @@ public interface IThamSoService
     /// <exception cref="InvalidOperationException">Thiếu tham số hoặc không phải số nguyên (lỗi cấu hình).</exception>
     Task<int> LaySoNguyenAsync(string ma, DateOnly? ngay = null, CancellationToken ct = default);
 
+    /// <summary>Số thập phân, dấu chấm (InvariantCulture) – VD "0.5", "1.5".</summary>
+    /// <exception cref="InvalidOperationException">Thiếu tham số hoặc không phải số (lỗi cấu hình).</exception>
+    Task<decimal> LaySoThapPhanAsync(string ma, DateOnly? ngay = null, CancellationToken ct = default);
+
     /// <summary>Giá trị dạng danh sách phân tách dấu phẩy, đã trim + chữ thường, bỏ mục rỗng.</summary>
     Task<IReadOnlyList<string>> LayDanhSachAsync(string ma, DateOnly? ngay = null, CancellationToken ct = default);
 }
@@ -36,6 +40,15 @@ public sealed class ThamSoService(IAppDbContext db, TimeProvider time) : IThamSo
         return int.TryParse(giaTri, NumberStyles.Integer, CultureInfo.InvariantCulture, out var so)
             ? so
             : throw new InvalidOperationException($"Tham số '{ma}' = '{giaTri}' không phải số nguyên.");
+    }
+
+    public async Task<decimal> LaySoThapPhanAsync(string ma, DateOnly? ngay = null, CancellationToken ct = default)
+    {
+        var giaTri = await LayGiaTriAsync(ma, ngay, ct)
+            ?? throw new InvalidOperationException($"Chưa cấu hình tham số hệ thống '{ma}'.");
+        return decimal.TryParse(giaTri, NumberStyles.Number, CultureInfo.InvariantCulture, out var so)
+            ? so
+            : throw new InvalidOperationException($"Tham số '{ma}' = '{giaTri}' không phải số.");
     }
 
     public async Task<IReadOnlyList<string>> LayDanhSachAsync(string ma, DateOnly? ngay = null, CancellationToken ct = default)

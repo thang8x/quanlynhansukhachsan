@@ -48,7 +48,7 @@ interface DonTuChung {             # đơn nghỉ & phiếu OT dùng chung hàng
   lichSu: [LichSuDuyet!]!  thaoTac: ThaoTacDon!  rowVersion: String!
 }
 
-type ThaoTacDon { duyet: Boolean!  tuChoi: Boolean!  huy: Boolean!  rutNgan: Boolean!  xacNhanGio: Boolean!  doiNghiBu: Boolean! }
+type ThaoTacDon { duyet: Boolean!  tuChoi: Boolean!  huy: Boolean!  rutNgan: Boolean!  doiThoiGian: Boolean!  xacNhanGio: Boolean!  doiNghiBu: Boolean! }
 
 type DonNghiPhep implements DonTuChung {
   # + trường của DonTuChung
@@ -71,6 +71,15 @@ type PhieuOT implements DonTuChung {
 type TranOT { gioThang: Decimal!  tranThang: Decimal!  gioNam: Decimal!  tranNam: Decimal!  gioNgay: [GioOTNgay!]! }
 type GioOTNgay { ngay: LocalDate!  gio: Decimal!  tran: Decimal! }
 type XemTruocPhieuOT { nhanVienId: Int!  phanDoan: [PhanDoanOT!]!  tran: TranOT!  canDuyetCap2: Boolean!  canhBao: [String!]!  loi: [LoiNghiepVu!]! }
+
+type HangLichNghi { nhanVien: NhanVienTomTat!  nhomLaoDong: NhomLaoDong!  phepConLai: Decimal  ngayKhongLamViec: [NgayKhongLamViec!]!  don: [DonTrenLich!]! }
+type NgayKhongLamViec { ngay: LocalDate!  loai: LoaiNgayLich! }     # chỉ ngày nghỉ tuần / lễ trong khoảng
+type DonTrenLich {
+  id: Int!  loaiNghiPhep: LoaiNghiPhep!  tuNgay: LocalDate!  denNgay: LocalDate!
+  buoiBatDau: BuoiNghi!  buoiKetThuc: BuoiNghi!  soNgay: Decimal!  soGio: Decimal
+  trangThai: TrangThaiDon!  doiThoiGian: Boolean!  rowVersion: String!
+}
+type SoNguoiNghiNgay { ngay: LocalDate!  soNguoi: Int!  vuotNguong: Boolean! }
 
 type ButToanNghi {
   id: Int!  loaiQuy: LoaiQuyNghi!  loaiButToan: LoaiButToanNghi!  soLuong: Decimal!
@@ -108,11 +117,12 @@ type TrangThaiKyDonTu { nam: Int!  thang: Int!  tuNgay: LocalDate!  denNgay: Loc
 | `danhSachLoaiNghi` | `baoGomNgung: Boolean = false` | `[LoaiNghiPhep!]!` | Đăng nhập |
 | `danhSachNgayLe` | `nam: Int!` | `[NgayLe!]!` | Đăng nhập |
 | `lichNghiTuanNhanVien` | `boPhanId: Int, tuNgay, denNgay: LocalDate!` | `[NgayNghiTuanNhanVien!]!` (NV xoay ca × ngày, nguồn: quy ước / khai báo) | `DON.DUYET` B / T |
-| `tinhSoNgayNghi` | `input: TinhSoNgayNghiInput!` (nhanVienId?, loaiNghiPhepId, tuNgay, denNgay, buoi…, soGio?) | `XemTruocDonNghi!` | `DON.TAO` C / T |
+| `tinhSoNgayNghi` | `input: TinhSoNgayNghiInput!` (donTuId? – xem trước khi đổi thời gian, nhanVienId?, loaiNghiPhepId, tuNgay, denNgay, buoi…, soGio?) | `XemTruocDonNghi!` | `DON.TAO` C / T |
 | `soDuNghiCuaToi` | `nam: Int` | `SoDuNghi!` | Đăng nhập, có `nhanVienId` |
 | `soDuNghiNhanVien` | `nhanVienId: Int!, nam: Int` | `SoDuNghi!` | `DON.XEM` B / T |
 | `danhSachSoDuNghi` | `nam: Int!, boPhanId, timKiem, sapMatTon: Boolean, nghiBuSapHetHan: Boolean` + paging | `SoDuNghiConnection` | `DON.XEM` B / T |
 | `soButToanNghi` | `nhanVienId: Int!, loaiQuy, namPhep` + paging | `ButToanNghiConnection` | `DON.XEM` C / B / T |
+| `lichNghiPhep` | `tuNgay, denNgay: LocalDate!` (≤ 93 ngày), `boPhanId, loaiNghiPhepIds, trangThai: [TrangThaiDon!], timKiem, chiCuaToi: Boolean` + paging theo NV (mặc định 50) | `LichNghiPhepConnection` + `tongNghiTheoNgay: [SoNguoiNghiNgay!]!`, `ngayLe: [NgayLe!]!` | `DON.XEM` C / B / T (C ⇒ chỉ hàng của mình) |
 | `danhSachDonNghi` | `boPhanId, nhanVienId, loaiNghiPhepId, trangThai: [TrangThaiDon!], tuNgay, denNgay, timKiem` + paging | `DonNghiPhepConnection` | `DON.XEM` B / T |
 | `donCuaToi` | `loaiDon: [LoaiDon!], trangThai, nam` + paging | `DonTuChungConnection` | Đăng nhập |
 | `chiTietDonNghi` | `id: Int!` | `DonNghiPhep` | `DON.XEM` theo phạm vi; null nếu ngoài phạm vi |
@@ -162,6 +172,7 @@ Payload trả về đối tượng vừa ghi; `taoNgayLe` / `capNhatNgayLe` tr�
 | `duyetNhieuDon` | [{id, rowVersion}], yKien? | như trên | Trả `[KetQuaDuyetDon!]!` (id, thanhCong, loi) |
 | `tuChoiDon` | id, rowVersion, lyDo! | như `duyetDon` | E7006, E7007, E7026 |
 | `huyDon` | id, rowVersion, lyDo? | 02 §4.4 / §5.4 | E7005, E7006, E7020, E7022, E7026 |
+| `doiThoiGianDonNghi` | id, rowVersion, tuNgay, denNgay, buoiBatDau, buoiKetThuc, soGio? | Người gửi / người lập (`DON.TAO`) | E7002–E7006, E7008, E7009, E7018, E7023; trả `canhBao` (W7009 khi về cấp 1) |
 | `rutNganDonNghi` | id, rowVersion, denNgayMoi, buoiKetThucMoi, lyDo! | `DON.DUYET` | E7005, E7006, E7026 |
 
 `duyetDon` / `tuChoiDon` / `huyDon` nhận cả đơn nghỉ và phiếu OT (`id` của `DonTu`).
@@ -230,4 +241,4 @@ Backend trả `ma` (chuỗi ổn định); FE ánh xạ sang mã thông báo tro
 | `NGAY_LE_DA_DUOC_DUNG` | E7025 | Xóa ngày lễ đã có đoạn OT / thuộc kỳ chốt |
 | `LY_DO_BAT_BUOC` | E7026 | Từ chối, hồi tố, hủy sau khi nghỉ, rút ngắn, mở khóa thiếu lý do |
 
-Cảnh báo (trả trong `canhBao` của xem trước / payload, không chặn): W7001 OT ≥ 80% trần · W7002 đơn hồi tố · W7003 khoảng OT của NV BO trùng giờ hành chính 08:00–17:00 T2–T6 · W7004 đơn thiếu giấy tờ khi chốt · W7005 phép tồn sắp hết hạn · W7006 nghỉ bù sắp hết hạn · W7007 đơn làm phát sinh / hủy biến động BHXH · W7008 ngày lễ theo luật trùng T7 / CN.
+Cảnh báo (trả trong `canhBao` của xem trước / payload, không chặn): W7001 OT ≥ 80% trần · W7002 đơn hồi tố · W7003 khoảng OT của NV BO trùng giờ hành chính 08:00–17:00 T2–T6 · W7004 đơn thiếu giấy tờ khi chốt · W7005 phép tồn sắp hết hạn · W7006 nghỉ bù sắp hết hạn · W7007 đơn làm phát sinh / hủy biến động BHXH · W7008 ngày lễ theo luật trùng T7 / CN · W7009 đơn chờ GM duyệt đổi thời gian sẽ quay về chờ duyệt cấp 1.

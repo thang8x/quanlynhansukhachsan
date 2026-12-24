@@ -29,4 +29,56 @@ public static class MaThamSo
     public const string HdDinhDangSo = "HD_DINH_DANG_SO";
     /// <summary>Mẫu số phụ lục.</summary>
     public const string HdDinhDangSoPhuLuc = "HD_DINH_DANG_SO_PHU_LUC";
+
+    // ── Nghỉ phép & OT (module-4/03 §4) ──
+    /// <summary>Số năm thâm niên để được cộng thêm 1 ngày phép năm.</summary>
+    public const string PhepThamNienSoNam = "PHEP_THAM_NIEN_SO_NAM";
+    /// <summary>Hạn dùng phép tồn năm trước (tháng-ngày của năm sau).</summary>
+    public const string PhepTonHan = "PHEP_TON_HAN";
+    /// <summary>Tỷ lệ ngày làm + nghỉ hưởng lương tối thiểu để tháng được tính phép.</summary>
+    public const string PhepThangDuDieuKienTyLe = "PHEP_THANG_DU_DIEU_KIEN_TY_LE";
+    /// <summary>Hạn sử dụng giờ nghỉ bù (tháng).</summary>
+    public const string NghiBuHanThang = "NGHI_BU_HAN_THANG";
+    /// <summary>Số giờ nghỉ bù quy đổi cho mỗi giờ OT.</summary>
+    public const string NghiBuHeSoQuyDoi = "NGHI_BU_HE_SO_QUY_DOI";
+    /// <summary>Số giờ nghỉ bù khi ngày lễ trùng ngày nghỉ tuần (Xoay ca).</summary>
+    public const string NghiBuLeTrungGio = "NGHI_BU_LE_TRUNG_GIO";
+    /// <summary>Số ngày trước hạn để cảnh báo nghỉ bù sắp hết hạn.</summary>
+    public const string NghiBuSapHetHanNgay = "NGHI_BU_SAP_HET_HAN_NGAY";
+    /// <summary>Số giờ chuẩn một ngày làm việc của lịch quy ước.</summary>
+    public const string OtGioChuanNgay = "OT_GIO_CHUAN_NGAY";
+    /// <summary>Trần giờ làm thêm một tháng.</summary>
+    public const string OtTranThang = "OT_TRAN_THANG";
+    /// <summary>Trần giờ làm thêm một năm.</summary>
+    public const string OtTranNam = "OT_TRAN_NAM";
+    /// <summary>Trần giờ làm thêm một ngày (tỷ lệ giờ chuẩn).</summary>
+    public const string OtTranNgayTyLe = "OT_TRAN_NGAY_TY_LE";
+    /// <summary>Tổng giờ làm tối đa một ngày (chuẩn + thêm).</summary>
+    public const string OtTranNgayGio = "OT_TRAN_NGAY_GIO";
+    /// <summary>Tỷ lệ trần để cảnh báo và chuyển duyệt cấp 2.</summary>
+    public const string OtCanhBaoTyLe = "OT_CANH_BAO_TY_LE";
+    /// <summary>Hệ số làm thêm ngày thường.</summary>
+    public const string OtHeSoNgayThuong = "OT_HE_SO_NGAY_THUONG";
+    /// <summary>Hệ số làm thêm ngày nghỉ tuần.</summary>
+    public const string OtHeSoNghiTuan = "OT_HE_SO_NGHI_TUAN";
+    /// <summary>Hệ số làm thêm ngày lễ, Tết.</summary>
+    public const string OtHeSoLe = "OT_HE_SO_LE";
+    /// <summary>Phụ trội làm việc ban đêm.</summary>
+    public const string OtPhuTroiDem = "OT_PHU_TROI_DEM";
+    /// <summary>Phụ trội làm thêm ban đêm (× hệ số ngày).</summary>
+    public const string OtPhuTroiDemOt = "OT_PHU_TROI_DEM_OT";
+    /// <summary>Giờ bắt đầu khung đêm.</summary>
+    public const string OtDemTu = "OT_DEM_TU";
+    /// <summary>Giờ kết thúc khung đêm.</summary>
+    public const string OtDemDen = "OT_DEM_DEN";
+    /// <summary>Số ngày tối đa được lập phiếu OT sau sự kiện.</summary>
+    public const string OtPhieuSauSoNgay = "OT_PHIEU_SAU_SO_NGAY";
+    /// <summary>Giờ làm ngày lễ trong ca có tính vào trần OT (true/false).</summary>
+    public const string OtLeTrongCaTinhTran = "OT_LE_TRONG_CA_TINH_TRAN";
+    /// <summary>Độ dài tối đa một đơn nghỉ (ngày lịch).</summary>
+    public const string DonNghiToiDaNgay = "DON_NGHI_TOI_DA_NGAY";
+    /// <summary>Số ngày nghỉ không lương / ốm trong tháng để báo tạm dừng BHXH.</summary>
+    public const string BhNguongTamDungNgay = "BH_NGUONG_TAM_DUNG_NGAY";
+    /// <summary>Lịch nghỉ phép: tỷ lệ NV bộ phận nghỉ cùng ngày để cảnh báo.</summary>
+    public const string LichNghiCanhBaoTyLe = "LICH_NGHI_CANH_BAO_TY_LE";
 }

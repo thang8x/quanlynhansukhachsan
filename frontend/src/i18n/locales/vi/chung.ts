@@ -14,6 +14,8 @@ export default {
   tuNgay: 'Từ ngày',
   denNgay: 'Đến ngày',
   khongCo: '—',
+  chonGio: 'Chọn giờ…',
+  khongCoGio: 'Không có giờ phù hợp',
   capBac: 'Bậc {bac} – {ten}',
   ngonNgu: 'Ngôn ngữ',
   tenNgonNgu: { vi: 'Tiếng Việt', en: 'English', fr: 'Français' },

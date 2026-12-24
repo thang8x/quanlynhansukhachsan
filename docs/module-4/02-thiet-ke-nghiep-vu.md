@@ -112,6 +112,8 @@ stateDiagram-v2
     ChoGMDuyet --> DaDuyet: Duyệt cấp 2 (HoanTamGiu + Tru)
     ChoGMDuyet --> TuChoi: Từ chối (HoanTamGiu)
     ChoGMDuyet --> DaHuy: Người gửi hủy (HoanTamGiu)
+    ChoDuyet --> ChoDuyet: Đổi thời gian (HoanTamGiu cũ + TamGiu mới)
+    ChoGMDuyet --> ChoDuyet: Đổi thời gian (về cấp 1)
     DaDuyet --> DaHuy: Hủy (HoanLai)
     DaDuyet --> DaDuyet: Rút ngắn (HoanLai phần bỏ)
 ```
@@ -167,6 +169,16 @@ Kiểm tra theo thứ tự (lỗi đầu tiên trả về):
 | Đơn đã duyệt, hôm nay < ngày bắt đầu | NV, người lập, TBP / HR | Kỳ mở; NV hủy ⇒ TBP được thông báo trên hàng chờ (chỉ đọc) |
 | Đơn đã duyệt, đã bắt đầu | TBP (B), HR (T) | Lý do bắt buộc; NV tự hủy ⇒ E7022 |
 | Rút ngắn | TBP, HR | Ngày kết thúc mới ≥ ngày bắt đầu, < ngày kết thúc cũ; các ngày bị bỏ thuộc kỳ mở |
+
+### 4.4a Đổi thời gian đơn chưa duyệt *(bổ sung 2026-12-24)*
+`doiThoiGianDonNghi` (gọi từ kéo thả trên Lịch nghỉ phép hoặc hộp thoại):
+1. Quyền: người gửi (`NhanVienId` = người dùng) hoặc người lập (`NguoiLapId`); trạng thái `ChoDuyet` / `ChoGMDuyet` (E7006); `RowVersion`.
+2. Kiểm như gửi đơn (§4.2 bước 3–8) với ngày mới; kiểm trùng bỏ qua chính đơn; số dư tính như đã hoàn tạm giữ của đơn. Kỳ chốt kiểm cả ngày **cũ** và **mới** (E7005).
+3. Cùng giao dịch: `HoanTamGiu` toàn bộ tạm giữ cũ → phân bổ lại → `TamGiu` mới; thay `DonNghiPhepNgay`; cập nhật `TuNgay`, `DenNgay`, buổi, `SoNgay`, `SoGio`; tính lại `CanDuyetCap2`.
+4. `ChoGMDuyet` ⇒ `ChoDuyet` (duyệt cấp 1 mất hiệu lực, trả W7009). Ghi `LichSuDuyet(DoiThoiGian)`, ghi chú "dd/MM–dd/MM → dd/MM–dd/MM".
+5. Loại / lý do / người của đơn **không** đổi được qua thao tác này (muốn đổi loại ⇒ hủy và gửi đơn mới).
+
+`tinhSoNgayNghi` nhận thêm `donTuId` để xem trước thay đổi (bỏ qua chính đơn khi kiểm trùng, cộng lại tạm giữ của nó vào khả dụng).
 
 ### 4.5 Tín hiệu BHXH (sau duyệt / hủy / rút ngắn)
 ```text

@@ -62,6 +62,12 @@
 | TC-DN-17 | BR-DN-13 | Hủy đơn ở TC-DN-16 | Biến động `ChoKeKhai` bị hủy |
 | TC-DN-18 | Phạm vi | TBP FO xem đơn NV HK; NV xem đơn NV khác | `chiTietDonNghi` = null |
 | TC-DN-19 | BR-CH-01 | THAI_SAN_SINH_CON 01/04–30/09 | Đếm ngày lịch (183) |
+| TC-DN-20 | BR-DN-14 | NV đổi đơn chờ duyệt 3 ngày sang 2 ngày khác | Tạm giữ cũ hoàn, tạm giữ mới 2; lịch sử `DoiThoiGian` |
+| TC-DN-21 | BR-DN-14 | Đổi đơn *Chờ GM duyệt* xuống còn 4 ngày | Về `ChoDuyet`, `CanDuyetCap2` = false, W7009 |
+| TC-DN-22 | BR-DN-14 | TBP đổi đơn của NV; NV đổi đơn đã duyệt | KHONG_DU_QUYEN; E7006 |
+| TC-DN-23 | BR-DN-14 | Dời đơn sang ngày chồng đơn khác / sang kỳ đã chốt / từ kỳ đã chốt | E7004 / E7005 / E7005 |
+| TC-DN-24 | BR-DN-14 | Dời đơn khi số dư chỉ đủ nhờ hoàn tạm giữ của chính đơn | Thành công (không báo E7002) |
+| TC-DN-25 | FR-NP-11 | `lichNghiPhep` với NV (C), TBP (B), HR (T); khoảng 94 ngày | Đúng phạm vi; khoảng > 93 ⇒ DU_LIEU_KHONG_HOP_LE |
 
 ### 2.4 Tăng ca
 | TC | FR / BR | Kịch bản (L = 40.000 ₫) | Kỳ vọng |
@@ -110,6 +116,9 @@
 | TC-FE-04 | Hộp duyệt: chọn nhiều, kết quả từng dòng |
 | TC-FE-05 | Nút thao tác hiển thị theo `thaoTac` |
 | TC-FE-06 | i18n: mọi khóa M4 có đủ vi / en / fr; E7xxx / W7xxx / N7xxx / Q7xxx có bản dịch |
+| TC-FE-08 | `useKeoThaDon`: quy đổi px ↔ ngày / buổi, bắt dính ½ ngày, nghỉ bù chỉ dời; thẻ đã duyệt không kéo được |
+| TC-FE-09 | Kéo thả trả lỗi ⇒ thẻ về chỗ cũ; bàn phím ← / → / Shift / Enter / Esc |
+| TC-FE-10 | Chuyển Gantt ↔ danh sách giữ bộ lọc và URL |
 | TC-FE-07 | `WinTimePicker`: nhập bàn phím, bước 15 phút, `aria-label` |
 
 ## 3. Ma trận phủ
@@ -126,6 +135,7 @@ Mỗi FR ở [01 §3](01-dac-ta-yeu-cau.md#3-yêu-cầu-chức-năng) có ≥ 1 
 | E2E-45 | Nghỉ bù | TBP, NV | Phiếu nghỉ bù → xác nhận → NV gửi đơn nghỉ bù 4h | Quỹ còn 4h, nguồn và hạn hiển thị | – |
 | E2E-46 | Chốt kỳ | HR | Chốt kỳ khi còn đơn chờ (bị chặn) → duyệt hết → chốt → NV gửi đơn vào kỳ | Chặn đúng; đơn vào kỳ ⇒ E7005 | – |
 | E2E-47 | Đơn hộ & phạm vi | HR, TBP | HR lập đơn hộ NV HK; TBP FO không thấy đơn đó | – | – |
+| E2E-49 | Lịch nghỉ phép & kéo thả | NV, TBP | NV gửi đơn 2 ngày → mở Lịch (Gantt) → kéo thẻ sang tuần sau → xác nhận → TBP xem danh sách | Thẻ ở ngày mới, số dư không đổi tổng; TBP thấy đơn ở tuần mới, không có nút đổi thời gian | – |
 | E2E-48 | Ngôn ngữ | NV | Đổi en / fr ở form gửi đơn và thông báo | Không còn chuỗi tiếng Việt cứng | – |
 
 Điều kiện chung: seed `Seed:DuLieuMau` (06 D4F.1), đồng hồ server không giả lập ⇒ dữ liệu ngày tương đối với hôm nay; kịch bản lễ dùng ngày lễ seed của năm hiện tại / năm sau.

@@ -1,4 +1,5 @@
 using HotelHR.Domain.Entities;
+using HotelHR.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using static HotelHR.Infrastructure.Data.Configurations.CauHinhChung;
@@ -77,6 +78,7 @@ internal sealed class NgayLeConfiguration : IEntityTypeConfiguration<NgayLe>
     {
         b.ToTable("NgayLe");
         b.Property(x => x.Ten).HasMaxLength(200).IsRequired();
+        b.Property(x => x.Loai).HasDefaultValue(LoaiNgayLe.TheoLuat).HasSentinel(LoaiNgayLe.TheoLuat); // dữ liệu cũ = lễ theo luật
         b.HasIndex(x => x.Ngay).IsUnique().HasFilter(ChuaXoa);
     }
 }

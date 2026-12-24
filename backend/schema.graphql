@@ -19,6 +19,16 @@ type Query {
   danhSachLuongToiThieuVung: [LuongToiThieuVung!]!
     @authorize(policy: "CAU_HINH.XEM")
     @cost(weight: "10")
+  danhSachLoaiNghi(baoGomNgung: Boolean! = false): [LoaiNghiPhep!]!
+    @authorize
+    @cost(weight: "10")
+  danhSachNgayLe(nam: Int!): [NgayLe!]! @authorize @cost(weight: "10")
+  danhSachDinhMucPhep: [DinhMucPhep!]!
+    @authorize(policy: "PHEP.QUAN_LY")
+    @cost(weight: "10")
+  lichNghiTuanNhanVien(boPhanId: Int, tuNgay: LocalDate!, denNgay: LocalDate!): [NgayNghiTuanNhanVien!]!
+    @authorize(policy: "DON.DUYET")
+    @cost(weight: "10")
   danhSachLoaiDanhMuc: [LoaiDanhMuc!]!
     @authorize(policy: "DANH_MUC.XEM")
     @cost(weight: "10")
@@ -378,6 +388,33 @@ type Mutation {
     @cost(weight: "10")
   capNhatLuongToiThieuVung(input: CapNhatLuongToiThieuVungInput!): CapNhatLuongToiThieuVungPayload!
     @authorize(policy: "CAU_HINH.SUA_LUONG")
+    @cost(weight: "10")
+  taoLoaiNghi(input: TaoLoaiNghiInput!): TaoLoaiNghiPayload!
+    @authorize(policy: "PHEP.QUAN_LY")
+    @cost(weight: "10")
+  capNhatLoaiNghi(input: CapNhatLoaiNghiInput!): CapNhatLoaiNghiPayload!
+    @authorize(policy: "PHEP.QUAN_LY")
+    @cost(weight: "10")
+  ngungLoaiNghi(input: NgungLoaiNghiInput!): NgungLoaiNghiPayload!
+    @authorize(policy: "PHEP.QUAN_LY")
+    @cost(weight: "10")
+  taoNgayLe(input: TaoNgayLeInput!): TaoNgayLePayload!
+    @authorize(policy: "PHEP.QUAN_LY")
+    @cost(weight: "10")
+  capNhatNgayLe(input: CapNhatNgayLeInput!): CapNhatNgayLePayload!
+    @authorize(policy: "PHEP.QUAN_LY")
+    @cost(weight: "10")
+  xoaNgayLe(input: XoaNgayLeInput!): XoaNgayLePayload!
+    @authorize(policy: "PHEP.QUAN_LY")
+    @cost(weight: "10")
+  capNhatDinhMucPhep(input: CapNhatDinhMucPhepInput!): CapNhatDinhMucPhepPayload!
+    @authorize(policy: "PHEP.QUAN_LY")
+    @cost(weight: "10")
+  capNhatDinhMucPhepNhanVien(input: CapNhatDinhMucPhepNhanVienInput!): CapNhatDinhMucPhepNhanVienPayload!
+    @authorize(policy: "PHEP.QUAN_LY")
+    @cost(weight: "10")
+  khaiBaoNgayNghiTuan(input: KhaiBaoNgayNghiTuanInput!): KhaiBaoNgayNghiTuanPayload!
+    @authorize(policy: "DON.DUYET")
     @cost(weight: "10")
   taoDanhMuc(input: TaoDanhMucInput!): TaoDanhMucPayload!
     @authorize(policy: "DANH_MUC.QUAN_LY")
@@ -804,6 +841,16 @@ type CapNhatDeNghiTuyenDungPayload {
   loi: [CapNhatDeNghiTuyenDungError!]
 }
 
+type CapNhatDinhMucPhepNhanVienPayload {
+  ketQua: DinhMucPhepNhanVien
+  loi: [CapNhatDinhMucPhepNhanVienError!]
+}
+
+type CapNhatDinhMucPhepPayload {
+  ketQua: DinhMucPhep
+  loi: [CapNhatDinhMucPhepError!]
+}
+
 type CapNhatHopDongPayload {
   ketQua: KetQuaLuuHopDong
   loi: [CapNhatHopDongError!]
@@ -819,6 +866,11 @@ type CapNhatHoSoTuyenDungPayload {
   loi: [CapNhatHoSoTuyenDungError!]
 }
 
+type CapNhatLoaiNghiPayload {
+  ketQua: LoaiNghiPhep
+  loi: [CapNhatLoaiNghiError!]
+}
+
 type CapNhatLoaiPhuCapPayload {
   ketQua: LoaiPhuCap
   loi: [CapNhatLoaiPhuCapError!]
@@ -832,6 +884,11 @@ type CapNhatLuongToiThieuVungPayload {
 type CapNhatMauVanBanPayload {
   ketQua: MauVanBan
   loi: [CapNhatMauVanBanError!]
+}
+
+type CapNhatNgayLePayload {
+  ketQua: KetQuaNgayLe
+  loi: [CapNhatNgayLeError!]
 }
 
 type CapNhatNguoiKyDaiDienPayload {
@@ -1034,6 +1091,24 @@ type DeNghiTuyenDung {
 type DieuChuyenNhanVienPayload {
   ketQua: QuyetDinh
   loi: [DieuChuyenNhanVienError!]
+}
+
+type DinhMucPhep {
+  chucDanhId: Int!
+  ma: String!
+  ten: String!
+  boPhanId: Int!
+  tenBoPhan: String!
+  soNgayPhepNamCoBan: Int!
+  dangHoatDong: Boolean!
+}
+
+type DinhMucPhepNhanVien {
+  nhanVienId: Int!
+  maNhanVien: String!
+  hoTen: String!
+  soNgayTheoChucDanh: Int!
+  soNgayPhepNamRieng: Int
 }
 
 type DoanLuongApDung {
@@ -1436,6 +1511,11 @@ type KetQuaMatKhauTam {
   matKhauTam: String!
 }
 
+type KetQuaNgayLe {
+  ngayLe: NgayLe!
+  canhBao: [String!]!
+}
+
 type KetQuaTiepNhan {
   nhanVien: NhanVienTomTat! @cost(weight: "10")
   quyetDinhTiepNhan: QuyetDinh! @cost(weight: "10")
@@ -1463,6 +1543,11 @@ type KetQuaXacNhanKyPhuLuc {
 type KetThucGiamTruNguoiPhuThuocPayload {
   ketQua: NguoiPhuThuoc
   loi: [KetThucGiamTruNguoiPhuThuocError!]
+}
+
+type KhaiBaoNgayNghiTuanPayload {
+  ketQua: NgayNghiTuanNhanVien
+  loi: [KhaiBaoNgayNghiTuanError!]
 }
 
 type KhoaTaiKhoanPayload {
@@ -1566,6 +1651,24 @@ type LoaiDanhMuc {
   soMuc: Int!
 }
 
+type LoaiNghiPhep {
+  id: Int!
+  ma: String!
+  ten: String!
+  nhom: LoaiNghi!
+  traLuong: TraLuongNghi!
+  quyTru: LoaiQuyNghi
+  donViToiThieu: DonViNghi!
+  gioiHanNgay: Decimal
+  cachDemNgay: CachDemNgayNghi!
+  canGiayTo: Boolean!
+  nguongCap2Ngay: Decimal
+  thuTu: Int!
+  dangSuDung: Boolean!
+  daSuDung: Boolean!
+  rowVersion: String!
+}
+
 type LoaiPhuCap {
   id: Int!
   ma: String!
@@ -1667,6 +1770,31 @@ type MucChoDuyet {
   trangThai: String!
 }
 
+type NgayLe {
+  id: Int!
+  ngay: LocalDate!
+  ten: String!
+  loai: LoaiNgayLe!
+  daChot: Boolean!
+  goiYNgayNghiBu: LocalDate
+  rowVersion: String!
+}
+
+type NgayNghiTuanNhanVien {
+  nhanVienId: Int!
+  maNhanVien: String!
+  hoTen: String!
+  boPhanId: Int!
+  ngay: [NgayNghiTuanONgay!]!
+}
+
+type NgayNghiTuanONgay {
+  ngay: LocalDate!
+  loai: LoaiNgayLich!
+  daKhaiBao: Boolean!
+  daChot: Boolean!
+}
+
 type NgungBoPhanPayload {
   ketQua: BoPhan
   loi: [NgungBoPhanError!]
@@ -1685,6 +1813,11 @@ type NgungChucVuPayload {
 type NgungDanhMucPayload {
   ketQua: DanhMuc
   loi: [NgungDanhMucError!]
+}
+
+type NgungLoaiNghiPayload {
+  ketQua: LoaiNghiPhep
+  loi: [NgungLoaiNghiError!]
 }
 
 type NguoiKyDaiDien {
@@ -2278,9 +2411,19 @@ type TaoHoSoTuyenDungPayload {
   loi: [TaoHoSoTuyenDungError!]
 }
 
+type TaoLoaiNghiPayload {
+  ketQua: LoaiNghiPhep
+  loi: [TaoLoaiNghiError!]
+}
+
 type TaoLoaiPhuCapPayload {
   ketQua: LoaiPhuCap
   loi: [TaoLoaiPhuCapError!]
+}
+
+type TaoNgayLePayload {
+  ketQua: KetQuaNgayLe
+  loi: [TaoNgayLeError!]
 }
 
 type TaoNguoiKyDaiDienPayload {
@@ -2573,6 +2716,11 @@ type XoaMauVanBanPayload {
   loi: [XoaMauVanBanError!]
 }
 
+type XoaNgayLePayload {
+  ketQua: Int
+  loi: [XoaNgayLeError!]
+}
+
 type XoaNguoiPhuThuocPayload {
   ketQua: Int
   loi: [XoaNguoiPhuThuocError!]
@@ -2620,17 +2768,25 @@ union CapNhatDanhMucError = LoiNghiepVu
 
 union CapNhatDeNghiTuyenDungError = LoiNghiepVu
 
+union CapNhatDinhMucPhepError = LoiNghiepVu
+
+union CapNhatDinhMucPhepNhanVienError = LoiNghiepVu
+
 union CapNhatHopDongError = LoiNghiepVu
 
 union CapNhatHoSoCuaToiError = LoiNghiepVu
 
 union CapNhatHoSoTuyenDungError = LoiNghiepVu
 
+union CapNhatLoaiNghiError = LoiNghiepVu
+
 union CapNhatLoaiPhuCapError = LoiNghiepVu
 
 union CapNhatLuongToiThieuVungError = LoiNghiepVu
 
 union CapNhatMauVanBanError = LoiNghiepVu
+
+union CapNhatNgayLeError = LoiNghiepVu
 
 union CapNhatNguoiKyDaiDienError = LoiNghiepVu
 
@@ -2722,6 +2878,8 @@ union InTrinhKyPhuLucError = LoiNghiepVu
 
 union KetThucGiamTruNguoiPhuThuocError = LoiNghiepVu
 
+union KhaiBaoNgayNghiTuanError = LoiNghiepVu
+
 union KhoaTaiKhoanError = LoiNghiepVu
 
 union KichHoatHopDongError = LoiNghiepVu
@@ -2743,6 +2901,8 @@ union NgungChucDanhError = LoiNghiepVu
 union NgungChucVuError = LoiNghiepVu
 
 union NgungDanhMucError = LoiNghiepVu
+
+union NgungLoaiNghiError = LoiNghiepVu
 
 union SaoChepHoSoTuyenDungError = LoiNghiepVu
 
@@ -2776,7 +2936,11 @@ union TaoHopDongLaoDongError = LoiNghiepVu
 
 union TaoHoSoTuyenDungError = LoiNghiepVu
 
+union TaoLoaiNghiError = LoiNghiepVu
+
 union TaoLoaiPhuCapError = LoiNghiepVu
+
+union TaoNgayLeError = LoiNghiepVu
 
 union TaoNguoiKyDaiDienError = LoiNghiepVu
 
@@ -2829,6 +2993,8 @@ union XoaChungChiError = LoiNghiepVu
 union XoaHopDongError = LoiNghiepVu
 
 union XoaMauVanBanError = LoiNghiepVu
+
+union XoaNgayLeError = LoiNghiepVu
 
 union XoaNguoiPhuThuocError = LoiNghiepVu
 
@@ -2939,6 +3105,16 @@ input CapNhatDeNghiTuyenDungInput {
   ghiChu: String
 }
 
+input CapNhatDinhMucPhepInput {
+  chucDanhId: Int!
+  soNgayPhepNamCoBan: Int!
+}
+
+input CapNhatDinhMucPhepNhanVienInput {
+  nhanVienId: Int!
+  soNgayPhepNamRieng: Int
+}
+
 input CapNhatHopDongInput {
   id: Int!
   rowVersion: String!
@@ -3000,6 +3176,20 @@ input CapNhatHoSoTuyenDungInput {
   chungChi: [ChungChiUngVienInput!]
 }
 
+input CapNhatLoaiNghiInput {
+  id: Int!
+  rowVersion: String!
+  ten: String!
+  traLuong: TraLuongNghi!
+  quyTru: LoaiQuyNghi
+  donViToiThieu: DonViNghi!
+  gioiHanNgay: Decimal
+  cachDemNgay: CachDemNgayNghi!
+  canGiayTo: Boolean!
+  nguongCap2Ngay: Decimal
+  thuTu: Int!
+}
+
 input CapNhatLoaiPhuCapInput {
   id: Int!
   rowVersion: String!
@@ -3029,6 +3219,13 @@ input CapNhatMauVanBanInput {
   ten: String!
   loaiHopDong: LoaiHopDong
   ghiChu: String
+}
+
+input CapNhatNgayLeInput {
+  id: Int!
+  rowVersion: String!
+  ten: String!
+  loai: LoaiNgayLe!
 }
 
 input CapNhatNguoiKyDaiDienInput {
@@ -3466,6 +3663,16 @@ input KetThucGiamTruNguoiPhuThuocInput {
   rowVersion: String!
 }
 
+input KhaiBaoNgayNghiTuanInput {
+  nhanVienId: Int!
+  dsNgay: [KhaiBaoNgayNghiTuanMucInput!]!
+}
+
+input KhaiBaoNgayNghiTuanMucInput {
+  ngay: LocalDate!
+  laNgayNghi: Boolean!
+}
+
 input KhoaTaiKhoanInput {
   id: Int!
 }
@@ -3559,6 +3766,12 @@ input NgungChucVuInput {
 input NgungDanhMucInput {
   id: Int!
   ngung: Boolean!
+}
+
+input NgungLoaiNghiInput {
+  id: Int!
+  rowVersion: String!
+  dangSuDung: Boolean!
 }
 
 input NhanThanNhanVienInput {
@@ -3767,6 +3980,20 @@ input TaoHoSoTuyenDungInput {
   chungChi: [ChungChiUngVienInput!]
 }
 
+input TaoLoaiNghiInput {
+  ma: String!
+  ten: String!
+  nhom: LoaiNghi!
+  traLuong: TraLuongNghi!
+  quyTru: LoaiQuyNghi
+  donViToiThieu: DonViNghi!
+  gioiHanNgay: Decimal
+  cachDemNgay: CachDemNgayNghi!
+  canGiayTo: Boolean!
+  nguongCap2Ngay: Decimal
+  thuTu: Int!
+}
+
 input TaoLoaiPhuCapInput {
   ma: String!
   ten: String!
@@ -3776,6 +4003,12 @@ input TaoLoaiPhuCapInput {
   mucMienThue: Decimal
   donViTinh: DonViTinhPhuCap
   coSoTinh: CoSoTinhPhuCap
+}
+
+input TaoNgayLeInput {
+  ngay: LocalDate!
+  ten: String!
+  loai: LoaiNgayLe!
 }
 
 input TaoNguoiKyDaiDienInput {
@@ -4009,6 +4242,11 @@ input XoaMauVanBanInput {
   rowVersion: String!
 }
 
+input XoaNgayLeInput {
+  id: Int!
+  rowVersion: String!
+}
+
 input XoaNguoiPhuThuocInput {
   id: Int!
 }
@@ -4040,6 +4278,11 @@ enum ApplyPolicy {
   VALIDATION
 }
 
+enum CachDemNgayNghi {
+  NGAY_LAM_VIEC
+  NGAY_LICH
+}
+
 enum CachTinhPhuCap {
   THEO_THANG
   THEO_NGAY_CONG
@@ -4061,6 +4304,12 @@ enum CoSoTinhPhuCap {
 enum DinhDangIn {
   DOCX
   PDF
+}
+
+enum DonViNghi {
+  NUA_NGAY
+  NGAY
+  GIO
 }
 
 enum DonViTinhPhuCap {
@@ -4183,6 +4432,29 @@ enum LoaiHopDong {
   THOI_VU
 }
 
+enum LoaiNgayLe {
+  THEO_LUAT
+  NGHI_BU_LE
+  CONG_TY
+}
+
+enum LoaiNgayLich {
+  LAM_VIEC
+  NGHI_TUAN
+  LE
+  KHONG_THUOC_NHAN_SU
+}
+
+enum LoaiNghi {
+  PHEP_NAM
+  NGHI_BU
+  NGHI_LE
+  VIEC_RIENG_CO_LUONG
+  OM_DAU
+  THAI_SAN
+  KHONG_LUONG
+}
+
 enum LoaiQuyetDinh {
   TIEP_NHAN
   BO_NHIEM
@@ -4192,6 +4464,11 @@ enum LoaiQuyetDinh {
   KHEN_THUONG
   KY_LUAT
   THOI_VIEC
+}
+
+enum LoaiQuyNghi {
+  PHEP_NAM
+  NGHI_BU
 }
 
 enum LoaiTaiLieu {
@@ -4299,6 +4576,12 @@ enum TinhTrangHonNhan {
   DA_KET_HON
   LY_HON
   GOA
+}
+
+enum TraLuongNghi {
+  DOANH_NGHIEP
+  BAO_HIEM_XA_HOI
+  KHONG_LUONG
 }
 
 enum TrangThaiBaoHiem {

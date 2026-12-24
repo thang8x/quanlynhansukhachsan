@@ -14,10 +14,11 @@ export const THONG_DIEP = {
 } as const
 
 /** Tên mốc triển khai – dùng cho mục "Sắp có". */
-export const TEN_MOC: Readonly<Record<'M2' | 'M3' | 'M4' | 'M5' | 'M6', string>> = {
+export const TEN_MOC: Readonly<Record<'M2' | 'M3' | 'M4' | 'M5' | 'M6' | 'M7', string>> = {
   M2: 'M2 – Hồ sơ nhân sự & tổ chức',
   M3: 'M3 – Hợp đồng lao động',
-  M4: 'M4 – Ca, lịch & chấm công',
-  M5: 'M5 – Lương & phúc lợi',
-  M6: 'M6 – BHXH & thuế TNCN',
+  M4: 'M4 – Nghỉ phép, nghỉ bù & tăng ca',
+  M5: 'M5 – Ca, lịch & chấm công',
+  M6: 'M6 – Lương & phúc lợi',
+  M7: 'M7 – BHXH & thuế TNCN',
 }

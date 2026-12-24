@@ -156,7 +156,7 @@ Nghỉ phép, nghỉ bù & tăng ca tách khỏi mốc Ca & Chấm công và là
 
 ## M4 – Nghỉ phép, Nghỉ bù & Tăng ca
 **Mục tiêu**: NV gửi đơn nghỉ, TBP lập phiếu OT, duyệt 1–2 cấp. Quỹ phép năm và quỹ nghỉ bù quản lý bằng sổ bút toán, có cấp phép, chuyển năm và hết hạn tự động. Giờ OT được phân đoạn theo loại ngày / đêm, có hệ số snapshot. Cuối tháng chốt kỳ đơn từ và xuất tổng hợp cho Kế toán.
-**Thiết kế chi tiết**: [`docs/module-4/`](module-4/README.md) (PRD v0.12 §6; phân tích [khai-quat-chuc-nang-dot-4c.md](module-4/analyze/khai-quat-chuc-nang-dot-4c.md) – chấp nhận theo đề xuất BA, mục ⚖️ chờ pháp chế). **Trạng thái**: ⏳ chờ duyệt thiết kế (G3 / G4) – chưa code.
+**Thiết kế chi tiết**: [`docs/module-4/`](module-4/README.md) (PRD v0.12 §6; phân tích [khai-quat-chuc-nang-dot-4c.md](module-4/analyze/khai-quat-chuc-nang-dot-4c.md) – chấp nhận theo đề xuất BA, mục ⚖️ chờ pháp chế). **Trạng thái**: 🟨 đang triển khai – thiết kế đã duyệt 2026-12-24; đợt **4A ✅ code + test** (chờ G5 / G6), 4B–4F chưa làm.
 
 | Lát cắt dọc | Đợt | DB | GraphQL | UI |
 |---|---|---|---|---|

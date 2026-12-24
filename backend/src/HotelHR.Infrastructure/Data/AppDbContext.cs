@@ -47,6 +47,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<MauXoayVongChiTiet> MauXoayVongChiTiet => Set<MauXoayVongChiTiet>();
     public DbSet<Kip> Kip => Set<Kip>();
     public DbSet<NgayLe> NgayLe => Set<NgayLe>();
+    public DbSet<NgayNghiTuanKhaiBao> NgayNghiTuanKhaiBao => Set<NgayNghiTuanKhaiBao>();
     public DbSet<DinhBien> DinhBien => Set<DinhBien>();
     public DbSet<LichLamViec> LichLamViec => Set<LichLamViec>();
     public DbSet<LichSuImportChamCong> LichSuImportChamCong => Set<LichSuImportChamCong>();
@@ -54,6 +55,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<NgayCong> NgayCong => Set<NgayCong>();
 
     // Đơn từ, nghỉ & OT (PRD §6) – DonTu TPH
+    public DbSet<LoaiNghiPhep> LoaiNghiPhep => Set<LoaiNghiPhep>();
     public DbSet<DonTu> DonTu => Set<DonTu>();
     public DbSet<DonNghiPhep> DonNghiPhep => Set<DonNghiPhep>();
     public DbSet<PhieuOT> PhieuOT => Set<PhieuOT>();

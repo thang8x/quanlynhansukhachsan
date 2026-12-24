@@ -5,7 +5,8 @@
 ## 1. Quy tắc tương tác (kế thừa D11 của M3)
 - Thêm / sửa (loại nghỉ, ngày lễ, đơn nghỉ, phiếu OT, điều chỉnh số dư, nhập đầu kỳ): **trang riêng**.
 - Drawer chỉ để **xem tóm tắt** (đơn, phiếu, số dư NV) – có nút "Mở chi tiết".
-- Duyệt, từ chối, hủy, rút ngắn, xác nhận giờ, đổi nghỉ bù, chốt / mở kỳ, ngừng loại nghỉ, xóa ngày lễ: **hộp thoại**.
+- Ngoại lệ có chủ đích: **đổi thời gian đơn chưa duyệt bằng kéo thả** trên Lịch nghỉ phép (§3.11), luôn kết thúc bằng hộp thoại xác nhận.
+- Duyệt, từ chối, hủy, rút ngắn, đổi thời gian, xác nhận giờ, đổi nghỉ bù, chốt / mở kỳ, ngừng loại nghỉ, xóa ngày lễ: **hộp thoại**.
 - Form gửi đơn và hàng chờ duyệt dùng được trên điện thoại (một cột, nút chạm ≥ 40 px).
 - Nút chỉ hiện khi `thaoTac.*` của đơn = true (BE quyết định); BE vẫn kiểm lại.
 
@@ -31,9 +32,11 @@
 | `/don-tu/tang-ca/tao`, `/ca-nhan/don/tang-ca/tao` | `…tang-ca.tao` | Form phiếu OT (TBP nhiều NV / NV tự đăng ký) | `DON.TAO` | 4D |
 | `/don-tu/tang-ca/:id` | `don-tu.tang-ca.chi-tiet` | Chi tiết phiếu, phân đoạn | `DON.XEM` | 4D |
 | `/don-tu/bao-cao-ot` | `don-tu.bao-cao-ot` | Báo cáo giờ OT | `DON.XEM` B / T | 4D |
+| `/don-tu/lich-nghi?cheDo=gantt\|danh-sach&tu=&den=` | `don-tu.lich-nghi` | **Lịch nghỉ phép** – Gantt NV × ngày / danh sách theo tuần; đổi thời gian đơn chưa duyệt (§3.11) | `DON.XEM` B / T | 4C |
+| `/ca-nhan/don?tab=lich` | `ca-nhan.don` | Tab *Lịch* trong Đơn của tôi – cùng component, chỉ hàng của chính mình | Có `nhanVienId` | 4C |
 | `/don-tu/ky?nam=&thang=` | `don-tu.ky` | Chốt kỳ & tổng hợp tháng | `DON.XEM` T (nút chốt: `BANG_CONG.CHOT`) | 4E |
 
-**Menu** (`frontend/src/config/menu.ts`, nhóm `don-tu`): Duyệt đơn · Đơn nghỉ · Tăng ca · Số dư nghỉ · Lịch nghỉ tuần · Chốt kỳ & tổng hợp · Báo cáo OT · Cấu hình nghỉ phép. Nhóm cá nhân: `ca-nhan.don` chuyển `san-sang`. Đồng thời đổi `moc` các mục ca / chấm công sang `M5`, lương `M6`, BH / thuế `M7` (thêm `'M7'` vào `MocTrienKhai`) – xem nợ kỹ thuật TIEN_DO.
+**Menu** (`frontend/src/config/menu.ts`, nhóm `don-tu`): Duyệt đơn · Lịch nghỉ phép · Đơn nghỉ · Tăng ca · Số dư nghỉ · Lịch nghỉ tuần · Chốt kỳ & tổng hợp · Báo cáo OT · Cấu hình nghỉ phép. Nhóm cá nhân: `ca-nhan.don` chuyển `san-sang`. Đồng thời đổi `moc` các mục ca / chấm công sang `M5`, lương `M6`, BH / thuế `M7` (thêm `'M7'` vào `MocTrienKhai`) – xem nợ kỹ thuật TIEN_DO.
 
 ## 3. Wireframe
 
@@ -133,6 +136,94 @@ Các con số "việc dở" là liên kết sang danh sách đã lọc. Kỳ m�
 - Thẻ cá nhân: "Phép còn", "Nghỉ bù còn", dòng phụ "x giờ hết hạn trước dd/MM" (W7006).
 - Hàng chờ duyệt: mục Nghỉ phép / Tăng ca với số lượng; mở `/don-tu/duyet?loai=…`.
 
+### 3.11 Lịch nghỉ phép – giao diện tổng quát (`/don-tu/lich-nghi`, tab *Lịch* trong Đơn của tôi) *(bổ sung 2026-12-24)*
+
+Màn tổng quát cho biết **ai nghỉ ngày nào**. Có hai chế độ hiển thị trên cùng một bộ lọc. Người dùng **đổi được thời gian đơn chưa duyệt** ngay trên thẻ (FR-NP-11, FR-NP-12, BR-DN-14).
+
+**Thanh công cụ (dùng chung hai chế độ)**
+```text
+┌ Lịch nghỉ phép ─────────────────────────────────────────────────────────────────────────┐
+│ [◀] [Hôm nay] [▶]  Tháng 01/2027 ▾   Hiển thị: (Tuần) (•Tháng) (Quý)                     │
+│ Bộ phận [Lễ tân ▾]  Loại nghỉ [Tất cả ▾]  Trạng thái [☑ Đã duyệt ☑ Chờ duyệt ☐ Từ chối/Hủy] │
+│ Tìm NV [            ]                               Chế độ: [▤ Danh sách] [▥ Gantt]      │
+└─────────────────────────────────────────────────────────────────────────────────────────┘
+```
+- Chế độ, khoảng thời gian và bộ lọc lưu trên URL (`?cheDo=gantt&tu=2027-01-01&den=2027-01-31&boPhanId=…`) để chia sẻ và quay lại được.
+- Khoảng tối đa 93 ngày (Quý). Mặc định: tháng hiện tại, chế độ Gantt trên màn ≥ 1024 px, Danh sách trên màn nhỏ hơn.
+- Mặc định chỉ hiện đơn *Đã duyệt* và *Chờ duyệt* (gồm Chờ GM duyệt). Đơn *Từ chối* / *Đã hủy* bật bằng bộ lọc, vẽ mờ, không kéo được.
+
+**Chế độ Gantt** – mỗi hàng là một NV, mỗi cột là một ngày, mỗi thanh là một đơn
+```text
+                  T6 T7 CN T2 T3 T4 T5 T6 T7 CN T2 T3 T4 T5 T6 T7 CN T2 …
+                  01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18
+Nhân viên         LE ░░ ░░             ░░ ░░             ░░ ░░
+Trần B   FO · XC  ▓▓ ▓▓ ██ ▓▓ ▓▓|          ┆╌╌╌╌╌╌╌╌╌╌╌┆                 ← ┆╌┆ chờ duyệt (kéo được)
+                    Phép năm 4 ngày ✓        ⠿ Phép năm 3 · Chờ duyệt ⠿
+Lê C     FO · XC        ░░             [██ Ốm đau ½ ✓]   ░░
+Phạm D   FO · BO  ▓▓ ░░ ░░             ░░ ░░ ┆╌╌ KL 2 · Chờ GM ╌┆
+──────────────────────────────────────────────────────────────────────────
+Số người nghỉ      1  1  1  1  1  0  0  1  1  1  2  1  0  …            ← hàng tổng, ô ≥ ngưỡng tô cảnh báo
+```
+- **Nền cột**: ngày lễ (mọi loại) tô màu "lễ" có ghi tên khi rê chuột; T7 / CN tô nhạt ở hàng BO; ngày nghỉ tuần của NV xoay ca (quy ước hoặc khai báo) tô nhạt **theo từng hàng**; đường dọc "Hôm nay".
+- **Thanh đơn**: màu theo nhóm loại nghỉ (phép năm, nghỉ bù, việc riêng, BHXH, không lương), luôn kèm chữ tên loại + số ngày / giờ (không chỉ dựa vào màu). Đơn nửa ngày vẽ nửa ô (sáng = nửa trái, chiều = nửa phải). Ngày lễ / nghỉ tuần nằm trong khoảng đơn vẽ gạch chéo nhẹ (không tính ngày).
+  - *Đã duyệt*: nền đặc, biểu tượng ✓, không kéo được.
+  - *Chờ duyệt* / *Chờ GM duyệt*: viền nét đứt, nền sọc nhạt, nhãn trạng thái; có tay kéo ⠿ hai đầu nếu `doiThoiGian = true`.
+- **Bấm thanh** ⇒ drawer tóm tắt đơn (dùng lại `DrawerDon`). **Bấm ô trống** trên hàng của chính mình (hoặc của NV bất kỳ với HR) ⇒ mở trang gửi đơn điền sẵn ngày đó.
+- **Cột trái cố định** (tên, bộ phận, nhóm lao động, phép còn lại); cuộn ngang theo ngày, cuộn dọc theo NV; tải NV theo trang 50 (`WinCursorPager` cuối danh sách).
+- **Hàng tổng** "Số người nghỉ" theo ngày (đơn đã duyệt + chờ duyệt) giúp TBP thấy ngày thiếu người. Ngưỡng cảnh báo tạm dùng tỷ lệ NV bộ phận (tham số `LICH_NGHI_CANH_BAO_TY_LE`, mặc định 30%); khi M5 có định biên ca sẽ thay bằng định biên.
+
+**Chế độ Danh sách**
+```text
+┌ Tuần 04/01 – 10/01/2027 ───────────────────────────────────────────────────────────────┐
+│ NV            Bộ phận  Loại        Từ – đến                 Số ngày  Trạng thái    ⋯     │
+│ Trần B        FO       Phép năm    T2 04/01 – T5 07/01      4        ● Đã duyệt          │
+│ Phạm D        FO       Không lương T3 12/01 – T4 13/01      2        ● Chờ GM duyệt [Đổi thời gian] │
+├ Tuần 11/01 – 17/01/2027 ───────────────────────────────────────────────────────────────┤
+│ Trần B        FO       Phép năm    T4 13/01 – T6 15/01      3        ● Chờ duyệt  [Đổi thời gian] │
+└─────────────────────────────────────────────────────────────────────────────────────────┘
+```
+- Nhóm theo **tuần của ngày bắt đầu**, sắp theo ngày bắt đầu rồi tên NV; đơn vắt qua nhiều tuần chỉ hiện ở tuần bắt đầu, kèm nhãn "→ dd/MM".
+- Bấm dòng ⇒ drawer. Nút **Đổi thời gian** (chỉ đơn có `doiThoiGian = true`) mở hộp thoại đổi thời gian (dưới). Đây cũng là cách thay thế kéo thả cho bàn phím và điện thoại.
+- Trên màn < 640 px dòng chuyển dạng thẻ.
+
+**Đổi thời gian đơn chưa duyệt trên thẻ**
+
+Ai được đổi (`DonNghiPhep.thaoTac.doiThoiGian`, BE quyết định – BR-DN-14):
+- Người gửi (NV) hoặc người lập đơn hộ (HR), khi đơn ở *Chờ duyệt* hoặc *Chờ GM duyệt*.
+- TBP / GM **không** đổi thay NV: họ từ chối hoặc duyệt. Đơn *Đã duyệt* dùng hủy / rút ngắn như cũ (§1).
+
+Thao tác trên Gantt:
+| Thao tác | Kết quả | Bước bắt dính |
+|---|---|---|
+| Kéo thân thẻ ⠿ | Dời cả đơn, giữ nguyên số ngày lịch của khoảng | Theo đơn vị của loại: ½ ngày (nửa ô) hoặc 1 ngày; nghỉ bù: 1 ngày (giữ số giờ) |
+| Kéo mép trái / phải | Đổi ngày + buổi bắt đầu / kết thúc | Như trên; nghỉ bù **không** kéo mép (đổi giờ qua hộp thoại) |
+| Bàn phím (thẻ đang chọn) | ← / → dời 1 bước; Shift + ← / → kéo mép phải; Alt + ← / → kéo mép trái; Enter xác nhận; Esc bỏ | – |
+
+Luồng:
+```mermaid
+sequenceDiagram
+  actor U as NV / HR
+  participant G as GanttLichNghi
+  participant API
+  U->>G: kéo / thả thẻ chờ duyệt
+  G->>G: vẽ thẻ "bóng" ở vị trí mới, giữ thẻ cũ mờ
+  G->>API: tinhSoNgayNghi(donTuId, ngày & buổi mới)
+  API-->>G: số ngày, số dư sau đổi, cấp duyệt, lỗi / cảnh báo
+  alt có lỗi E7xxx
+    G-->>U: thẻ trượt về vị trí cũ + thông báo mã lỗi
+  else hợp lệ
+    G-->>U: hộp thoại Q7009 (cũ → mới, số ngày, số dư, cảnh báo)
+    U->>G: Xác nhận
+    G->>API: doiThoiGianDonNghi(id, rowVersion, …)
+    API-->>G: đơn mới (rowVersion mới) → cập nhật thẻ, N7020
+  end
+```
+- Hộp thoại xác nhận (`HopThoaiDoiThoiGian`) cũng là hộp thoại của nút *Đổi thời gian*: hai ô ngày + buổi (nghỉ bù: thêm ô số giờ), khối xem trước dùng lại `XemTruocDonNghi`, nhãn "Thời gian cũ: …".
+- Đơn *Chờ GM duyệt* khi đổi sẽ **quay về Chờ duyệt cấp 1** ⇒ hộp thoại hiện W7009 trước khi xác nhận.
+- Không thả được vào ngày thuộc kỳ đã chốt (cột kỳ chốt có biểu tượng khóa; thả vào ⇒ E7005, trượt về). Khoảng mới không còn ngày làm việc ⇒ E7008. Chồng đơn khác ⇒ E7004 và tô đỏ thẻ bị chồng trong lúc kéo.
+- Đang chờ phản hồi: thẻ hiện spinner nhỏ, các thẻ khác vẫn thao tác được; xung đột `rowVersion` ⇒ thông báo "Đơn vừa được người khác xử lý", tải lại hàng NV đó.
+- Kéo thả chỉ bật với chuột / bút; trên màn cảm ứng dùng nút *Đổi thời gian* trong drawer để tránh kéo nhầm khi cuộn.
+
 ## 4. Badge trạng thái
 
 | Trạng thái | Nhãn vi | Màu (token Fluent) |
@@ -155,6 +246,12 @@ Các con số "việc dở" là liên kết sang danh sách đã lọc. Kỳ m�
 | `components/don-tu/BangPhanDoanOT.vue` | Bảng đoạn (dùng ở chi tiết, drawer, hộp thoại xác nhận) |
 | `components/don-tu/DrawerDon.vue` | Tóm tắt đơn / phiếu |
 | `components/don-tu/HopThoai{Duyet,TuChoi,Huy,RutNgan,XacNhanGio,ChotKy}.vue` | Hộp thoại thao tác |
+| `components/don-tu/lich-nghi/LichNghiPhep.vue` | Trang / tab: thanh công cụ, đồng bộ URL, chuyển chế độ |
+| `components/don-tu/lich-nghi/GanttLichNghi.vue` | Lưới NV × ngày (CSS grid, cột trái cố định, nền lễ / nghỉ tuần theo hàng, hàng tổng) |
+| `components/don-tu/lich-nghi/TheDonGantt.vue` | Thanh đơn: trạng thái, tay kéo, kéo thả bằng Pointer Events + bàn phím, bắt dính ½ / 1 ngày |
+| `components/don-tu/lich-nghi/DanhSachLichNghi.vue` | Chế độ danh sách nhóm theo tuần |
+| `components/don-tu/HopThoaiDoiThoiGian.vue` | Hộp thoại đổi thời gian (dùng chung kéo thả và nút) |
+| `composables/useKeoThaDon.ts` | Toán quy đổi px ↔ ngày / buổi, trạng thái kéo, gọi xem trước |
 | `components/don-tu/TheSoDu.vue` | Thẻ số dư (Đơn của tôi, Dashboard, chi tiết NV) |
 | `components/don-tu/BangButToan.vue` | Sổ bút toán |
 | `components/don-tu/LuoiNghiTuan.vue` | Lưới khai báo ngày nghỉ tuần |
@@ -188,6 +285,7 @@ Khóa nhãn theo không gian `donTu.*`, `nghiPhep.*`, `tangCa.*`, `soDu.*`, `kyD
 | N7017 | Đã lưu định mức phép. |
 | N7018 | Đã lưu lịch nghỉ tuần. |
 | N7019 | Đã bổ sung giấy tờ. |
+| N7020 | Đã đổi thời gian đơn sang {tu} – {den}. |
 | Q7001 | Gửi đơn này? Đơn có cảnh báo: {canhBao}. |
 | Q7002 | Hủy đơn {ma}? Số dư đã giữ sẽ được hoàn lại. |
 | Q7003 | Từ chối đơn của {nv}? Nhập lý do. |
@@ -196,10 +294,12 @@ Khóa nhãn theo không gian `donTu.*`, `nghiPhep.*`, `tangCa.*`, `soDu.*`, `kyD
 | Q7006 | Ngừng sử dụng loại nghỉ {ma}? Đơn đã gửi không bị ảnh hưởng. |
 | Q7007 | Xóa ngày lễ {ngay}? |
 | Q7008 | Rút ngắn đơn đến {ngay}? Ngày bỏ đi sẽ được hoàn số dư. |
+| Q7009 | Đổi thời gian đơn {loai} từ {tuCu}–{denCu} sang {tuMoi}–{denMoi} ({soNgay} ngày)? |
 
 Bản en / fr soạn cùng lúc triển khai, kiểm bằng test i18n hiện có (đủ khóa cho 3 ngôn ngữ).
 
 ## 7. Trạng thái rỗng / lỗi / tải
+- Lịch nghỉ phép rỗng: "Không có ai nghỉ trong khoảng này." (vẫn vẽ lưới ngày, lễ).
 - Rỗng: "Bạn chưa có đơn nào. Gửi đơn nghỉ đầu tiên." kèm nút; hộp duyệt rỗng: "Không còn đơn chờ bạn duyệt."
 - Đang tải: skeleton bảng / thẻ; xem trước hiện spinner nhỏ trong khối, không khóa cả form.
 - Lỗi mạng: thông báo E0xxx chung + nút thử lại. Lỗi nghiệp vụ hiện theo mã, không hiện `message` thô trừ `DU_LIEU_KHONG_HOP_LE`.

@@ -1,7 +1,7 @@
 /**
  * Danh mục thông báo theo mã (CLAUDE.md quy tắc 6): ký tự đầu = loại
  * (N thông thường · Q xác nhận · E lỗi · W cảnh báo) + 4 chữ số theo phân hệ:
- * 0xxx chung / xác thực · 1xxx danh mục & tổ chức · 2xxx nhân viên & tệp · 3xxx tài khoản · 4xxx quyết định · 5xxx tuyển dụng · 6xxx hợp đồng.
+ * 0xxx chung / xác thực · 1xxx danh mục & tổ chức · 2xxx nhân viên & tệp · 3xxx tài khoản · 4xxx quyết định · 5xxx tuyển dụng · 6xxx hợp đồng · 7xxx nghỉ phép & tăng ca.
  * Mã lỗi backend (UPPER_SNAKE) ánh xạ sang mã E/W ở `i18n/maThongBao.ts`.
  */
 export default {
@@ -259,4 +259,18 @@ export default {
   Q6018: 'Kích hoạt phụ lục {so} có hiệu lực từ {ngay}?',
   Q6019: 'Duyệt phụ lục {so}? Sau khi duyệt, nội dung không sửa được.',
   Q6020: 'Thu hồi phụ lục {so} về nháp? Các bản đã in sẽ không còn hiệu lực.',
+  // ── Nghỉ phép & tăng ca (module-4/04 §8, 05 §6) ──
+  E7001: 'Mã loại nghỉ đã tồn tại.',
+  E7005: 'Có ngày thuộc kỳ đơn từ đã chốt – không thay đổi được.',
+  E7019: 'Ngày lễ này đã có trong lịch.',
+  E7027: 'Mã gồm 2–30 ký tự: chữ in hoa, số hoặc gạch dưới.',
+  E7028: 'Đơn vị giờ chỉ dùng cho loại nghỉ bù có trừ quỹ.',
+  W7008: 'Ngày lễ theo luật rơi vào thứ Bảy / Chủ nhật – thêm ngày nghỉ bù vào {ngay}.',
+  N7010: 'Đã lưu loại nghỉ {ma}.',
+  N7011: 'Đã lưu ngày lễ {ngay}.',
+  N7017: 'Đã lưu định mức phép.',
+  N7018: 'Đã lưu lịch nghỉ tuần.',
+  N7021: 'Đã xóa ngày lễ {ngay}.',
+  Q7006: 'Ngừng sử dụng loại nghỉ {ma}? Đơn đã gửi không bị ảnh hưởng.',
+  Q7007: 'Xóa ngày lễ {ngay}?',
 }

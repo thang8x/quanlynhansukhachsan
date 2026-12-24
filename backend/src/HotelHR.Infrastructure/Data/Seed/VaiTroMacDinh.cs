@@ -83,6 +83,9 @@ internal static class VaiTroMacDinh
         (DanhSachQuyen.HopDongDuyet, "5T"),
         (DanhSachQuyen.MauVanBanQuanLy, "1T 2T"),
         (DanhSachQuyen.HopDongXemLuong, "1T 2T 4T 5T 6C"),
+        // Nghỉ phép & OT (module-4/03 §6) – Id VaiTroQuyen 138–140. DON.TAO cho HR (đơn hộ) nối thêm, không sửa dòng cũ.
+        (DanhSachQuyen.PhepQuanLy, "1T 2T"),
+        (DanhSachQuyen.DonTao, "2T"),
     ];
 
     public static IEnumerable<Quyen> Quyen() => DanhSachQuyen.TatCa.Select(q => new Quyen

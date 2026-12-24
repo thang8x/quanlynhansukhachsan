@@ -10,7 +10,11 @@ internal sealed class NhanVienConfiguration : IEntityTypeConfiguration<NhanVien>
     public void Configure(EntityTypeBuilder<NhanVien> b)
     {
         b.ToTable("NhanVien", t =>
-            t.HasCheckConstraint("CK_NhanVien_NgayNghiViec", "[NgayNghiViec] IS NULL OR [NgayNghiViec] >= [NgayVaoLam]"));
+        {
+            t.HasCheckConstraint("CK_NhanVien_NgayNghiViec", "[NgayNghiViec] IS NULL OR [NgayNghiViec] >= [NgayVaoLam]");
+            t.HasCheckConstraint("CK_NhanVien_SoNgayPhepNamRieng",
+                "[SoNgayPhepNamRieng] IS NULL OR [SoNgayPhepNamRieng] BETWEEN 12 AND 16");
+        });
 
         b.Property(x => x.MaNhanVien).HasMaxLength(10).IsRequired();
         b.Property(x => x.HoTen).HasMaxLength(200).IsRequired();

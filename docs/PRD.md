@@ -659,6 +659,7 @@ stateDiagram-v2
   - Kỳ đã chốt: không hủy.
 - Không gửi / duyệt / hủy đơn có ngày thuộc kỳ đã chốt. Đơn **hồi tố** (ngày đã qua, kỳ chưa chốt) phải ghi lý do.
 - Chặn đơn nghỉ chồng ngày với đơn nghỉ khác còn hiệu lực của cùng NV.
+- (2026-12-24) **Lịch nghỉ phép**: màn tổng quát hai chế độ – Gantt (NV × ngày, thanh = đơn) và danh sách theo tuần. Người gửi / người lập **đổi được thời gian đơn chưa duyệt** bằng kéo thả thẻ hoặc hộp thoại; hệ thống kiểm lại như khi gửi, giữ lại số dư theo ngày mới; đơn đang chờ GM quay về chờ duyệt cấp 1. Đơn đã duyệt chỉ hủy / rút ngắn.
 
 ### 6.4 Tăng ca (OT)
 - **Lập phiếu**:
@@ -949,7 +950,7 @@ erDiagram
 | Hợp đồng | `danhSachHopDong`, `hopDongSapHetHan`, `luongApDungTheoNgay` | `taoHopDongLaoDong`, `kichHoatHopDong`, `taoPhuLucHopDong`, `chamDutHopDong` |
 | Ca & lịch | `danhSachCa`, `danhSachMauXoayVong`, `lichLamViecBoPhan(boPhanId, tuNgay, denNgay)`, `lichCuaToi`, `kiemTraDinhBien` | `taoCa`, `taoMauXoayVong`, `ganKipNhanVien`, `sinhLichTheoMau`, `phanCaNhanVien`, `congBoLich`, `deNghiDoiCa`, `duyetDoiCa` |
 | Chấm công | `bangChamCongNgay`, `bangCongThang`, `congCuaToi` | `importLogChamCong`, `nhapChamCongThuCong`, `xacNhanBangCongBoPhan`, `chotBangCong`, `moKhoaBangCong` |
-| Nghỉ & OT (M4, v0.12 – chi tiết [`module-4/04-thiet-ke-api.md`](module-4/04-thiet-ke-api.md)) | `danhSachLoaiNghi`, `danhSachNgayLe`, `tinhSoNgayNghi`, `soDuNghiCuaToi`, `soDuNghiNhanVien`, `danhSachSoDuNghi`, `soButToanNghi`, `danhSachDonNghi`, `chiTietDonNghi`, `donCuaToi`, `donChoDuyet`, `xemTruocPhieuOT`, `danhSachPhieuOT`, `chiTietPhieuOT`, `tongHopGioOT`, `tongHopNghiVaOTThang`, `trangThaiKyDonTu` | `taoLoaiNghi`, `capNhatLoaiNghi`, `ngungLoaiNghi`, `taoNgayLe`, `capNhatNgayLe`, `xoaNgayLe`, `capNhatDinhMucPhep`, `capPhepNam`, `dieuChinhSoDuNghi`, `nhapSoDuDauKy`, `guiDonNghiPhep`, `duyetDon`, `tuChoiDon`, `huyDon`, `taoPhieuOT`, `xacNhanGioOT`, `quyDoiOTSangNghiBu`, `chotKyDonTu`, `moKhoaKyDonTu` |
+| Nghỉ & OT (M4, v0.12 – chi tiết [`module-4/04-thiet-ke-api.md`](module-4/04-thiet-ke-api.md)) | `danhSachLoaiNghi`, `danhSachNgayLe`, `tinhSoNgayNghi`, `lichNghiPhep`, `soDuNghiCuaToi`, `soDuNghiNhanVien`, `danhSachSoDuNghi`, `soButToanNghi`, `danhSachDonNghi`, `chiTietDonNghi`, `donCuaToi`, `donChoDuyet`, `xemTruocPhieuOT`, `danhSachPhieuOT`, `chiTietPhieuOT`, `tongHopGioOT`, `tongHopNghiVaOTThang`, `trangThaiKyDonTu` | `taoLoaiNghi`, `capNhatLoaiNghi`, `ngungLoaiNghi`, `taoNgayLe`, `capNhatNgayLe`, `xoaNgayLe`, `capNhatDinhMucPhep`, `capPhepNam`, `dieuChinhSoDuNghi`, `nhapSoDuDauKy`, `guiDonNghiPhep`, `duyetDon`, `tuChoiDon`, `huyDon`, `doiThoiGianDonNghi`, `taoPhieuOT`, `xacNhanGioOT`, `quyDoiOTSangNghiBu`, `chotKyDonTu`, `moKhoaKyDonTu` |
 | Lương | `danhSachKyLuong`, `bangLuong(kyLuongId)`, `phieuLuongCuaToi`, `baoCaoQuyLuong` | `taoKyLuong`, `nhapBienDongLuong`, `tinhLuongThang`, `duyetBangLuong`, `khoaBangLuong`, `xuatFileChiTra` |
 | Cấu hình | `thamSoHeThong`, `bieuThueTNCN` | `capNhatThamSo`, `capNhatBieuThue` |
 | Tài khoản & phân quyền | `danhSachTaiKhoan`, `danhSachVaiTro`, `danhSachQuyen`, `maTranQuyen(vaiTroId)`, `nhatKyDangNhap` | `taoTaiKhoan`, `capNhatTaiKhoan`, `khoaTaiKhoan`, `moKhoaTaiKhoan`, `datLaiMatKhau`, `doiMatKhau`, `ganVaiTro`, `taoVaiTro`, `capNhatVaiTro`, `capNhatQuyenVaiTro` |

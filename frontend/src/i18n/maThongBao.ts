@@ -133,4 +133,8 @@ export const MA_THONG_BAO_THEO_LOI: Readonly<Record<string, string>> = {
   PHU_LUC_KHONG_CO_THAY_DOI: 'E6021',
   PHU_LUC_KHONG_AP_DUNG_THU_VIEC: 'E6040',
   HOP_DONG_CHUA_HIEU_LUC: 'E6041',
+  // Nghỉ phép & tăng ca (module-4/04 §8)
+  LOAI_NGHI_DA_TON_TAI: 'E7001',
+  KY_DON_TU_DA_CHOT: 'E7005',
+  NGAY_LE_DA_TON_TAI: 'E7019',
 }

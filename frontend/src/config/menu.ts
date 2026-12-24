@@ -32,7 +32,7 @@ import { thoaMan, type DieuKienTruyCap, type NguoiDungPhanQuyen } from '@/utils/
 import { chuanHoaTimKiem } from '@/composables/useDataTable'
 
 export type { DieuKienTruyCap } from '@/utils/quyen'
-export type MocTrienKhai = 'M2' | 'M3' | 'M4' | 'M5' | 'M6'
+export type MocTrienKhai = 'M2' | 'M3' | 'M4' | 'M5' | 'M6' | 'M7'
 
 /**
  * MỘT NGUỒN SỰ THẬT cho sidebar, ô tìm kiếm, khối Lối tắt và `meta.dieuKien` của route
@@ -92,14 +92,14 @@ export const MENU: readonly NhomMenu[] = [
         dieuKien: { quyen: ['HOP_DONG.XEM'], canNhanVien: true }, trangThai: 'san-sang', moTa: 'Hợp đồng lao động đã duyệt của bạn.',
       },
       sapCo({ ma: 'ca-nhan.lich', ten: 'Lịch của tôi', icon: CalendarDays, routeName: 'ca-nhan.lich', duongDan: '/ca-nhan/lich',
-        dieuKien: { quyen: ['LICH.XEM'], canNhanVien: true }, moc: 'M4', loiTat: true, moTa: 'Lịch ca làm việc theo tuần/tháng.' }),
+        dieuKien: { quyen: ['LICH.XEM'], canNhanVien: true }, moc: 'M5', loiTat: true, moTa: 'Lịch ca làm việc theo tuần/tháng.' }),
       sapCo({ ma: 'ca-nhan.cham-cong', ten: 'Công của tôi', icon: Clock, routeName: 'ca-nhan.cham-cong', duongDan: '/ca-nhan/cham-cong',
-        dieuKien: { quyen: ['CHAM_CONG.XEM'], canNhanVien: true }, moc: 'M4', moTa: 'Giờ vào/ra, công, tăng ca của bạn.' }),
+        dieuKien: { quyen: ['CHAM_CONG.XEM'], canNhanVien: true }, moc: 'M5', moTa: 'Giờ vào/ra, công, tăng ca của bạn.' }),
       sapCo({ ma: 'ca-nhan.don', ten: 'Đơn của tôi', icon: FilePen, routeName: 'ca-nhan.don', duongDan: '/ca-nhan/don',
         dieuKien: { quyen: ['DON.TAO'], canNhanVien: true }, moc: 'M4', loiTat: true, tuKhoa: ['nghi phep', 'gui don'],
         moTa: 'Gửi đơn nghỉ phép, tăng ca, đổi ca và theo dõi trạng thái duyệt.' }),
       sapCo({ ma: 'ca-nhan.phieu-luong', ten: 'Phiếu lương', icon: Wallet, routeName: 'ca-nhan.phieu-luong', duongDan: '/ca-nhan/phieu-luong',
-        dieuKien: { quyen: ['PHIEU_LUONG.XEM'], canNhanVien: true }, moc: 'M5', loiTat: true, moTa: 'Phiếu lương hằng tháng của bạn.' }),
+        dieuKien: { quyen: ['PHIEU_LUONG.XEM'], canNhanVien: true }, moc: 'M6', loiTat: true, moTa: 'Phiếu lương hằng tháng của bạn.' }),
     ],
   },
   {
@@ -146,13 +146,13 @@ export const MENU: readonly NhomMenu[] = [
     viTri: 'tren',
     muc: [
       sapCo({ ma: 'ca-lich.ca', ten: 'Ca & mẫu xoay vòng', icon: Repeat, routeName: 'ca-lich.ca', duongDan: '/ca-lich/ca',
-        dieuKien: { quyen: ['CA.XEM'], phamViToiThieu: 'BO_PHAN' }, moc: 'M4', moTa: 'Định nghĩa ca làm việc và mẫu xoay ca.' }),
+        dieuKien: { quyen: ['CA.XEM'], phamViToiThieu: 'BO_PHAN' }, moc: 'M5', moTa: 'Định nghĩa ca làm việc và mẫu xoay ca.' }),
       sapCo({ ma: 'ca-lich.lich', ten: 'Lịch phân ca', icon: CalendarRange, routeName: 'ca-lich.lich', duongDan: '/ca-lich/lich',
-        dieuKien: { quyen: ['LICH.XEM'], phamViToiThieu: 'BO_PHAN' }, moc: 'M4', loiTat: true, tuKhoa: ['xep ca'], moTa: 'Xếp ca cho bộ phận theo tuần.' }),
+        dieuKien: { quyen: ['LICH.XEM'], phamViToiThieu: 'BO_PHAN' }, moc: 'M5', loiTat: true, tuKhoa: ['xep ca'], moTa: 'Xếp ca cho bộ phận theo tuần.' }),
       sapCo({ ma: 'cham-cong.ngay', ten: 'Chấm công', icon: Fingerprint, routeName: 'cham-cong.ngay', duongDan: '/cham-cong',
-        dieuKien: { quyen: ['CHAM_CONG.XEM'], phamViToiThieu: 'BO_PHAN' }, moc: 'M4', tuKhoa: ['van tay'], moTa: 'Dữ liệu vào/ra, đối soát với lịch ca.' }),
+        dieuKien: { quyen: ['CHAM_CONG.XEM'], phamViToiThieu: 'BO_PHAN' }, moc: 'M5', tuKhoa: ['van tay'], moTa: 'Dữ liệu vào/ra, đối soát với lịch ca.' }),
       sapCo({ ma: 'cham-cong.bang-cong', ten: 'Bảng công', icon: Sheet, routeName: 'cham-cong.bang-cong', duongDan: '/cham-cong/bang-cong',
-        dieuKien: { quyen: ['BANG_CONG.XEM'] }, moc: 'M4', moTa: 'Tổng hợp, xác nhận và chốt công tháng.' }),
+        dieuKien: { quyen: ['BANG_CONG.XEM'] }, moc: 'M5', moTa: 'Tổng hợp, xác nhận và chốt công tháng.' }),
     ],
   },
   {
@@ -162,6 +162,16 @@ export const MENU: readonly NhomMenu[] = [
     muc: [
       sapCo({ ma: 'don-tu.duyet', ten: 'Duyệt đơn', icon: Inbox, routeName: 'don-tu.duyet', duongDan: '/don-tu/duyet',
         dieuKien: { quyen: ['DON.DUYET', 'DON.DUYET_CAP2'] }, moc: 'M4', loiTat: true, moTa: 'Duyệt đơn nghỉ phép, tăng ca, đổi ca.' }),
+      {
+        ma: 'don-tu.lich-nghi-tuan', ten: 'Lịch nghỉ tuần', icon: CalendarDays, routeName: 'don-tu.lich-nghi-tuan',
+        duongDan: '/don-tu/lich-nghi-tuan', dieuKien: { quyen: ['DON.DUYET'], phamViToiThieu: 'BO_PHAN' }, trangThai: 'san-sang',
+        tuKhoa: ['ngay off', 'nghi tuan', 'xoay ca'], moTa: 'Khai báo ngày nghỉ tuần cho nhân viên xoay ca.',
+      },
+      {
+        ma: 'don-tu.cau-hinh', ten: 'Cấu hình nghỉ phép', icon: SlidersHorizontal, routeName: 'don-tu.cau-hinh',
+        duongDan: '/don-tu/cau-hinh', dieuKien: { quyen: ['PHEP.QUAN_LY'] }, trangThai: 'san-sang',
+        tuKhoa: ['loai nghi', 'ngay le', 'dinh muc phep'], moTa: 'Loại nghỉ, ngày lễ, định mức phép năm theo chức danh.',
+      },
     ],
   },
   {
@@ -170,13 +180,13 @@ export const MENU: readonly NhomMenu[] = [
     viTri: 'tren',
     muc: [
       sapCo({ ma: 'luong.bang-luong', ten: 'Bảng lương', icon: Banknote, routeName: 'luong.bang-luong', duongDan: '/luong/bang-luong',
-        dieuKien: { quyen: ['BANG_LUONG.XEM'] }, moc: 'M5', loiTat: true, moTa: 'Tính, kiểm tra, duyệt và khóa bảng lương tháng.' }),
+        dieuKien: { quyen: ['BANG_LUONG.XEM'] }, moc: 'M6', loiTat: true, moTa: 'Tính, kiểm tra, duyệt và khóa bảng lương tháng.' }),
       sapCo({ ma: 'bao-hiem', ten: 'Bảo hiểm xã hội', icon: ShieldCheck, routeName: 'bao-hiem', duongDan: '/bao-hiem',
-        dieuKien: { quyen: ['BAO_HIEM.XEM'], phamViToiThieu: 'TOAN_KHACH_SAN' }, moc: 'M6', tuKhoa: ['bhxh', 'bhyt'], moTa: 'Tăng/giảm lao động, mức đóng BHXH.' }),
+        dieuKien: { quyen: ['BAO_HIEM.XEM'], phamViToiThieu: 'TOAN_KHACH_SAN' }, moc: 'M7', tuKhoa: ['bhxh', 'bhyt'], moTa: 'Tăng/giảm lao động, mức đóng BHXH.' }),
       sapCo({ ma: 'thue', ten: 'Thuế TNCN', icon: Receipt, routeName: 'thue', duongDan: '/thue',
-        dieuKien: { quyen: ['THUE.XEM'], phamViToiThieu: 'TOAN_KHACH_SAN' }, moc: 'M6', moTa: 'Khấu trừ, quyết toán thuế thu nhập cá nhân.' }),
+        dieuKien: { quyen: ['THUE.XEM'], phamViToiThieu: 'TOAN_KHACH_SAN' }, moc: 'M7', moTa: 'Khấu trừ, quyết toán thuế thu nhập cá nhân.' }),
       sapCo({ ma: 'ke-khai', ten: 'Hồ sơ kê khai', icon: FolderArchive, routeName: 'ke-khai', duongDan: '/ke-khai',
-        dieuKien: { quyen: ['BAO_HIEM.QUAN_LY', 'THUE.QUAN_LY'] }, moc: 'M6', moTa: 'Lập và theo dõi hồ sơ kê khai BHXH, thuế.' }),
+        dieuKien: { quyen: ['BAO_HIEM.QUAN_LY', 'THUE.QUAN_LY'] }, moc: 'M7', moTa: 'Lập và theo dõi hồ sơ kê khai BHXH, thuế.' }),
     ],
   },
   {
@@ -199,7 +209,7 @@ export const MENU: readonly NhomMenu[] = [
         moTa: 'Dân tộc, tôn giáo, ngân hàng, nơi cấp, tỉnh thành…',
       },
       sapCo({ ma: 'he-thong.cau-hinh', ten: 'Cấu hình tham số', icon: SlidersHorizontal, routeName: 'he-thong.cau-hinh', duongDan: '/he-thong/cau-hinh',
-        dieuKien: { quyen: ['CAU_HINH.XEM'] }, moc: 'M5', tuKhoa: ['tham so'], moTa: 'Tỷ lệ BHXH, giảm trừ gia cảnh, giờ công chuẩn theo ngày hiệu lực.' }),
+        dieuKien: { quyen: ['CAU_HINH.XEM'] }, moc: 'M6', tuKhoa: ['tham so'], moTa: 'Tỷ lệ BHXH, giảm trừ gia cảnh, giờ công chuẩn theo ngày hiệu lực.' }),
       {
         ma: 'he-thong.thong-tin', ten: 'Thông tin hệ thống', icon: Info, routeName: 'he-thong.thong-tin', duongDan: '/he-thong/thong-tin',
         dieuKien: { nhom: ['QUAN_TRI'] }, trangThai: 'san-sang', tuKhoa: ['phien ban'],

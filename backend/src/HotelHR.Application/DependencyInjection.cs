@@ -7,6 +7,7 @@ using HotelHR.Application.Services.HopDongLaoDong;
 using HotelHR.Application.Services.HopDongLaoDong.InVanBan;
 using HotelHR.Application.Services.HopDongLaoDong.LuongApDung;
 using HotelHR.Application.Services.HopDongLaoDong.PhuLuc;
+using HotelHR.Application.Services.NghiPhep;
 using HotelHR.Application.Services.HoSoNhanVien;
 using HotelHR.Application.Services.PhanQuyen;
 using HotelHR.Application.Services.QuyetDinh;
@@ -131,6 +132,13 @@ public static class DependencyInjection
         services.AddScoped<INguonTep, NguonTepVanBanIn>();
         services.AddScoped<INguonTep, NguonTepMauVanBan>();
         services.AddScoped<INguonTep, NguonTepMauKhoiDau>();
+
+        // Nghỉ phép & OT – nền tảng (4A). M5 thay ILichLamViecNguon bằng cài đặt đọc lịch phân ca.
+        services.AddScoped<ILichLamViecNguon, LichQuyUocService>();
+        services.AddScoped<ILoaiNghiPhepService, LoaiNghiPhepService>();
+        services.AddScoped<INgayLeService, NgayLeService>();
+        services.AddScoped<IDinhMucPhepService, DinhMucPhepService>();
+        services.AddScoped<INgayNghiTuanService, NgayNghiTuanService>();
         return services;
     }
 }

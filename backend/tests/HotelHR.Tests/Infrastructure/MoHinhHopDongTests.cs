@@ -29,10 +29,10 @@ public class MoHinhHopDongTests
         await using var scope = host.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-        var quyen = await db.Quyen.Where(q => q.Id >= 49).OrderBy(q => q.Id).Select(q => q.Ma).ToListAsync();
+        var quyen = await db.Quyen.Where(q => q.Id >= 49 && q.Id <= 51).OrderBy(q => q.Id).Select(q => q.Ma).ToListAsync();
         Assert.Equal([DanhSachQuyen.HopDongDuyet, DanhSachQuyen.MauVanBanQuanLy, DanhSachQuyen.HopDongXemLuong], quyen);
 
-        var maTran = await db.VaiTroQuyen.Where(v => v.QuyenId >= 49).OrderBy(v => v.Id)
+        var maTran = await db.VaiTroQuyen.Where(v => v.QuyenId >= 49 && v.QuyenId <= 51).OrderBy(v => v.Id)
             .Select(v => new { v.Id, v.VaiTroId, v.QuyenId, v.PhamVi }).ToListAsync();
         Assert.Equal(Enumerable.Range(130, 8), maTran.Select(x => x.Id));
         Assert.Contains(maTran, x => x is { VaiTroId: 5, QuyenId: 49 });

@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { taoRouteSapCo, timMucTheoRoute } from '@/config/menu'
+import { routeDonTu } from './routeDonTu'
 import { routeFormCauHinhHopDong, routeHopDong } from './routeHopDong'
 import { useXacThucStore } from '@/stores/useXacThucStore'
 import { duongDanQuayLai, thoaMan } from '@/utils/quyen'
@@ -60,6 +61,7 @@ const routes: RouteRecordRaw[] = [
         meta: metaTuMenu('nhan-su.hop-dong'),
       },
       ...routeHopDong(),
+      ...routeDonTu(metaTuMenu),
       {
         path: 'nhan-su/nhan-vien',
         name: 'nhan-su.nhan-vien',

@@ -247,4 +247,18 @@ export default {
   Q6018: 'Activer l’avenant {so} à compter du {ngay} ?',
   Q6019: 'Approuver l’avenant {so} ? Son contenu ne pourra plus être modifié.',
   Q6020: 'Retirer l’avenant {so} en brouillon ? Les exemplaires imprimés ne seront plus valides.',
+  // ── Congés & heures supplémentaires ──
+  E7001: 'Ce code de type de congé existe déjà.',
+  E7005: 'Certains jours appartiennent à une période clôturée – modification impossible.',
+  E7019: 'Ce jour férié figure déjà au calendrier.',
+  E7027: 'Le code comporte 2 à 30 caractères : majuscules, chiffres ou tiret bas.',
+  E7028: 'L’unité heure est réservée au repos compensateur déduit du solde.',
+  W7008: 'Férié légal un samedi / dimanche – ajoutez un jour de report le {ngay}.',
+  N7010: 'Type de congé {ma} enregistré.',
+  N7011: 'Jour férié {ngay} enregistré.',
+  N7017: 'Droits à congés enregistrés.',
+  N7018: 'Repos hebdomadaires enregistrés.',
+  N7021: 'Jour férié {ngay} supprimé.',
+  Q7006: 'Désactiver le type de congé {ma} ? Les demandes envoyées ne sont pas affectées.',
+  Q7007: 'Supprimer le jour férié {ngay} ?',
 }

@@ -39,6 +39,8 @@ Phạm vi: T = toàn khách sạn, B = bộ phận, C = cá nhân.
 | UC-17 | Đổi phiếu OT sang nghỉ bù | NV, TBP | 4E |
 | UC-18 | Chốt / mở khóa kỳ đơn từ | HR | 4E |
 | UC-19 | Xem / xuất tổng hợp nghỉ & OT tháng | HR, Kế toán | 4E |
+| UC-20 | Xem lịch nghỉ phép (Gantt / danh sách) | NV (của mình), TBP, HR, GM | 4C |
+| UC-21 | Đổi thời gian đơn chưa duyệt (kéo thả trên thẻ hoặc hộp thoại) | NV, HR (đơn hộ) | 4C |
 
 ## 3. Yêu cầu chức năng
 
@@ -71,6 +73,8 @@ Phạm vi: T = toàn khách sạn, B = bộ phận, C = cá nhân.
 | FR-NP-05 | Danh sách đơn (lọc NV, bộ phận, loại, trạng thái, khoảng ngày; phân trang); Đơn của tôi; chi tiết đơn kèm lịch sử duyệt và bút toán | – |
 | FR-NP-09 | Bổ sung giấy tờ sau khi gửi (đơn chưa thuộc kỳ đã chốt) | BR-NP-03 |
 | FR-NP-10 | Đơn BHXH / không lương được duyệt làm tháng có ≥ 14 ngày làm việc nghỉ ⇒ sinh biến động BHXH tạm dừng / tăng lại `ChoKeKhai` | BR-NP-04, BR-DN-13 |
+| FR-NP-11 | Lịch nghỉ phép: chế độ Gantt (hàng NV × cột ngày, thanh = đơn, nền lễ / nghỉ tuần theo NV, hàng tổng số người nghỉ / ngày) và chế độ danh sách (nhóm theo tuần); lọc bộ phận, loại, trạng thái, khoảng ≤ 93 ngày, tìm NV; phạm vi theo `DON.XEM` | – |
+| FR-NP-12 | Đổi thời gian đơn *Chờ duyệt* / *Chờ GM duyệt* bằng kéo thả thẻ (dời, kéo mép) hoặc hộp thoại; xem trước rồi xác nhận | BR-DN-14 |
 | FR-DB-02 | Hàng chờ Dashboard loại `NghiPhep`, `TangCa`: đúng cấp người xem, sắp theo ngày bắt đầu, duyệt nhanh | – |
 
 ### 3.4 Tăng ca (4D)
@@ -112,6 +116,7 @@ Các BR có mã trong báo cáo phân tích giữ nguyên nội dung, **trừ** 
 | BR-DN-09 | Đơn được duyệt chặn phân ca – **áp dụng ở M5** | Phân tích §8 |
 | BR-DN-12 | Đơn hộ: `NguoiLapId` = HR, `NhanVienId` = NV; HR không duyệt đơn do chính mình lập | Q-4C-08 |
 | BR-DN-13 | Tín hiệu BHXH: xét theo tháng; đạt ≥ `BH_NGUONG_TAM_DUNG_NGAY` (14) ngày làm việc nghỉ BHXH / không lương ⇒ tạm dừng từ tháng đó; tháng NV đi làm lại có < 14 ngày nghỉ ⇒ tăng lại. Hủy đơn ⇒ hủy biến động `ChoKeKhai`, đã kê khai ⇒ cảnh báo HR ⚖️ | PRD §7.5 |
+| BR-DN-14 | Đổi thời gian đơn chưa duyệt: chỉ người gửi hoặc người lập; kiểm lại toàn bộ như khi gửi (bỏ qua chính đơn khi kiểm trùng); hoàn tạm giữ cũ và tạm giữ mới trong một giao dịch; tính lại cấp 2; đơn *Chờ GM duyệt* quay về *Chờ duyệt*; ghi lịch sử `DoiThoiGian` (cũ → mới). Đơn đã duyệt không đổi được – dùng hủy / rút ngắn | Yêu cầu 2026-12-24 |
 | BR-OT-01…07 | Lập phiếu, chỉ công nhận khi có phiếu duyệt, giờ công nhận, trần tháng / năm / ngày, rủi ro Tết | Phân tích §9 |
 | BR-OT-03 *(thay đổi)* | Giờ công nhận = khoảng TBP xác nhận, nằm trong khoảng đã duyệt (M4). M5 đối chiếu thêm giờ quét | D-M4-01 |
 | BR-OT-08 | Phân đoạn tại 00:00, 22:00, 06:00. Loại ngày theo ngày lịch của đoạn: lễ (mọi loại ngày lễ, trừ *nghỉ bù lễ* với Xoay ca) > nghỉ tuần (BR-CH-03) > ngày thường | D-M4-04 |

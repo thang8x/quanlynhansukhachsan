@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { BadgeCheck, Plus, Save, Search, Star, Trash2, UserRound } from 'lucide-vue-next'
-import { WinBadge, WinButton, WinCard, WinCheckbox, WinNumberBox, WinTextBox } from '@/components/ui'
+import { WinBadge, WinButton, WinCard, WinCheckbox, WinNumberBox, WinTextBox, WinTimePicker } from '@/components/ui'
 
 const luong = ref('15000000')
 const heSo = ref('1.25')
 const soNgay = ref('60')
 const cccd = ref('')
+const gioBatDau = ref('17:30')
 const hoTen = ref('')
 const timKiem = ref('')
 const matKhau = ref('')
@@ -74,6 +75,15 @@ function luuThu(): void {
         <WinNumberBox model-value="25000000" label="Chỉ đọc" suffix="₫" readonly />
       </div>
       <p class="mt-3 text-xs tabular-nums text-fg-muted">v-model: {{ luong || '∅' }} · {{ heSo || '∅' }} · {{ soNgay || '∅' }} · {{ cccd || '∅' }}</p>
+    </WinCard>
+
+    <WinCard title="Ô chọn giờ" subtitle="WinTimePicker – 24h, bước 15 phút, gõ để lọc; v-model HH:mm" class="lg:col-span-2">
+      <div class="grid gap-4 sm:grid-cols-3">
+        <WinTimePicker v-model="gioBatDau" label="Giờ bắt đầu" required />
+        <WinTimePicker label="Bước 30 phút, 18:00–23:30" :buoc="30" tu="18:00" den="23:30" clearable />
+        <WinTimePicker label="Lỗi" error="Giờ kết thúc phải sau giờ bắt đầu." />
+      </div>
+      <p class="mt-3 text-xs tabular-nums text-fg-muted">v-model: {{ gioBatDau || '∅' }}</p>
     </WinCard>
   </div>
 </template>

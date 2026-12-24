@@ -24,7 +24,7 @@
 | F4B.1 | Đơn của tôi (khung + tab Số dư), `TheSoDu`, `BangButToan` | – |
 | F4B.2 | Số dư NV (bảng, drawer, chi tiết), trang điều chỉnh, nhập đầu kỳ; thẻ Dashboard | Vitest |
 
-### Đợt 4C – Đơn nghỉ & duyệt (≈ 5 ngày)
+### Đợt 4C – Đơn nghỉ & duyệt (≈ 7 ngày)
 | Task | Nội dung | Kết quả |
 |---|---|---|
 | B4C.1 | Cột `DonTu` / `DonNghiPhep`, `DonNghiPhepNgay`; migration `MoRongDonNghiPhep` | – |
@@ -33,6 +33,8 @@
 | B4C.4 | Tín hiệu BHXH (02 §4.5) dùng cơ chế biến động của M3; hàng chờ Dashboard `NghiPhep`; `donCuaToi`, `danhSachDonNghi`, `chiTietDonNghi`, `donChoDuyet` | Test tích hợp |
 | F4C.1 | Form gửi đơn + xem trước (NV, đơn hộ) | Vitest |
 | F4C.2 | Danh sách đơn + drawer + chi tiết; hộp duyệt + các hộp thoại | Vitest |
+| B4C.5 | `lichNghiPhep` (hàng NV, ngày không làm việc, tổng người nghỉ / ngày), `doiThoiGianDonNghi`, `tinhSoNgayNghi(donTuId)` | Test đổi thời gian (số dư, trùng, kỳ, về cấp 1) |
+| F4C.3 | Lịch nghỉ phép: Gantt + danh sách, kéo thả đổi thời gian (chuột + bàn phím), hộp thoại đổi thời gian, tab *Lịch* trong Đơn của tôi | Vitest toán kéo thả + E2E-49 |
 
 ### Đợt 4D – Tăng ca (≈ 5 ngày)
 | Task | Nội dung | Kết quả |
@@ -59,7 +61,7 @@
 | T4F.1 | E2E Playwright (07 §4) trên `HotelHR_E2E` | Toàn bộ pass 2 lần liên tiếp |
 | T4F.2 | Báo cáo kiểm thử `docs/tests/module-4/…`; checklist UAT cho HR / Kế toán | – |
 
-**Tổng ước lượng ≈ 24 ngày.**
+**Tổng ước lượng ≈ 26 ngày** (+2 ngày cho Lịch nghỉ phép, bổ sung 2026-12-24).
 
 ## 2. Phụ thuộc
 

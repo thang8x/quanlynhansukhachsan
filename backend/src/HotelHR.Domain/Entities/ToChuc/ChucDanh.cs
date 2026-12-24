@@ -15,4 +15,6 @@ public class ChucDanh : BaseEntity
     /// <summary>Quyết định thời hạn thử việc tối đa (PRD §4.1).</summary>
     public TrinhDoYeuCau TrinhDoYeuCau { get; set; } = TrinhDoYeuCau.PhoThong;
     public bool DangHoatDong { get; set; } = true;
+    /// <summary>Số ngày phép năm cơ bản (12–16, BLLĐ Đ.113) – module-4/03 §3.8.</summary>
+    public byte SoNgayPhepNamCoBan { get; set; } = 12;
 }

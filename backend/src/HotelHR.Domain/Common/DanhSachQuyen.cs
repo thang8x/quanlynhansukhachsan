@@ -60,6 +60,8 @@ public static class DanhSachQuyen
     public const string HopDongDuyet = "HOP_DONG.DUYET";
     public const string MauVanBanQuanLy = "MAU_VAN_BAN.QUAN_LY";
     public const string HopDongXemLuong = "HOP_DONG.XEM_LUONG";
+    // Nghỉ phép & OT (module-4/03 §6).
+    public const string PhepQuanLy = "PHEP.QUAN_LY";
 
     /// <summary>Quyền vai trò Admin không thể bị gỡ (chống tự khóa quyền quản trị).</summary>
     public static readonly IReadOnlyList<string> KhongTheGoKhoiAdmin = [TaiKhoanQuanLy, VaiTroQuanLy];
@@ -118,5 +120,7 @@ public static class DanhSachQuyen
         new(49, HopDongDuyet, "Duyệt / trả lại hợp đồng, phụ lục", "Hợp đồng", false),
         new(50, MauVanBanQuanLy, "Quản lý mẫu văn bản, người ký đại diện", "Hợp đồng", false),
         new(51, HopDongXemLuong, "Xem lương, phụ cấp trong hợp đồng", "Hợp đồng", true),
+        // Nghỉ phép & OT (module-4/03 §6).
+        new(52, PhepQuanLy, "Cấu hình loại nghỉ, ngày lễ, định mức; điều chỉnh số dư nghỉ", "Đơn từ", false),
     ];
 }

@@ -247,4 +247,18 @@ export default {
   Q6018: 'Activate amendment {so} effective {ngay}?',
   Q6019: 'Approve amendment {so}? Its content cannot be edited after approval.',
   Q6020: 'Withdraw amendment {so} to draft? Printed copies will no longer be valid.',
+  // ── Leave & overtime ──
+  E7001: 'This leave type code already exists.',
+  E7005: 'Some days belong to a closed request period – cannot be changed.',
+  E7019: 'This holiday is already in the calendar.',
+  E7027: 'Code must be 2–30 characters: uppercase letters, digits or underscore.',
+  E7028: 'The hour unit is only for time-off-in-lieu types that deduct from the balance.',
+  W7008: 'Statutory holiday falls on Saturday / Sunday – add a day in lieu on {ngay}.',
+  N7010: 'Leave type {ma} saved.',
+  N7011: 'Holiday {ngay} saved.',
+  N7017: 'Leave entitlement saved.',
+  N7018: 'Weekly days off saved.',
+  N7021: 'Holiday {ngay} deleted.',
+  Q7006: 'Deactivate leave type {ma}? Submitted requests are not affected.',
+  Q7007: 'Delete holiday {ngay}?',
 }

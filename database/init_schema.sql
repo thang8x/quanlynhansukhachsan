@@ -3465,3 +3465,406 @@ VALUES (N'20261223070250_ThemMauVanBanVaInTrinhKy', N'10.0.16');
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+ALTER TABLE [QuyetDinhPhuCap] DROP CONSTRAINT [CK_QuyetDinhPhuCap_SoTien];
+
+DROP INDEX [IX_PhuLucHopDong_HopDongId_NgayHieuLuc] ON [PhuLucHopDong];
+
+ALTER TABLE [PhuLucHopDong] DROP CONSTRAINT [CK_PhuLucHopDong_Luong];
+
+ALTER TABLE [HopDongPhuCap] DROP CONSTRAINT [CK_HopDongPhuCap_TyLe];
+
+DECLARE @var7 nvarchar(max);
+SELECT @var7 = QUOTENAME([d].[name])
+FROM [sys].[default_constraints] [d]
+INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+WHERE ([d].[parent_object_id] = OBJECT_ID(N'[QuyetDinhPhuCap]') AND [c].[name] = N'SoTienMoi');
+IF @var7 IS NOT NULL EXEC(N'ALTER TABLE [QuyetDinhPhuCap] DROP CONSTRAINT ' + @var7 + ';');
+ALTER TABLE [QuyetDinhPhuCap] ALTER COLUMN [SoTienMoi] decimal(18,2) NULL;
+
+ALTER TABLE [QuyetDinhPhuCap] ADD [TyLeMoi] decimal(9,4) NULL;
+
+ALTER TABLE [QuyetDinhNhanSu] ADD [LuongHieuQuaMoi] decimal(18,2) NULL;
+
+DECLARE @var8 nvarchar(max);
+SELECT @var8 = QUOTENAME([d].[name])
+FROM [sys].[default_constraints] [d]
+INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+WHERE ([d].[parent_object_id] = OBJECT_ID(N'[PhuLucHopDong]') AND [c].[name] = N'NoiDung');
+IF @var8 IS NOT NULL EXEC(N'ALTER TABLE [PhuLucHopDong] DROP CONSTRAINT ' + @var8 + ';');
+ALTER TABLE [PhuLucHopDong] ALTER COLUMN [NoiDung] nvarchar(4000) NULL;
+
+ALTER TABLE [PhuLucHopDong] ADD [LichSuInDaKyId] int NULL;
+
+ALTER TABLE [PhuLucHopDong] ADD [LuongHieuQuaMoi] decimal(18,2) NULL;
+
+ALTER TABLE [PhuLucHopDong] ADD [LyDoHuy] nvarchar(1000) NULL;
+
+ALTER TABLE [PhuLucHopDong] ADD [LyDoTraLai] nvarchar(1000) NULL;
+
+ALTER TABLE [PhuLucHopDong] ADD [NgayDuyet] datetime2 NULL;
+
+ALTER TABLE [PhuLucHopDong] ADD [NgayXacNhanKy] datetime2 NULL;
+
+ALTER TABLE [PhuLucHopDong] ADD [NguoiDuyetId] int NULL;
+
+ALTER TABLE [PhuLucHopDong] ADD [NguoiKyDaiDienId] int NULL;
+
+ALTER TABLE [PhuLucHopDong] ADD [NguonTao] int NOT NULL DEFAULT 1;
+
+ALTER TABLE [PhuLucHopDong] ADD [SoThuTu] int NOT NULL DEFAULT 0;
+
+ALTER TABLE [PhuLucHopDong] ADD [TrangThai] int NOT NULL DEFAULT 1;
+
+CREATE TABLE [PhuLucPhuCapDeXuat] (
+    [Id] int NOT NULL IDENTITY,
+    [PhuLucHopDongId] int NOT NULL,
+    [LoaiPhuCapId] int NOT NULL,
+    [SoTienMoi] decimal(18,2) NULL,
+    [TyLeMoi] decimal(9,4) NULL,
+    [NgayTao] datetime2 NOT NULL,
+    [NguoiTao] nvarchar(256) NULL,
+    [NgayCapNhat] datetime2 NULL,
+    [NguoiCapNhat] nvarchar(256) NULL,
+    [DaXoa] bit NOT NULL,
+    [RowVersion] rowversion NOT NULL,
+    CONSTRAINT [PK_PhuLucPhuCapDeXuat] PRIMARY KEY ([Id]),
+    CONSTRAINT [CK_PhuLucPhuCapDeXuat_GiaTri] CHECK (([SoTienMoi] IS NULL OR [SoTienMoi] >= 0) AND ([TyLeMoi] IS NULL OR [TyLeMoi] >= 0)),
+    CONSTRAINT [CK_PhuLucPhuCapDeXuat_MotGiaTri] CHECK (([SoTienMoi] IS NULL AND [TyLeMoi] IS NOT NULL) OR ([SoTienMoi] IS NOT NULL AND [TyLeMoi] IS NULL)),
+    CONSTRAINT [FK_PhuLucPhuCapDeXuat_LoaiPhuCap_LoaiPhuCapId] FOREIGN KEY ([LoaiPhuCapId]) REFERENCES [LoaiPhuCap] ([Id]) ON DELETE NO ACTION,
+    CONSTRAINT [FK_PhuLucPhuCapDeXuat_PhuLucHopDong_PhuLucHopDongId] FOREIGN KEY ([PhuLucHopDongId]) REFERENCES [PhuLucHopDong] ([Id]) ON DELETE CASCADE
+);
+
+ALTER TABLE [QuyetDinhPhuCap] ADD CONSTRAINT [CK_QuyetDinhPhuCap_MotGiaTri] CHECK (([SoTienMoi] IS NULL AND [TyLeMoi] IS NOT NULL) OR ([SoTienMoi] IS NOT NULL AND [TyLeMoi] IS NULL));
+
+ALTER TABLE [QuyetDinhPhuCap] ADD CONSTRAINT [CK_QuyetDinhPhuCap_SoTien] CHECK (([SoTienMoi] IS NULL OR [SoTienMoi] >= 0) AND ([TyLeMoi] IS NULL OR [TyLeMoi] >= 0));
+
+CREATE INDEX [IX_PhuLucHopDong_LichSuInDaKyId] ON [PhuLucHopDong] ([LichSuInDaKyId]);
+
+CREATE INDEX [IX_PhuLucHopDong_NguoiDuyetId] ON [PhuLucHopDong] ([NguoiDuyetId]);
+
+CREATE INDEX [IX_PhuLucHopDong_NguoiKyDaiDienId] ON [PhuLucHopDong] ([NguoiKyDaiDienId]);
+
+CREATE UNIQUE INDEX [UX_PhuLuc_HopDong_NgayHieuLuc] ON [PhuLucHopDong] ([HopDongId], [NgayHieuLuc]) WHERE [TrangThai] <> 8 AND [DaXoa] = 0;
+
+CREATE UNIQUE INDEX [UX_PhuLuc_HopDong_SoThuTu] ON [PhuLucHopDong] ([HopDongId], [SoThuTu]);
+
+ALTER TABLE [PhuLucHopDong] ADD CONSTRAINT [CK_PhuLucHopDong_Luong] CHECK (([LuongCoBanMoi] IS NULL OR [LuongCoBanMoi] >= 0) AND ([LuongDongBaoHiemMoi] IS NULL OR [LuongDongBaoHiemMoi] >= 0) AND ([LuongHieuQuaMoi] IS NULL OR [LuongHieuQuaMoi] >= 0));
+
+ALTER TABLE [HopDongPhuCap] ADD CONSTRAINT [CK_HopDongPhuCap_TyLe] CHECK ([TyLe] IS NULL OR [TyLe] >= 0);
+
+CREATE INDEX [IX_PhuLucPhuCapDeXuat_LoaiPhuCapId] ON [PhuLucPhuCapDeXuat] ([LoaiPhuCapId]);
+
+CREATE UNIQUE INDEX [IX_PhuLucPhuCapDeXuat_PhuLucHopDongId_LoaiPhuCapId] ON [PhuLucPhuCapDeXuat] ([PhuLucHopDongId], [LoaiPhuCapId]) WHERE [DaXoa] = 0;
+
+ALTER TABLE [PhuLucHopDong] ADD CONSTRAINT [FK_PhuLucHopDong_LichSuInVanBan_LichSuInDaKyId] FOREIGN KEY ([LichSuInDaKyId]) REFERENCES [LichSuInVanBan] ([Id]) ON DELETE NO ACTION;
+
+ALTER TABLE [PhuLucHopDong] ADD CONSTRAINT [FK_PhuLucHopDong_NguoiDung_NguoiDuyetId] FOREIGN KEY ([NguoiDuyetId]) REFERENCES [NguoiDung] ([Id]) ON DELETE NO ACTION;
+
+ALTER TABLE [PhuLucHopDong] ADD CONSTRAINT [FK_PhuLucHopDong_NguoiKyDaiDien_NguoiKyDaiDienId] FOREIGN KEY ([NguoiKyDaiDienId]) REFERENCES [NguoiKyDaiDien] ([Id]) ON DELETE NO ACTION;
+
+EXEC(N'CREATE VIEW vw_LuongApDung AS
+SELECT h.NhanVienId, d.HopDongId, d.PhuLucHopDongId, d.TuNgay,
+       (SELECT MIN(p2.NgayHieuLuc) FROM PhuLucHopDong p2
+        WHERE p2.HopDongId = d.HopDongId AND p2.TrangThai = 2 AND p2.DaXoa = 0
+          AND (p2.NgayHieuLuc > d.TuNgay OR (d.PhuLucHopDongId IS NULL AND p2.NgayHieuLuc = d.TuNgay))) AS TuNgayKeTiep,
+       COALESCE(h.NgayChamDut, h.NgayHetHan) AS NgayKetThucHopDong,
+       COALESCE((SELECT p3.LuongCoBanMoi FROM PhuLucHopDong p3
+          WHERE p3.HopDongId = d.HopDongId AND p3.TrangThai = 2 AND p3.DaXoa = 0 AND p3.LuongCoBanMoi IS NOT NULL
+            AND p3.NgayHieuLuc = (SELECT MAX(p4.NgayHieuLuc) FROM PhuLucHopDong p4
+                                  WHERE p4.HopDongId = d.HopDongId AND p4.TrangThai = 2 AND p4.DaXoa = 0 AND p4.LuongCoBanMoi IS NOT NULL
+                                    AND p4.NgayHieuLuc <= d.TuNgay)), h.LuongCoBan) AS LuongCoBan,
+       COALESCE((SELECT p3.LuongHieuQuaMoi FROM PhuLucHopDong p3
+          WHERE p3.HopDongId = d.HopDongId AND p3.TrangThai = 2 AND p3.DaXoa = 0 AND p3.LuongHieuQuaMoi IS NOT NULL
+            AND p3.NgayHieuLuc = (SELECT MAX(p4.NgayHieuLuc) FROM PhuLucHopDong p4
+                                  WHERE p4.HopDongId = d.HopDongId AND p4.TrangThai = 2 AND p4.DaXoa = 0 AND p4.LuongHieuQuaMoi IS NOT NULL
+                                    AND p4.NgayHieuLuc <= d.TuNgay)), h.LuongHieuQua) AS LuongHieuQua,
+       COALESCE((SELECT p3.LuongDongBaoHiemMoi FROM PhuLucHopDong p3
+          WHERE p3.HopDongId = d.HopDongId AND p3.TrangThai = 2 AND p3.DaXoa = 0 AND p3.LuongDongBaoHiemMoi IS NOT NULL
+            AND p3.NgayHieuLuc = (SELECT MAX(p4.NgayHieuLuc) FROM PhuLucHopDong p4
+                                  WHERE p4.HopDongId = d.HopDongId AND p4.TrangThai = 2 AND p4.DaXoa = 0 AND p4.LuongDongBaoHiemMoi IS NOT NULL
+                                    AND p4.NgayHieuLuc <= d.TuNgay)), h.LuongDongBaoHiem) AS LuongDongBaoHiem,
+       COALESCE((SELECT p3.ChucDanhMoiId FROM PhuLucHopDong p3
+          WHERE p3.HopDongId = d.HopDongId AND p3.TrangThai = 2 AND p3.DaXoa = 0 AND p3.ChucDanhMoiId IS NOT NULL
+            AND p3.NgayHieuLuc = (SELECT MAX(p4.NgayHieuLuc) FROM PhuLucHopDong p4
+                                  WHERE p4.HopDongId = d.HopDongId AND p4.TrangThai = 2 AND p4.DaXoa = 0 AND p4.ChucDanhMoiId IS NOT NULL
+                                    AND p4.NgayHieuLuc <= d.TuNgay)), h.ChucDanhId) AS ChucDanhId,
+       h.HinhThucTraLuong
+FROM (SELECT hd.Id AS HopDongId, NULL AS PhuLucHopDongId, hd.NgayHieuLuc AS TuNgay
+      FROM HopDong hd WHERE hd.DaXoa = 0 AND hd.TrangThai IN (2, 3, 4)
+      UNION ALL
+      SELECT pl.HopDongId, pl.Id, pl.NgayHieuLuc
+      FROM PhuLucHopDong pl WHERE pl.DaXoa = 0 AND pl.TrangThai = 2) d
+JOIN HopDong h ON h.Id = d.HopDongId
+WHERE h.DaXoa = 0 AND h.TrangThai IN (2, 3, 4)')
+
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES (N'20261223080242_MoRongPhuLucHopDong', N'10.0.16');
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+ALTER TABLE [NhanVien] ADD [SoNgayPhepNamRieng] tinyint NULL;
+
+ALTER TABLE [NgayLe] ADD [Loai] int NOT NULL DEFAULT 1;
+
+ALTER TABLE [ChucDanh] ADD [SoNgayPhepNamCoBan] tinyint NOT NULL DEFAULT CAST(12 AS tinyint);
+
+CREATE TABLE [LoaiNghiPhep] (
+    [Id] int NOT NULL IDENTITY,
+    [Ma] nvarchar(30) NOT NULL,
+    [Ten] nvarchar(100) NOT NULL,
+    [Nhom] int NOT NULL,
+    [TraLuong] int NOT NULL,
+    [QuyTru] int NULL,
+    [DonViToiThieu] int NOT NULL,
+    [GioiHanNgay] decimal(5,1) NULL,
+    [CachDemNgay] int NOT NULL,
+    [CanGiayTo] bit NOT NULL,
+    [NguongCap2Ngay] decimal(5,1) NULL,
+    [ThuTu] int NOT NULL,
+    [DangSuDung] bit NOT NULL DEFAULT CAST(1 AS bit),
+    [NgayTao] datetime2 NOT NULL,
+    [NguoiTao] nvarchar(256) NULL,
+    [NgayCapNhat] datetime2 NULL,
+    [NguoiCapNhat] nvarchar(256) NULL,
+    [DaXoa] bit NOT NULL,
+    [RowVersion] rowversion NOT NULL,
+    CONSTRAINT [PK_LoaiNghiPhep] PRIMARY KEY ([Id]),
+    CONSTRAINT [CK_LoaiNghiPhep_DonViGio] CHECK ([DonViToiThieu] <> 3 OR [QuyTru] = 2),
+    CONSTRAINT [CK_LoaiNghiPhep_QuyTru] CHECK ([QuyTru] IS NULL OR [Nhom] IN (1, 2)),
+    CONSTRAINT [CK_LoaiNghiPhep_SoNgay] CHECK (([GioiHanNgay] IS NULL OR [GioiHanNgay] > 0) AND ([NguongCap2Ngay] IS NULL OR [NguongCap2Ngay] > 0))
+);
+
+CREATE TABLE [NgayNghiTuanKhaiBao] (
+    [Id] int NOT NULL IDENTITY,
+    [NhanVienId] int NOT NULL,
+    [Ngay] date NOT NULL,
+    [LaNgayNghi] bit NOT NULL,
+    [GhiChu] nvarchar(200) NULL,
+    [NgayTao] datetime2 NOT NULL,
+    [NguoiTao] nvarchar(256) NULL,
+    [NgayCapNhat] datetime2 NULL,
+    [NguoiCapNhat] nvarchar(256) NULL,
+    [DaXoa] bit NOT NULL,
+    [RowVersion] rowversion NOT NULL,
+    CONSTRAINT [PK_NgayNghiTuanKhaiBao] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_NgayNghiTuanKhaiBao_NhanVien_NhanVienId] FOREIGN KEY ([NhanVienId]) REFERENCES [NhanVien] ([Id]) ON DELETE NO ACTION
+);
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 1;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 2;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 3;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 4;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 5;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 6;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 7;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 8;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 9;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 10;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 11;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 12;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 13;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 14;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 15;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 16;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 17;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 18;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 19;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 20;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 21;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 22;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 23;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 24;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 25;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 26;
+SELECT @@ROWCOUNT;
+
+
+UPDATE [ChucDanh] SET [SoNgayPhepNamCoBan] = CAST(12 AS tinyint)
+WHERE [Id] = 27;
+SELECT @@ROWCOUNT;
+
+
+IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Id', N'CachDemNgay', N'CanGiayTo', N'DaXoa', N'DangSuDung', N'DonViToiThieu', N'GioiHanNgay', N'Ma', N'NgayCapNhat', N'NgayTao', N'NguoiCapNhat', N'NguoiTao', N'NguongCap2Ngay', N'Nhom', N'QuyTru', N'Ten', N'ThuTu', N'TraLuong') AND [object_id] = OBJECT_ID(N'[LoaiNghiPhep]'))
+    SET IDENTITY_INSERT [LoaiNghiPhep] ON;
+INSERT INTO [LoaiNghiPhep] ([Id], [CachDemNgay], [CanGiayTo], [DaXoa], [DangSuDung], [DonViToiThieu], [GioiHanNgay], [Ma], [NgayCapNhat], [NgayTao], [NguoiCapNhat], [NguoiTao], [NguongCap2Ngay], [Nhom], [QuyTru], [Ten], [ThuTu], [TraLuong])
+VALUES (1, 1, CAST(0 AS bit), CAST(0 AS bit), CAST(1 AS bit), 1, NULL, N'PHEP_NAM', NULL, '2026-12-17T00:00:00.0000000Z', NULL, N'seed', 5.0, 1, 1, N'Nghỉ phép năm', 10, 1),
+(2, 1, CAST(0 AS bit), CAST(0 AS bit), CAST(1 AS bit), 3, NULL, N'NGHI_BU', NULL, '2026-12-17T00:00:00.0000000Z', NULL, N'seed', NULL, 2, 2, N'Nghỉ bù', 20, 1),
+(3, 1, CAST(1 AS bit), CAST(0 AS bit), CAST(1 AS bit), 2, 3.0, N'KET_HON', NULL, '2026-12-17T00:00:00.0000000Z', NULL, N'seed', NULL, 4, NULL, N'Nghỉ kết hôn', 30, 1),
+(4, 1, CAST(0 AS bit), CAST(0 AS bit), CAST(1 AS bit), 2, 1.0, N'CON_KET_HON', NULL, '2026-12-17T00:00:00.0000000Z', NULL, N'seed', NULL, 4, NULL, N'Con kết hôn', 40, 1),
+(5, 1, CAST(0 AS bit), CAST(0 AS bit), CAST(1 AS bit), 2, 3.0, N'TU_TUAT', NULL, '2026-12-17T00:00:00.0000000Z', NULL, N'seed', NULL, 4, NULL, N'Nghỉ tang (tứ thân phụ mẫu, vợ/chồng, con)', 50, 1),
+(6, 1, CAST(0 AS bit), CAST(0 AS bit), CAST(1 AS bit), 2, 1.0, N'VIEC_RIENG_KHONG_LUONG', NULL, '2026-12-17T00:00:00.0000000Z', NULL, N'seed', NULL, 7, NULL, N'Việc riêng không lương (người thân mất, anh chị em kết hôn)', 60, 3),
+(7, 1, CAST(0 AS bit), CAST(0 AS bit), CAST(1 AS bit), 1, NULL, N'KHONG_LUONG', NULL, '2026-12-17T00:00:00.0000000Z', NULL, N'seed', 5.0, 7, NULL, N'Nghỉ không lương', 70, 3),
+(8, 1, CAST(1 AS bit), CAST(0 AS bit), CAST(1 AS bit), 1, NULL, N'OM_DAU', NULL, '2026-12-17T00:00:00.0000000Z', NULL, N'seed', NULL, 5, NULL, N'Nghỉ ốm đau', 80, 2),
+(9, 1, CAST(1 AS bit), CAST(0 AS bit), CAST(1 AS bit), 1, NULL, N'CON_OM', NULL, '2026-12-17T00:00:00.0000000Z', NULL, N'seed', NULL, 5, NULL, N'Nghỉ chăm con ốm', 90, 2),
+(10, 2, CAST(1 AS bit), CAST(0 AS bit), CAST(1 AS bit), 2, NULL, N'THAI_SAN_SINH_CON', NULL, '2026-12-17T00:00:00.0000000Z', NULL, N'seed', NULL, 6, NULL, N'Thai sản – sinh con', 100, 2),
+(11, 1, CAST(1 AS bit), CAST(0 AS bit), CAST(1 AS bit), 2, NULL, N'THAI_SAN_KHAC', NULL, '2026-12-17T00:00:00.0000000Z', NULL, N'seed', NULL, 6, NULL, N'Thai sản – khám thai, sảy thai, biện pháp tránh thai', 110, 2),
+(12, 1, CAST(1 AS bit), CAST(0 AS bit), CAST(1 AS bit), 2, NULL, N'TNLD_BNN', NULL, '2026-12-17T00:00:00.0000000Z', NULL, N'seed', NULL, 5, NULL, N'Tai nạn lao động, bệnh nghề nghiệp', 120, 2),
+(13, 1, CAST(0 AS bit), CAST(0 AS bit), CAST(1 AS bit), 2, NULL, N'NGHI_LE', NULL, '2026-12-17T00:00:00.0000000Z', NULL, N'seed', NULL, 3, NULL, N'Nghỉ lễ, Tết', 130, 1);
+IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Id', N'CachDemNgay', N'CanGiayTo', N'DaXoa', N'DangSuDung', N'DonViToiThieu', N'GioiHanNgay', N'Ma', N'NgayCapNhat', N'NgayTao', N'NguoiCapNhat', N'NguoiTao', N'NguongCap2Ngay', N'Nhom', N'QuyTru', N'Ten', N'ThuTu', N'TraLuong') AND [object_id] = OBJECT_ID(N'[LoaiNghiPhep]'))
+    SET IDENTITY_INSERT [LoaiNghiPhep] OFF;
+
+IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Id', N'CoPhamVi', N'Ma', N'PhanHe', N'Ten') AND [object_id] = OBJECT_ID(N'[Quyen]'))
+    SET IDENTITY_INSERT [Quyen] ON;
+INSERT INTO [Quyen] ([Id], [CoPhamVi], [Ma], [PhanHe], [Ten])
+VALUES (52, CAST(0 AS bit), N'PHEP.QUAN_LY', N'Đơn từ', N'Cấu hình loại nghỉ, ngày lễ, định mức; điều chỉnh số dư nghỉ');
+IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Id', N'CoPhamVi', N'Ma', N'PhanHe', N'Ten') AND [object_id] = OBJECT_ID(N'[Quyen]'))
+    SET IDENTITY_INSERT [Quyen] OFF;
+
+IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Id', N'DaXoa', N'GiaTri', N'Ma', N'MoTa', N'NgayCapNhat', N'NgayHieuLuc', N'NgayTao', N'NguoiCapNhat', N'NguoiTao') AND [object_id] = OBJECT_ID(N'[ThamSoHeThong]'))
+    SET IDENTITY_INSERT [ThamSoHeThong] ON;
+INSERT INTO [ThamSoHeThong] ([Id], [DaXoa], [GiaTri], [Ma], [MoTa], [NgayCapNhat], [NgayHieuLuc], [NgayTao], [NguoiCapNhat], [NguoiTao])
+VALUES (13, CAST(0 AS bit), N'5', N'PHEP_THAM_NIEN_SO_NAM', N'Số năm thâm niên để được cộng thêm 1 ngày phép năm', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(14, CAST(0 AS bit), N'03-31', N'PHEP_TON_HAN', N'Hạn dùng phép tồn năm trước (tháng-ngày của năm sau)', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(15, CAST(0 AS bit), N'0.5', N'PHEP_THANG_DU_DIEU_KIEN_TY_LE', N'Tỷ lệ ngày làm + nghỉ hưởng lương tối thiểu để tháng được tính phép', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(16, CAST(0 AS bit), N'3', N'NGHI_BU_HAN_THANG', N'Hạn sử dụng giờ nghỉ bù (tháng)', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(17, CAST(0 AS bit), N'1', N'NGHI_BU_HE_SO_QUY_DOI', N'Số giờ nghỉ bù quy đổi cho mỗi giờ OT', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(18, CAST(0 AS bit), N'8', N'NGHI_BU_LE_TRUNG_GIO', N'Số giờ nghỉ bù khi ngày lễ trùng ngày nghỉ tuần (Xoay ca)', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(19, CAST(0 AS bit), N'30', N'NGHI_BU_SAP_HET_HAN_NGAY', N'Số ngày trước hạn để cảnh báo nghỉ bù sắp hết hạn', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(20, CAST(0 AS bit), N'8', N'OT_GIO_CHUAN_NGAY', N'Số giờ chuẩn một ngày làm việc của lịch quy ước', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(21, CAST(0 AS bit), N'40', N'OT_TRAN_THANG', N'Trần giờ làm thêm một tháng', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(22, CAST(0 AS bit), N'200', N'OT_TRAN_NAM', N'Trần giờ làm thêm một năm', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(23, CAST(0 AS bit), N'0.5', N'OT_TRAN_NGAY_TY_LE', N'Trần giờ làm thêm một ngày (tỷ lệ giờ chuẩn)', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(24, CAST(0 AS bit), N'12', N'OT_TRAN_NGAY_GIO', N'Tổng giờ làm tối đa một ngày (chuẩn + thêm)', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(25, CAST(0 AS bit), N'0.8', N'OT_CANH_BAO_TY_LE', N'Tỷ lệ trần để cảnh báo và chuyển duyệt cấp 2', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(26, CAST(0 AS bit), N'1.5', N'OT_HE_SO_NGAY_THUONG', N'Hệ số làm thêm ngày thường', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(27, CAST(0 AS bit), N'2', N'OT_HE_SO_NGHI_TUAN', N'Hệ số làm thêm ngày nghỉ tuần', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(28, CAST(0 AS bit), N'3', N'OT_HE_SO_LE', N'Hệ số làm thêm ngày lễ, Tết', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(29, CAST(0 AS bit), N'0.3', N'OT_PHU_TROI_DEM', N'Phụ trội làm việc ban đêm', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(30, CAST(0 AS bit), N'0.2', N'OT_PHU_TROI_DEM_OT', N'Phụ trội làm thêm ban đêm (× hệ số ngày)', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(31, CAST(0 AS bit), N'22:00', N'OT_DEM_TU', N'Giờ bắt đầu khung đêm', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(32, CAST(0 AS bit), N'06:00', N'OT_DEM_DEN', N'Giờ kết thúc khung đêm', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(33, CAST(0 AS bit), N'3', N'OT_PHIEU_SAU_SO_NGAY', N'Số ngày tối đa được lập phiếu OT sau sự kiện', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(34, CAST(0 AS bit), N'true', N'OT_LE_TRONG_CA_TINH_TRAN', N'Giờ làm ngày lễ trong ca có tính vào trần OT (true/false)', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(35, CAST(0 AS bit), N'180', N'DON_NGHI_TOI_DA_NGAY', N'Độ dài tối đa một đơn nghỉ (ngày lịch)', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(36, CAST(0 AS bit), N'14', N'BH_NGUONG_TAM_DUNG_NGAY', N'Số ngày nghỉ không lương / ốm trong tháng để báo tạm dừng BHXH', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed'),
+(37, CAST(0 AS bit), N'0.3', N'LICH_NGHI_CANH_BAO_TY_LE', N'Lịch nghỉ phép: tỷ lệ NV bộ phận nghỉ cùng ngày để cảnh báo', NULL, '2026-01-01', '2026-12-17T00:00:00.0000000Z', NULL, N'seed');
+IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Id', N'DaXoa', N'GiaTri', N'Ma', N'MoTa', N'NgayCapNhat', N'NgayHieuLuc', N'NgayTao', N'NguoiCapNhat', N'NguoiTao') AND [object_id] = OBJECT_ID(N'[ThamSoHeThong]'))
+    SET IDENTITY_INSERT [ThamSoHeThong] OFF;
+
+IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Id', N'DaXoa', N'NgayCapNhat', N'NgayTao', N'NguoiCapNhat', N'NguoiTao', N'PhamVi', N'QuyenId', N'VaiTroId') AND [object_id] = OBJECT_ID(N'[VaiTroQuyen]'))
+    SET IDENTITY_INSERT [VaiTroQuyen] ON;
+INSERT INTO [VaiTroQuyen] ([Id], [DaXoa], [NgayCapNhat], [NgayTao], [NguoiCapNhat], [NguoiTao], [PhamVi], [QuyenId], [VaiTroId])
+VALUES (140, CAST(0 AS bit), NULL, '2026-12-17T00:00:00.0000000Z', NULL, N'seed', 3, 18, 2),
+(138, CAST(0 AS bit), NULL, '2026-12-17T00:00:00.0000000Z', NULL, N'seed', 3, 52, 1),
+(139, CAST(0 AS bit), NULL, '2026-12-17T00:00:00.0000000Z', NULL, N'seed', 3, 52, 2);
+IF EXISTS (SELECT * FROM [sys].[identity_columns] WHERE [name] IN (N'Id', N'DaXoa', N'NgayCapNhat', N'NgayTao', N'NguoiCapNhat', N'NguoiTao', N'PhamVi', N'QuyenId', N'VaiTroId') AND [object_id] = OBJECT_ID(N'[VaiTroQuyen]'))
+    SET IDENTITY_INSERT [VaiTroQuyen] OFF;
+
+ALTER TABLE [NhanVien] ADD CONSTRAINT [CK_NhanVien_SoNgayPhepNamRieng] CHECK ([SoNgayPhepNamRieng] IS NULL OR [SoNgayPhepNamRieng] BETWEEN 12 AND 16);
+
+ALTER TABLE [ChucDanh] ADD CONSTRAINT [CK_ChucDanh_SoNgayPhepNamCoBan] CHECK ([SoNgayPhepNamCoBan] BETWEEN 12 AND 16);
+
+CREATE UNIQUE INDEX [IX_LoaiNghiPhep_Ma] ON [LoaiNghiPhep] ([Ma]) WHERE [DaXoa] = 0;
+
+CREATE UNIQUE INDEX [IX_NgayNghiTuanKhaiBao_NhanVienId_Ngay] ON [NgayNghiTuanKhaiBao] ([NhanVienId], [Ngay]) WHERE [DaXoa] = 0;
+
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES (N'20261224021946_ThemNenTangNghiPhep', N'10.0.16');
+
+COMMIT;
+GO
+
