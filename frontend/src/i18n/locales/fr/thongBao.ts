@@ -1,3 +1,5 @@
+import thongBaoDonTu from './thongBaoDonTu'
+
 export default {
   E0001: 'Impossible de joindre le serveur. Vérifiez votre réseau et réessayez.',
   E0002: 'Une erreur inattendue est survenue. Veuillez réessayer.',
@@ -261,4 +263,25 @@ export default {
   N7021: 'Jour férié {ngay} supprimé.',
   Q7006: 'Désactiver le type de congé {ma} ? Les demandes envoyées ne sont pas affectées.',
   Q7007: 'Supprimer le jour férié {ngay} ?',
+  // 4B – soldes de congés, exercices
+  E7002: 'Solde de congés annuels insuffisant pour ces jours.',
+  E7018: 'Repos compensateur non expiré insuffisant.',
+  E7023: 'Les congés de l’année suivante ne sont pas encore attribués.',
+  E7024: 'Le fichier contient des lignes en erreur – rien n’a été importé.',
+  E7026: 'Veuillez saisir un motif.',
+  E7029: 'L’exercice n’est pas dans un état permettant cette action, ou ne peut pas encore être clôturé.',
+  E7030: 'La période de paie du paiement est verrouillée – impossible de rouvrir la clôture du report.',
+  E7031: 'Année de congés clôturée – impossible d’ajuster ou d’importer des soldes.',
+  E7032: 'La période de décembre n’est pas clôturée – impossible de clôturer l’année.',
+  E7033: 'L’échéance du report doit être postérieure au 31/12/{nam}.',
+  W7010: 'Le report {nam} a dépassé son échéance du {ngay} sans être clôturé.',
+  N7014: 'Solde de {nv} ajusté.',
+  N7015: 'Soldes initiaux importés pour {n} salariés.',
+  N7016: 'Congés {nam} attribués à {n} salariés.',
+  N7022: 'Exercice {nam} : clôture de {buoc} effectuée.',
+  N7023: 'Exercice {nam} rouvert.',
+  N7024: 'Échéance du report {nam} fixée au {ngay}.',
+  Q7010: 'Clôturer l’année {nam} pour {soNv} salariés ? Les soldes de cette année ne pourront plus être ajustés.',
+  Q7011: 'Payer {soNgay} jours de report {nam} pour {soNv} salariés dans la période de paie {ky} ?',
+  ...thongBaoDonTu,
 }

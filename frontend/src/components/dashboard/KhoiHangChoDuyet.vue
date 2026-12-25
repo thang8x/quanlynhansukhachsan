@@ -59,6 +59,10 @@ function taoLienKet(id: number, loai: LoaiYeuCauDuyet): RouteLocationRaw | null 
       return { name: 'nhan-su.hop-dong.phu-luc.chi-tiet', params: { id } }
     case 'DE_NGHI_TUYEN_DUNG_CHO_DUYET':
       return { name: 'nhan-su.tuyen-dung.ho-so', params: { id } }
+    case 'NGHI_PHEP':
+      return { name: 'don-tu.nghi-phep.chi-tiet', params: { id } }
+    case 'TANG_CA':
+      return { name: 'don-tu.tang-ca.chi-tiet', params: { id } }
     default:
       return null
   }

@@ -4720,6 +4720,68 @@ namespace HotelHR.Infrastructure.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("HotelHR.Domain.Entities.DonNghiPhepNgay", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Buoi")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("DaXoa")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("DonTuId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Ngay")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("NgayCapNhat")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("NgayTao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NguoiCapNhat")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NguoiTao")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<decimal?>("SoGio")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("SoNgay")
+                        .HasPrecision(3, 1)
+                        .HasColumnType("decimal(3,1)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Ngay");
+
+                    b.HasIndex("DonTuId", "Ngay")
+                        .IsUnique()
+                        .HasFilter("[DaXoa] = 0");
+
+                    b.ToTable("DonNghiPhepNgay", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_DonNghiPhepNgay_SoLuong", "[SoNgay] > 0 AND [SoNgay] <= 1 AND ([SoGio] IS NULL OR [SoGio] >= 0)");
+                        });
+                });
+
             modelBuilder.Entity("HotelHR.Domain.Entities.DonTu", b =>
                 {
                     b.Property<int>("Id")
@@ -4754,6 +4816,9 @@ namespace HotelHR.Infrastructure.Data.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
+                    b.Property<int?>("NguoiLapId")
+                        .HasColumnType("int");
+
                     b.Property<string>("NguoiTao")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
@@ -4767,10 +4832,17 @@ namespace HotelHR.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
+                    b.Property<int?>("TaiLieuId")
+                        .HasColumnType("int");
+
                     b.Property<int>("TrangThai")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NguoiLapId");
+
+                    b.HasIndex("TaiLieuId");
 
                     b.HasIndex("NhanVienId", "NgayGui");
 
@@ -4778,11 +4850,15 @@ namespace HotelHR.Infrastructure.Data.Migrations
 
                     b.ToTable("DonTu", null, t =>
                         {
+                            t.HasCheckConstraint("CK_DonTu_GioCongNhan", "[GioCongNhan] IS NULL OR [GioCongNhan] >= 0");
+
                             t.HasCheckConstraint("CK_DonTu_KhoangNgayNghi", "[DenNgay] IS NULL OR [DenNgay] >= [TuNgay]");
 
                             t.HasCheckConstraint("CK_DonTu_SoLuong", "([SoNgay] IS NULL OR [SoNgay] >= 0) AND ([SoGio] IS NULL OR [SoGio] >= 0) AND ([SoGioDem] IS NULL OR [SoGioDem] >= 0)");
 
                             t.HasCheckConstraint("CK_DonTu_ThoiGianOT", "[ThoiDiemKetThuc] IS NULL OR [ThoiDiemKetThuc] > [ThoiDiemBatDau]");
+
+                            t.HasCheckConstraint("CK_DonTu_ThoiGianOTThucTe", "[ThoiDiemKetThucThucTe] IS NULL OR [ThoiDiemKetThucThucTe] > [ThoiDiemBatDauThucTe]");
                         });
 
                     b.HasDiscriminator<int>("Loai");
@@ -6032,6 +6108,167 @@ namespace HotelHR.Infrastructure.Data.Migrations
 
                             t.HasCheckConstraint("CK_KyLuong_Thang", "[Thang] BETWEEN 1 AND 12");
                         });
+                });
+
+            modelBuilder.Entity("HotelHR.Domain.Entities.KyPhepNam", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("DaXoa")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("GhiChu")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateOnly>("HanTon")
+                        .HasColumnType("date");
+
+                    b.Property<int?>("KyLuongQuyDoiId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Nam")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("NgayCapNhat")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("NgayTao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NguoiCapNhat")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int?>("NguoiChotNamId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("NguoiChotTonId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NguoiTao")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("ThoiDiemChotNam")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ThoiDiemChotTon")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TrangThai")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KyLuongQuyDoiId");
+
+                    b.HasIndex("Nam")
+                        .IsUnique()
+                        .HasFilter("[DaXoa] = 0");
+
+                    b.ToTable("KyPhepNam", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_KyPhepNam_KyLuong", "[TrangThai] <> 3 OR [KyLuongQuyDoiId] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_KyPhepNam_Nam", "[Nam] BETWEEN 2000 AND 2100");
+                        });
+                });
+
+            modelBuilder.Entity("HotelHR.Domain.Entities.KyPhepNamNhanVien", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("DaCap")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("decimal(5,1)");
+
+                    b.Property<decimal>("DaDung")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("decimal(5,1)");
+
+                    b.Property<bool>("DaXoa")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("DinhMuc")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("decimal(5,1)");
+
+                    b.Property<decimal>("GioBuChuyenTien")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<decimal>("GioBuDaDung")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<decimal>("GioBuQuyDoi")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<int>("KyPhepNamId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("NgayCapNhat")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("NgayTao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NguoiCapNhat")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NguoiTao")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("NhanVienId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<decimal>("TonChuyen")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("decimal(5,1)");
+
+                    b.Property<decimal?>("TonDaDung")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("decimal(5,1)");
+
+                    b.Property<decimal?>("TonQuyDoiTien")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("decimal(5,1)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NhanVienId");
+
+                    b.HasIndex("KyPhepNamId", "NhanVienId")
+                        .IsUnique()
+                        .HasFilter("[DaXoa] = 0");
+
+                    b.ToTable("KyPhepNamNhanVien", (string)null);
                 });
 
             modelBuilder.Entity("HotelHR.Domain.Entities.LichLamViec", b =>
@@ -8595,6 +8832,80 @@ namespace HotelHR.Infrastructure.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("HotelHR.Domain.Entities.PhieuOTPhanDoan", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("DaXoa")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("DenLuc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DonTuId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("HeSo")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<bool>("LaDem")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("LaTheoGioCongNhan")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("LoaiNgay")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("NgayCapNhat")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateOnly>("NgayLich")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("NgayTao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NguoiCapNhat")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NguoiTao")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<decimal>("SoGio")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<DateTime>("TuLuc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DonTuId");
+
+                    b.HasIndex("NgayLich", "LoaiNgay");
+
+                    b.ToTable("PhieuOTPhanDoan", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PhieuOTPhanDoan_SoGio", "[SoGio] > 0");
+
+                            t.HasCheckConstraint("CK_PhieuOTPhanDoan_ThoiGian", "[DenLuc] > [TuLuc]");
+                        });
+                });
+
             modelBuilder.Entity("HotelHR.Domain.Entities.PhongVanDanhGia", b =>
                 {
                     b.Property<int>("Id")
@@ -9722,6 +10033,10 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.Property<int>("LoaiQuy")
                         .HasColumnType("int");
 
+                    b.Property<string>("MaNguon")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
                     b.Property<int?>("NamPhep")
                         .HasColumnType("int");
 
@@ -9763,6 +10078,10 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.HasIndex("ButToanGocId");
 
                     b.HasIndex("DonTuId");
+
+                    b.HasIndex("NhanVienId", "MaNguon")
+                        .IsUnique()
+                        .HasFilter("[MaNguon] IS NOT NULL AND [DaXoa] = 0");
 
                     b.HasIndex("NhanVienId", "LoaiQuy", "NgayHieuLuc");
 
@@ -13489,11 +13808,15 @@ namespace HotelHR.Infrastructure.Data.Migrations
 
                     b.ToTable(t =>
                         {
+                            t.HasCheckConstraint("CK_DonTu_GioCongNhan", "[GioCongNhan] IS NULL OR [GioCongNhan] >= 0");
+
                             t.HasCheckConstraint("CK_DonTu_KhoangNgayNghi", "[DenNgay] IS NULL OR [DenNgay] >= [TuNgay]");
 
                             t.HasCheckConstraint("CK_DonTu_SoLuong", "([SoNgay] IS NULL OR [SoNgay] >= 0) AND ([SoGio] IS NULL OR [SoGio] >= 0) AND ([SoGioDem] IS NULL OR [SoGioDem] >= 0)");
 
                             t.HasCheckConstraint("CK_DonTu_ThoiGianOT", "[ThoiDiemKetThuc] IS NULL OR [ThoiDiemKetThuc] > [ThoiDiemBatDau]");
+
+                            t.HasCheckConstraint("CK_DonTu_ThoiGianOTThucTe", "[ThoiDiemKetThucThucTe] IS NULL OR [ThoiDiemKetThucThucTe] > [ThoiDiemBatDauThucTe]");
                         });
 
                     b.HasDiscriminator().HasValue(3);
@@ -13516,11 +13839,15 @@ namespace HotelHR.Infrastructure.Data.Migrations
 
                     b.ToTable(t =>
                         {
+                            t.HasCheckConstraint("CK_DonTu_GioCongNhan", "[GioCongNhan] IS NULL OR [GioCongNhan] >= 0");
+
                             t.HasCheckConstraint("CK_DonTu_KhoangNgayNghi", "[DenNgay] IS NULL OR [DenNgay] >= [TuNgay]");
 
                             t.HasCheckConstraint("CK_DonTu_SoLuong", "([SoNgay] IS NULL OR [SoNgay] >= 0) AND ([SoGio] IS NULL OR [SoGio] >= 0) AND ([SoGioDem] IS NULL OR [SoGioDem] >= 0)");
 
                             t.HasCheckConstraint("CK_DonTu_ThoiGianOT", "[ThoiDiemKetThuc] IS NULL OR [ThoiDiemKetThuc] > [ThoiDiemBatDau]");
+
+                            t.HasCheckConstraint("CK_DonTu_ThoiGianOTThucTe", "[ThoiDiemKetThucThucTe] IS NULL OR [ThoiDiemKetThucThucTe] > [ThoiDiemBatDauThucTe]");
                         });
 
                     b.HasDiscriminator().HasValue(4);
@@ -13530,10 +13857,19 @@ namespace HotelHR.Infrastructure.Data.Migrations
                 {
                     b.HasBaseType("HotelHR.Domain.Entities.DonTu");
 
+                    b.Property<int>("BuoiBatDau")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BuoiKetThuc")
+                        .HasColumnType("int");
+
                     b.Property<DateOnly>("DenNgay")
                         .HasColumnType("date");
 
                     b.Property<int>("LoaiNghi")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("LoaiNghiPhepId")
                         .HasColumnType("int");
 
                     b.Property<decimal?>("SoGio")
@@ -13549,13 +13885,19 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.Property<DateOnly>("TuNgay")
                         .HasColumnType("date");
 
+                    b.HasIndex("LoaiNghiPhepId");
+
                     b.ToTable(t =>
                         {
+                            t.HasCheckConstraint("CK_DonTu_GioCongNhan", "[GioCongNhan] IS NULL OR [GioCongNhan] >= 0");
+
                             t.HasCheckConstraint("CK_DonTu_KhoangNgayNghi", "[DenNgay] IS NULL OR [DenNgay] >= [TuNgay]");
 
                             t.HasCheckConstraint("CK_DonTu_SoLuong", "([SoNgay] IS NULL OR [SoNgay] >= 0) AND ([SoGio] IS NULL OR [SoGio] >= 0) AND ([SoGioDem] IS NULL OR [SoGioDem] >= 0)");
 
                             t.HasCheckConstraint("CK_DonTu_ThoiGianOT", "[ThoiDiemKetThuc] IS NULL OR [ThoiDiemKetThuc] > [ThoiDiemBatDau]");
+
+                            t.HasCheckConstraint("CK_DonTu_ThoiGianOTThucTe", "[ThoiDiemKetThucThucTe] IS NULL OR [ThoiDiemKetThucThucTe] > [ThoiDiemBatDauThucTe]");
                         });
 
                     b.HasDiscriminator().HasValue(1);
@@ -13565,14 +13907,31 @@ namespace HotelHR.Infrastructure.Data.Migrations
                 {
                     b.HasBaseType("HotelHR.Domain.Entities.DonTu");
 
+                    b.Property<bool>("DaXacNhanGio")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<decimal?>("GioCongNhan")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
                     b.Property<int>("HinhThucBu")
                         .HasColumnType("int");
+
+                    b.Property<bool>("LaLamLeTrongCa")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.Property<int>("LoaiOT")
                         .HasColumnType("int");
 
                     b.Property<DateOnly>("NgayOT")
                         .HasColumnType("date");
+
+                    b.Property<int?>("NguoiXacNhanId")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("SoGio")
                         .ValueGeneratedOnUpdateSometimes()
@@ -13587,18 +13946,31 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.Property<DateTime>("ThoiDiemBatDau")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("ThoiDiemBatDauThucTe")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("ThoiDiemKetThuc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ThoiDiemKetThucThucTe")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ThoiDiemXacNhan")
                         .HasColumnType("datetime2");
 
                     b.HasIndex("NhanVienId", "NgayOT");
 
                     b.ToTable(t =>
                         {
+                            t.HasCheckConstraint("CK_DonTu_GioCongNhan", "[GioCongNhan] IS NULL OR [GioCongNhan] >= 0");
+
                             t.HasCheckConstraint("CK_DonTu_KhoangNgayNghi", "[DenNgay] IS NULL OR [DenNgay] >= [TuNgay]");
 
                             t.HasCheckConstraint("CK_DonTu_SoLuong", "([SoNgay] IS NULL OR [SoNgay] >= 0) AND ([SoGio] IS NULL OR [SoGio] >= 0) AND ([SoGioDem] IS NULL OR [SoGioDem] >= 0)");
 
                             t.HasCheckConstraint("CK_DonTu_ThoiGianOT", "[ThoiDiemKetThuc] IS NULL OR [ThoiDiemKetThuc] > [ThoiDiemBatDau]");
+
+                            t.HasCheckConstraint("CK_DonTu_ThoiGianOTThucTe", "[ThoiDiemKetThucThucTe] IS NULL OR [ThoiDiemKetThucThucTe] > [ThoiDiemBatDauThucTe]");
                         });
 
                     b.HasDiscriminator().HasValue(2);
@@ -13982,15 +14354,40 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.Navigation("Ca");
                 });
 
+            modelBuilder.Entity("HotelHR.Domain.Entities.DonNghiPhepNgay", b =>
+                {
+                    b.HasOne("HotelHR.Domain.Entities.DonNghiPhep", "DonTu")
+                        .WithMany("Ngay")
+                        .HasForeignKey("DonTuId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DonTu");
+                });
+
             modelBuilder.Entity("HotelHR.Domain.Entities.DonTu", b =>
                 {
+                    b.HasOne("HotelHR.Domain.Entities.NhanVien", "NguoiLap")
+                        .WithMany()
+                        .HasForeignKey("NguoiLapId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("HotelHR.Domain.Entities.NhanVien", "NhanVien")
                         .WithMany()
                         .HasForeignKey("NhanVienId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("HotelHR.Domain.Entities.TaiLieu", "TaiLieu")
+                        .WithMany()
+                        .HasForeignKey("TaiLieuId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("NguoiLap");
+
                     b.Navigation("NhanVien");
+
+                    b.Navigation("TaiLieu");
                 });
 
             modelBuilder.Entity("HotelHR.Domain.Entities.HoSoHuongCheDo", b =>
@@ -14290,6 +14687,35 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.Navigation("BoPhan");
 
                     b.Navigation("MauXoayVong");
+                });
+
+            modelBuilder.Entity("HotelHR.Domain.Entities.KyPhepNam", b =>
+                {
+                    b.HasOne("HotelHR.Domain.Entities.KyLuong", "KyLuongQuyDoi")
+                        .WithMany()
+                        .HasForeignKey("KyLuongQuyDoiId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("KyLuongQuyDoi");
+                });
+
+            modelBuilder.Entity("HotelHR.Domain.Entities.KyPhepNamNhanVien", b =>
+                {
+                    b.HasOne("HotelHR.Domain.Entities.KyPhepNam", "KyPhepNam")
+                        .WithMany("NhanVien")
+                        .HasForeignKey("KyPhepNamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("HotelHR.Domain.Entities.NhanVien", "NhanVien")
+                        .WithMany()
+                        .HasForeignKey("NhanVienId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("KyPhepNam");
+
+                    b.Navigation("NhanVien");
                 });
 
             modelBuilder.Entity("HotelHR.Domain.Entities.LichLamViec", b =>
@@ -14772,6 +15198,17 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.Navigation("TrinhDoToiThieu");
                 });
 
+            modelBuilder.Entity("HotelHR.Domain.Entities.PhieuOTPhanDoan", b =>
+                {
+                    b.HasOne("HotelHR.Domain.Entities.PhieuOT", "PhieuOT")
+                        .WithMany("PhanDoan")
+                        .HasForeignKey("DonTuId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PhieuOT");
+                });
+
             modelBuilder.Entity("HotelHR.Domain.Entities.PhongVanDanhGia", b =>
                 {
                     b.HasOne("HotelHR.Domain.Entities.PhongVanUngVien", "PhongVanUngVien")
@@ -15167,6 +15604,16 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.Navigation("NgayCong");
                 });
 
+            modelBuilder.Entity("HotelHR.Domain.Entities.DonNghiPhep", b =>
+                {
+                    b.HasOne("HotelHR.Domain.Entities.LoaiNghiPhep", "LoaiNghiPhep")
+                        .WithMany()
+                        .HasForeignKey("LoaiNghiPhepId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("LoaiNghiPhep");
+                });
+
             modelBuilder.Entity("HotelHR.Domain.Entities.BangDongBaoHiem", b =>
                 {
                     b.Navigation("ChiTiet");
@@ -15220,6 +15667,11 @@ namespace HotelHR.Infrastructure.Data.Migrations
                 });
 
             modelBuilder.Entity("HotelHR.Domain.Entities.Kip", b =>
+                {
+                    b.Navigation("NhanVien");
+                });
+
+            modelBuilder.Entity("HotelHR.Domain.Entities.KyPhepNam", b =>
                 {
                     b.Navigation("NhanVien");
                 });
@@ -15280,6 +15732,16 @@ namespace HotelHR.Infrastructure.Data.Migrations
             modelBuilder.Entity("HotelHR.Domain.Entities.TinhThanh", b =>
                 {
                     b.Navigation("DonViSapNhap");
+                });
+
+            modelBuilder.Entity("HotelHR.Domain.Entities.DonNghiPhep", b =>
+                {
+                    b.Navigation("Ngay");
+                });
+
+            modelBuilder.Entity("HotelHR.Domain.Entities.PhieuOT", b =>
+                {
+                    b.Navigation("PhanDoan");
                 });
 #pragma warning restore 612, 618
         }

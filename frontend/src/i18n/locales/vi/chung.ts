@@ -21,5 +21,5 @@ export default {
   tenNgonNgu: { vi: 'Tiếng Việt', en: 'English', fr: 'Français' },
   nhomLaoDong: { BO: 'Văn phòng (BO, 40h/tuần)', XOAY_CA: 'Xoay ca (48h/tuần)' },
   soHoc: { tang: 'Tăng', giam: 'Giảm' },
-  donVi: { tien: '₫', ngay: 'ngày' },
+  donVi: { tien: '₫', ngay: 'ngày', gio: 'giờ' },
 }

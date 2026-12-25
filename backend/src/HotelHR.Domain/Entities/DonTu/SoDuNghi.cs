@@ -31,5 +31,7 @@ public class SoDuNghi : BaseEntity
     public int? ButToanGocId { get; set; }
     public SoDuNghi? ButToanGoc { get; set; }
 
+    /// <summary>Khóa chống trùng của bút toán sinh tự động (job, nhập đầu kỳ, chốt) – module-4/02 §3.1.</summary>
+    public string? MaNguon { get; set; }
     public string? GhiChu { get; set; }
 }

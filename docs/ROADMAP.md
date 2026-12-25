@@ -156,12 +156,12 @@ Nghỉ phép, nghỉ bù & tăng ca tách khỏi mốc Ca & Chấm công và là
 
 ## M4 – Nghỉ phép, Nghỉ bù & Tăng ca
 **Mục tiêu**: NV gửi đơn nghỉ, TBP lập phiếu OT, duyệt 1–2 cấp. Quỹ phép năm và quỹ nghỉ bù quản lý bằng sổ bút toán, có cấp phép, chuyển năm và hết hạn tự động. Giờ OT được phân đoạn theo loại ngày / đêm, có hệ số snapshot. Cuối tháng chốt kỳ đơn từ và xuất tổng hợp cho Kế toán.
-**Thiết kế chi tiết**: [`docs/module-4/`](module-4/README.md) (PRD v0.12 §6; phân tích [khai-quat-chuc-nang-dot-4c.md](module-4/analyze/khai-quat-chuc-nang-dot-4c.md) – chấp nhận theo đề xuất BA, mục ⚖️ chờ pháp chế). **Trạng thái**: 🟨 đang triển khai – thiết kế đã duyệt 2026-12-24; đợt **4A ✅ code + test** (chờ G5 / G6), 4B–4F chưa làm.
+**Thiết kế chi tiết**: [`docs/module-4/`](module-4/README.md) (PRD v0.12 §6; phân tích [khai-quat-chuc-nang-dot-4c.md](module-4/analyze/khai-quat-chuc-nang-dot-4c.md) – chấp nhận theo đề xuất BA, mục ⚖️ chờ pháp chế). **Trạng thái**: 🟨 đang triển khai – thiết kế đã duyệt 2026-12-24; đợt **4A ✅**, **4B ✅** (đã duyệt G5 / G6 2026-12-24), **4C ✅** (đã duyệt G5 / G6 2026-12-25), **4D ✅** (đã duyệt G5 / G6 2026-12-25; phiếu OT dùng mutation riêng `duyetPhieuOT` / `tuChoiPhieuOT` / `huyPhieuOT`), **4E – 4F ✅** (đã duyệt G5 / G6 2026-12-25; BE 661/661, FE vitest 197/197, E2E-41..50).
 
 | Lát cắt dọc | Đợt | DB | GraphQL | UI |
 |---|---|---|---|---|
 | 4.1 Nền tảng | 4A | `LoaiNghiPhep` (+ seed), `NgayLe.TheoLuat`, định mức phép (`ChucDanh.SoNgayPhepNamCoBan`, `NhanVien.SoNgayPhepNamRieng`), tham số `PHEP_*` / `OT_*` / `NGHI_BU_*` / `DON_*`, quyền `PHEP.QUAN_LY`, HR có `DON.TAO` toàn KS | `danhSachLoaiNghi`, `taoLoaiNghi`, `capNhatLoaiNghi`, `ngungLoaiNghi`, `danhSachNgayLe`, `taoNgayLe`, `capNhatNgayLe`, `xoaNgayLe`, `capNhatDinhMucPhep`; dịch vụ **lịch quy ước** (`ILichLamViecNguon`) | Cấu hình nghỉ phép (loại nghỉ, ngày lễ, tham số) |
-| 4.2 Quỹ phép & số dư | 4B | `SoDuNghi` (index chống trùng job) | Engine bút toán; job cấp phép 01/01 + tích lũy tháng năm đầu, job hủy phép tồn 01/04; `capPhepNam`, `dieuChinhSoDuNghi`, `nhapSoDuDauKy`, `soDuNghiCuaToi`, `soDuNghiNhanVien`, `danhSachSoDuNghi`, `soButToanNghi` | Số dư của tôi, danh sách số dư NV, sổ bút toán, import đầu kỳ; thẻ số dư trên Dashboard |
+| 4.2 Quỹ phép & số dư | 4B | `SoDuNghi` (index chống trùng job); `KyPhepNam`, `KyPhepNamNhanVien` (v0.13) | Engine bút toán; job cấp phép 01/01 + tích lũy tháng năm đầu, job nhắc chốt tồn (v0.13 – không tự hủy); kỳ phép năm: `danhSachKyPhepNam`, `xemTruocChotKyPhep`, `chotNamPhep`, `chotTonPhep` (quy đổi tiền phép tồn), `moLaiKyPhep`, `capNhatHanTonKyPhep`; `capPhepNam`, `dieuChinhSoDuNghi`, `nhapSoDuDauKy`, `soDuNghiCuaToi`, `soDuNghiNhanVien`, `danhSachSoDuNghi`, `soButToanNghi` | Số dư của tôi, danh sách số dư NV, sổ bút toán, import đầu kỳ; thẻ số dư trên Dashboard |
 | 4.3 Đơn nghỉ & duyệt | 4C | `DonNghiPhep` (+ `LoaiNghiPhepId`, buổi bắt đầu / kết thúc), `DonNghiPhepNgay`, `DonTu.NguoiLapId`, `DonTu.TaiLieuId` | `tinhSoNgayNghi`, `guiDonNghiPhep` (gồm đơn hộ), `duyetDon`, `tuChoiDon`, `huyDon`, `danhSachDonNghi`, `chiTietDonNghi`, `donCuaToi`, `donChoDuyet`; tín hiệu tạm dừng BHXH | Đơn của tôi, form gửi đơn, hộp duyệt; khối Hàng chờ `NghiPhep` |
 | 4.4 Tăng ca | 4D | `PhieuOT` (+ giờ thực tế, `GioCongNhan`), `PhieuOTPhanDoan` | Engine phân đoạn 00:00 / 22:00 / 06:00 + hệ số; trần ngày / tháng / năm; `xemTruocPhieuOT`, `taoPhieuOT`, `xacNhanGioOT`, `danhSachPhieuOT`, `chiTietPhieuOT`, `tongHopGioOT` | Form phiếu OT có xem trước phân đoạn, danh sách, báo cáo giờ OT; khối Hàng chờ `TangCa` |
 | 4.5 Nghỉ bù & chốt kỳ | 4E | Bút toán quỹ nghỉ bù (giờ, hạn), `KyLuong` dùng cho chốt kỳ đơn từ | `quyDoiOTSangNghiBu`, nghỉ bù làm lễ / lễ trùng ngày OFF (job), trừ FIFO, job hết hạn ⇒ chuyển tiền; hook QĐ thôi việc; `chotKyDonTu`, `moKhoaKyDonTu`, `trangThaiKyDonTu`, `tongHopNghiVaOTThang` (+ xuất Excel) | Quỹ nghỉ bù theo hạn, màn chốt kỳ, tổng hợp tháng |
@@ -175,29 +175,49 @@ Nghỉ phép, nghỉ bù & tăng ca tách khỏi mốc Ca & Chấm công và là
 
 ## M5 – Ca xoay vòng & Chấm công
 **Mục tiêu**: Vận hành lịch 24/7 và có **bảng công tháng đã chốt** làm đầu vào cho lương. Thay lịch quy ước của M4 bằng lịch phân ca thật và đối chiếu giờ OT với giờ quét.
-**Phụ thuộc M4**: dùng `NgayLe`, `ILichLamViecNguon`, quỹ phép / đơn nghỉ / phiếu OT đã duyệt; chốt bảng công dùng chung cờ chốt kỳ của M4.
+**Thiết kế chi tiết**: [docs/module-5/](module-5/README.md) – **đã duyệt G1 → G4** (2026-12-25; Q-M5-01..27 theo đề xuất BA, ⚖️ Q-M5-15 / Q-M5-26 chờ pháp chế trước UAT). **Chưa triển khai.** Kế hoạch: [06](module-5/06-ke-hoach-trien-khai.md), tiến độ: [TIEN_DO](module-5/TIEN_DO.md).
+**Phụ thuộc M4**: dùng `NgayLe`, `ILichLamViecNguon`, quỹ phép / đơn nghỉ / phiếu OT đã duyệt; chốt bảng công dùng chung cờ chốt kỳ của M4 (một thao tác chốt, `chotKyDonTu` giữ chữ ký).
+**Dữ liệu**: dùng lại bảng M5 có sẵn trong migration khởi tạo; một migration add-only `MoRongCaChamCong` ở 5A. Không thêm quyền mới. Mã thông báo dải 8xxx.
 
-### Đợt 5A – Ca & Phân ca
+| Đợt | Nội dung | Phụ thuộc | Ước lượng | Trạng thái |
+|---|---|---|---|---|
+| 5A | Ca & danh mục | M4 | ≈ 4 ngày | ⬜ |
+| 5B | Lịch làm việc & đổi ca | 5A | ≈ 7 ngày | ⬜ |
+| 5C | Chấm công | 5B | ≈ 7 ngày | ⬜ |
+| 5D | Bảng công & chốt | 5C | ≈ 4 ngày | ⬜ |
+| 5E | Dữ liệu mẫu, E2E-51..60, UAT | 5D | ≈ 3 ngày | ⬜ |
+
+### Đợt 5A – Ca & danh mục
 | Lát cắt dọc | DB | GraphQL | UI |
 |---|---|---|---|
-| Định nghĩa ca | `Ca`, `CaDoanGio` (ca gãy, qua đêm) | `danhSachCa`, `taoCa` | Danh mục ca, preview timeline 24h |
-| Mẫu xoay vòng & kíp | `MauXoayVong`, `MauXoayVongChiTiet`, `Kip` | `danhSachMauXoayVong`, `taoMauXoayVong`, `ganKipNhanVien` | Trình soạn mẫu (kéo thả ô ca theo chu kỳ) |
-| Định biên | `DinhBien` | `kiemTraDinhBien` | Cấu hình định biên *(ngày lễ đã có ở M4)* |
-| Lịch làm việc | `LichLamViec` | `sinhLichTheoMau`, `phanCaNhanVien`, `congBoLich`, `lichLamViecBoPhan`, `lichCuaToi`; tự sinh lịch hành chính (ca HC T2–T6) cho nhóm **BO**; triển khai `ILichLamViecNguon` theo lịch đã công bố | **Calendar dạng lưới NV × ngày**, cảnh báo ràng buộc (12h nghỉ, trùng ca, thiếu định biên, trùng đơn nghỉ đã duyệt) |
-| Đổi ca | `DonTu` (loại đổi ca) | `deNghiDoiCa`, `duyetDoiCa` | Luồng đổi / nhận ca |
+| Nền tảng | Migration `MoRongCaChamCong`, DbSet M5 trong `IAppDbContext`, seed ca HC / OFF, tham số `CC_*` / `LICH_*` | – | – |
+| Định nghĩa ca | `Ca`, `CaDoanGio` (ca gãy, qua đêm) | `danhSachCa`, `chiTietCa`, `taoCa`, `capNhatCa`, `ngungCa` | Danh mục ca, dải thời gian 24h |
+| Mẫu xoay vòng & kíp | `MauXoayVong`, `MauXoayVongChiTiet`, `Kip` | `danhSachMauXoayVong`, `taoMauXoayVong`, `capNhatMauXoayVong`, `danhSachKip`, `taoKip`, `capNhatKip`, `ganKipNhanVien` | Trình soạn mẫu theo chu kỳ, form kíp |
+| Định biên | `DinhBien` | `danhSachDinhBien`, `luuDinhBien` | Ma trận ca × loại ngày |
 
-### Đợt 5B – Chấm công
+### Đợt 5B – Lịch làm việc & đổi ca
 | Lát cắt dọc | DB | GraphQL | UI |
 |---|---|---|---|
-| Log chấm công | `LogChamCong`, `LichSuImport` | `importLogChamCong` | Tải file mẫu, upload **Excel (.xlsx)**, báo cáo dòng lỗi (PRD §5.5) |
-| Engine ghép ca | `NgayCong` | `bangChamCongNgay`, `congCuaToi`; đối chiếu giờ OT công nhận của M4 với giờ quét | Bảng chấm công ngày, tô màu trạng thái |
-| Chấm công thủ công & giải trình | Audit | `nhapChamCongThuCong`, đơn giải trình | Form sửa công có lý do |
+| Lịch làm việc | `LichLamViec` | `lichLamViecBoPhan`, `xemTruocSinhLich`, `sinhLichTheoMau`, `sinhLichHanhChinh` (ca HC cho nhóm **BO**, tự công bố), `phanCaNhanVien`, `congBoLich`, `kiemTraRangBuocLich`, `kiemTraDinhBien`, `lichCuaToi` | **Lưới NV × ngày** sửa tại chỗ có bản nháp, ⛔ / ⚠️ (RB-01..11), hàng định biên; Lịch của tôi |
+| Nguồn lịch cho M4 | – | `LichPhanCaNguon : ILichLamViecNguon` (theo NV × ngày, fallback lịch quy ước) | – |
+| Đổi ca | `DonTu` (loại đổi ca) | `deNghiDoiCa`, `dongYDoiCa`, `tuChoiNhanCa`, `duyetDoiCa`, `tuChoiDoiCa`, `huyDoiCa` | Luồng A → B đồng ý → TBP duyệt |
 
-### Đợt 5C – Bảng công & chốt
+### Đợt 5C – Chấm công
 | Lát cắt dọc | DB | GraphQL | UI |
 |---|---|---|---|
-| Bảng công & chốt | `KyLuong`, `BangCong` | `taoKyLuong`, `danhSachKyLuong`, `bangCongThang` (gộp nghỉ / OT từ M4), `xacNhanBangCongBoPhan`, `chotBangCong`, `moKhoaBangCong` | Bảng công tháng, nút xác nhận / chốt |
+| Log chấm công | `LogChamCong`, `LichSuImportChamCong` | `tepMauImportChamCong`, `importLogChamCong`, `danhSachLichSuImport` | Tải file mẫu, upload **Excel (.xlsx)**, báo cáo dòng lỗi (PRD §5.5) |
+| Engine ngày công | `NgayCong` | `bangChamCongNgay`, `chiTietNgayCong`, `congCuaToi`, `tinhLaiNgayCong`; tính lại theo sự kiện + job đêm | Bảng chấm công ngày tô màu, Công của tôi |
+| Nhập tay & giải trình | `LogChamCong` (nguồn nhập tay / giải trình) | `nhapChamCongThuCong`, `guiGiaiTrinhChamCong`, `duyetGiaiTrinh`, `tuChoiGiaiTrinh`, `huyGiaiTrinh` | Hộp thoại nhập tay, form giải trình |
+| Đối chiếu OT | – | `GioThucTeNguon : IGioThucTeNguon`, `goiYGioOT`; `xacNhanGioOT` (M4) thêm `ghiChu` + W8020 | Gợi ý giờ trên form xác nhận OT |
+
+### Đợt 5D – Bảng công & chốt
+| Lát cắt dọc | DB | GraphQL | UI |
+|---|---|---|---|
+| Bảng công & chốt | `KyLuong`, `BangCong`, `XacNhanBangCongBoPhan` | `bangCongThang` (gộp nghỉ / OT từ M4), `trangThaiBangCong`, `xuatBangCongThang`, `tongHopBangCong`, `xacNhanBangCongBoPhan`, `chotBangCong`, `moKhoaBangCong` (kỳ lương tạo khi cần như M4 – không có `taoKyLuong`) | Bảng công tháng, khối điều kiện chốt, xác nhận / chốt / mở khóa |
 | Dashboard | – | Bổ sung `hangChoDuyet`: đổi ca, giải trình, bảng công chờ xác nhận | Khối Hàng chờ duyệt |
+
+### Đợt 5E – Dữ liệu mẫu & kiểm thử
+Seed Lễ tân 3 ca 4 kíp + Bếp ca gãy (chỉ Dev / E2E), E2E-51..60 trên `HotelHR_E2E`, hồi quy toàn bộ M4, checklist UAT.
 
 **Kiểm thử trọng tâm**: ca qua đêm, ca gãy, OT ngày OFF thực tế theo lịch, chuyển nguồn lịch từ quy ước sang lịch phân ca không đổi số dư đã trừ.
 

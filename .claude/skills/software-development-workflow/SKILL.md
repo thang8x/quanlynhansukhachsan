@@ -292,7 +292,7 @@ Xác định chính xác chức năng cần thực hiện và các quy tắc ngh
 
 Kích hoạt Skill:
 
-`business-analysis`
+`business-analyze`
 
 Yêu cầu Skill thực hiện:
 

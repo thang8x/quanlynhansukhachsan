@@ -13,4 +13,6 @@ public enum LoaiButToanNghi
     ChuyenTienHetHan = 8,
     ThanhToanNghiViec = 9,
     DieuChinh = 10,
+    /// <summary>Phép tồn còn lại quy đổi tiền khi HR chốt tồn kỳ phép năm (v0.13, thay <see cref="HuyPhepTon"/>).</summary>
+    QuyDoiTienPhepTon = 11,
 }

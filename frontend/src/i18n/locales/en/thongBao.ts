@@ -1,3 +1,5 @@
+import thongBaoDonTu from './thongBaoDonTu'
+
 export default {
   E0001: 'Cannot connect to the server. Please check your network and try again.',
   E0002: 'An unexpected error occurred. Please try again.',
@@ -261,4 +263,25 @@ export default {
   N7021: 'Holiday {ngay} deleted.',
   Q7006: 'Deactivate leave type {ma}? Submitted requests are not affected.',
   Q7007: 'Delete holiday {ngay}?',
+  // 4B – leave balances, leave years
+  E7002: 'Not enough annual leave for these days.',
+  E7018: 'Not enough unexpired time off in lieu.',
+  E7023: 'Next year’s annual leave has not been granted yet.',
+  E7024: 'The import file has invalid rows – nothing was imported.',
+  E7026: 'Please enter a reason.',
+  E7029: 'The leave year is not in a state that allows this, or cannot be closed yet.',
+  E7030: 'The payroll period receiving the pay-out is locked – carry-over closing cannot be reopened.',
+  E7031: 'The leave year is closed – balances cannot be adjusted or imported.',
+  E7032: 'The December request period is not closed yet – the leave year cannot be closed.',
+  E7033: 'The carry-over deadline must be after 31/12/{nam}.',
+  W7010: 'Carry-over for {nam} passed its deadline {ngay} but has not been closed.',
+  N7014: 'Balance of {nv} adjusted.',
+  N7015: 'Opening balances imported for {n} employees.',
+  N7016: 'Annual leave {nam} granted to {n} employees.',
+  N7022: 'Leave year {nam}: {buoc} closed.',
+  N7023: 'Leave year {nam} reopened.',
+  N7024: 'Carry-over deadline for {nam} changed to {ngay}.',
+  Q7010: 'Close leave year {nam} for {soNv} employees? Balances for this year cannot be adjusted afterwards.',
+  Q7011: 'Pay out {soNgay} carry-over days of {nam} for {soNv} employees in payroll period {ky}?',
+  ...thongBaoDonTu,
 }

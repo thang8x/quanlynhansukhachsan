@@ -1,6 +1,6 @@
 # 06 – Kế hoạch triển khai – Module 4
 
-> Căn cứ: [01](01-dac-ta-yeu-cau.md)–[05](05-thiet-ke-giao-dien.md) · Quy trình: CLAUDE.md Chế độ C (DB → migration → BE → test BE → FE → E2E → review), làm trọn từng đợt theo chiều dọc · Trạng thái: **chờ duyệt G4**
+> Căn cứ: [01](01-dac-ta-yeu-cau.md)–[05](05-thiet-ke-giao-dien.md) · Quy trình: CLAUDE.md Chế độ C (DB → migration → BE → test BE → FE → E2E → review), làm trọn từng đợt theo chiều dọc · Trạng thái: **chờ duyệt G4** · v0.13 (2026-12-24): 4B thêm kỳ phép năm (B4B.5, F4B.3)
 > Mã task: B = backend, F = frontend, D = dữ liệu / seed, T = kiểm thử. Ước lượng tính theo ngày làm việc của một người.
 
 ## 1. WBS
@@ -14,15 +14,17 @@
 | F4A.1 | Trang Cấu hình nghỉ phép (3 tab) + form loại nghỉ / ngày lễ; i18n | Vitest form |
 | F4A.2 | Lưới lịch nghỉ tuần; `WinTimePicker` (dùng ở 4D); đồng bộ `menu.ts` (nhóm `don-tu`, mốc M5–M7) | Build pass |
 
-### Đợt 4B – Quỹ phép & số dư (≈ 4 ngày)
+### Đợt 4B – Quỹ phép, số dư & kỳ phép năm (≈ 6 ngày – v0.13 thêm 2 ngày)
 | Task | Nội dung | Kết quả |
 |---|---|---|
-| B4B.1 | `SoDuNghi.MaNguon` + index; migration `ThemKhoaNguonSoDuNghi` | – |
+| B4B.1 | `SoDuNghi.MaNguon` + index; *(v0.13)* `KyPhepNam`, `KyPhepNamNhanVien`, enum `TrangThaiKyPhep`, `LoaiButToanNghi.QuyDoiTienPhepTon`; migration `ThemKhoaNguonSoDuNghi` | Kiểm migration chỉ thêm |
 | B4B.2 | `SoDuNghiService`: ghi bút toán, khả dụng, phân bổ phép (tồn trước, tách năm) và nghỉ bù (FIFO), hoàn; khóa đồng thời theo NV | Test đơn vị phân bổ |
-| B4B.3 | `CapPhepService`: định mức + thâm niên, cấp 01/01, tích lũy tháng năm đầu, làm tròn, hủy tồn; `NghiPhepHangNgayJob` bước 1–4; `capPhepNam` | Test ngày giả lập (clock) qua 2 năm, chạy lặp |
+| B4B.3 | `CapPhepService`: định mức + thâm niên, cấp 01/01, tích lũy tháng năm đầu, làm tròn, tạo `KyPhepNam`; `NghiPhepHangNgayJob` bước 1–4 (*v0.13*: bước 4 chỉ nhắc W7010, không hủy tồn); `capPhepNam` | Test ngày giả lập (clock) qua 2 năm, chạy lặp |
 | B4B.4 | Query số dư / sổ bút toán; `dieuChinhSoDuNghi`; `nhapSoDuDauKy` (+ mẫu Excel); thẻ cá nhân Dashboard | Test GraphQL + phạm vi |
+| B4B.5 *(v0.13)* | `KyPhepNamService`: xem trước, chốt năm, chốt tồn (`QuyDoiTienPhepTon`), mở lại, sửa hạn tồn; chặn điều chỉnh năm đã chốt (E7031); hoàn đơn vào tồn đã chốt (02 §8a); query / mutation 04 §2, §4; xuất Excel xem trước | Test ví dụ ky-phep-nam §9, TC-KP-01…13, GraphQL + quyền |
 | F4B.1 | Đơn của tôi (khung + tab Số dư), `TheSoDu`, `BangButToan` | – |
 | F4B.2 | Số dư NV (bảng, drawer, chi tiết), trang điều chỉnh, nhập đầu kỳ; thẻ Dashboard | Vitest |
+| F4B.3 *(v0.13)* | Tab *Kỳ phép năm* trong Cấu hình nghỉ phép, trang xem trước & chốt (05 §3.12), hộp thoại mở lại / sửa hạn tồn, thẻ nhắc W7010 trên Dashboard HR | Vitest |
 
 ### Đợt 4C – Đơn nghỉ & duyệt (≈ 7 ngày)
 | Task | Nội dung | Kết quả |
@@ -70,6 +72,7 @@ flowchart LR
   A1[B4A.1 schema nền] --> A2[B4A.2 lịch quy ước] --> C2[B4C.2 đơn nghỉ]
   A1 --> A3[B4A.3 API cấu hình] --> FA[F4A.*]
   B1[B4B.1] --> B2[B4B.2 sổ bút toán] --> B3[B4B.3 cấp phép / job] --> B4[B4B.4] --> FB[F4B.*]
+  B3 --> B5[B4B.5 kỳ phép năm] --> FB
   B2 --> C2
   C1[B4C.1] --> C2 --> C3[B4C.3 duyệt chung] --> C4[B4C.4] --> FC[F4C.*]
   A2 --> D2[B4D.2 phân đoạn]

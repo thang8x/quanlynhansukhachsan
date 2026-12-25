@@ -24,6 +24,10 @@ public static partial class TongQuanDashboardType
     public static async Task<CanhBaoHopDong?> GetCanhBaoHopDongAsync(
         [Parent] TongQuanDashboard d, IDashboardService s, CancellationToken ct) => await s.LayCanhBaoHopDongAsync(d, ct);
 
+    /// <summary>W7010 – kỳ phép năm quá hạn tồn chưa chốt (chỉ <c>PHEP.QUAN_LY</c>, null nếu không có quyền).</summary>
+    public static Task<IReadOnlyList<CanhBaoKyPhep>?> GetCanhBaoKyPhepAsync(IDashboardService s, CancellationToken ct)
+        => s.LayCanhBaoKyPhepAsync(ct);
+
     /// <summary>null khi người xem không có quyền duyệt lẫn tạo đơn (vd. Admin, Kế toán) ⇒ FE ẩn khối.</summary>
     public static async Task<HangChoDuyet?> GetHangChoDuyetAsync(
         [Parent] TongQuanDashboard d, IDashboardService s, CancellationToken ct) => await s.LayHangChoDuyetAsync(d, ct);

@@ -34,7 +34,7 @@ Các mục tiêu chính:
 
 ## 2. TRÁCH NHIỆM THỰC THI CỦA AI AGENT
 
-Claude Code Agent chính đóng vai trò **Trưởng nhóm kỹ thuật (Technical Lead)** và **Điều phối quy trình phát triển (Workflow Orchestrator)**.
+Claude Code Agent chính đóng vai trò trước đó ngoài ra là **Nhà phân tích nghiệp vụ chuyên nghiệp** thực thi phân tích nghiệp vụ chuẩn trước khi **Trưởng nhóm kỹ thuật (Technical Lead)** và **Điều phối quy trình phát triển (Workflow Orchestrator)**.
 
 Các trách nhiệm:
 
@@ -114,7 +114,7 @@ Sử dụng khi:
 Quy trình bắt buộc:
 
 1. Xác định yêu cầu và phạm vi thực hiện.
-2. Kích hoạt Skill `business-analysis`.
+2. Kích hoạt Skill `business-analyze`.
 3. Phân tích các quy tắc nghiệp vụ hiện có.
 4. Thiết kế quy trình nghiệp vụ.
 5. Xác định yêu cầu chức năng.

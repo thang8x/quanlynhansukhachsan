@@ -2,6 +2,7 @@
 
 > Căn cứ: [01](01-dac-ta-yeu-cau.md), [02](02-thiet-ke-nghiep-vu.md), [03](03-thiet-ke-csdl.md) · Quy ước kế thừa M2–M3 (`backend/schema.graphql`): HotChocolate 16, mutation trả `{ ketQua, loi: [LoiNghiepVu] }` (`ma`, `message`, `chiTiet`), `LocalDate` cho ngày, `DateTime` (UTC) cho thời điểm, `rowVersion: String!` khi đổi trạng thái, danh sách dùng cursor paging (`first/after`, mặc định 25), `@authorize(policy: "<MÃ QUYỀN>")`, lọc phạm vi B / C trong service.
 > Trạng thái: **chờ duyệt** – tất cả API dưới đây là **Planned**.
+> v0.13 (2026-12-24): thêm **kỳ phép năm** – type `KyPhepNam`, 2 query, 4 mutation (§4), mã E7029–E7032, W7010 ([analyze/ky-phep-nam.md](analyze/ky-phep-nam.md)).
 
 ## 1. Kiểu chính
 
@@ -103,9 +104,27 @@ type DongTongHopThang {
   gioOT: [GioOTTheoLoai!]!                 # loaiNgay × laDem → giờ, giờ × hệ số
   gioNghiBuQuyDoi: Decimal!  gioPhanChenh: Decimal!  gioHetHanChuyenTien: Decimal!
   ngayPhepThanhToan: Decimal!  gioBuThanhToan: Decimal!
+  ngayPhepTonQuyDoi: Decimal!            # v0.13 – Σ QuyDoiTienPhepTon gắn kỳ lương tháng này
   thieuGiayTo: Int!
 }
 type TrangThaiKyDonTu { nam: Int!  thang: Int!  tuNgay: LocalDate!  denNgay: LocalDate!  trangThai: TrangThaiKyLuong!  thoiDiemChot: DateTime  donChoDuyet: Int!  phieuChuaXacNhan: Int!  donThieuGiayTo: Int! }
+
+# v0.13 – kỳ phép năm
+enum TrangThaiKyPhep { MO  DA_CHOT_NAM  DA_CHOT_TON }
+enum BuocChotKyPhep { CHOT_NAM  CHOT_TON }
+type KyPhepNam {
+  id: Int!  nam: Int!  trangThai: TrangThaiKyPhep!  hanTon: LocalDate!
+  thoiDiemChotNam: DateTime  nguoiChotNam: String  thoiDiemChotTon: DateTime  nguoiChotTon: String
+  kyLuongQuyDoi: TrangThaiKyDonTu  ghiChu: String
+  soNhanVien: Int!  tongTonChuyen: Decimal!  tongQuyDoiTien: Decimal!  rowVersion: String!
+}
+type DongChotKyPhep {
+  nhanVien: NhanVienTomTat!
+  dinhMuc: Decimal!  daCap: Decimal!  daDung: Decimal!  tonChuyen: Decimal!
+  tonDaDung: Decimal  tonQuyDoiTien: Decimal       # CHOT_TON: số sẽ / đã quy đổi
+  gioBuQuyDoi: Decimal!  gioBuDaDung: Decimal!  gioBuChuyenTien: Decimal!
+  giaHanRieng: Boolean!  hanRieng: LocalDate       # NV gia hạn tồn riêng – bỏ qua khi chốt tồn
+}
 ```
 
 `NhanVienTomTat`, `TaiLieuTomTat`, `LichSuDuyet`, `TepXuat`, `TrangThaiKyLuong`, `LoaiDon` dùng lại / bổ sung type GraphQL cho entity sẵn có.
@@ -135,6 +154,9 @@ type TrangThaiKyDonTu { nam: Int!  thang: Int!  tuNgay: LocalDate!  denNgay: Loc
 | `tongHopNghiVaOTThang` | `nam, thang: Int!, boPhanId` + paging | `DongTongHopThangConnection` | `DON.XEM` T |
 | `xuatTongHopNghiVaOTThang` | `nam, thang: Int!, boPhanId` | `TepXuat!` (.xlsx) | `DON.XEM` T |
 | `mauNhapSoDuDauKy` | – | `TepXuat!` | `PHEP.QUAN_LY` |
+| `danhSachKyPhepNam` *(v0.13)* | – | `[KyPhepNam!]!` (năm giảm dần) | `PHEP.QUAN_LY` |
+| `xemTruocChotKyPhep` *(v0.13)* | `nam: Int!, buoc: BuocChotKyPhep!, boPhanId, timKiem, chiGiaHanRieng: Boolean` + paging | `DongChotKyPhepConnection` (+ `tongCong`) | `PHEP.QUAN_LY` |
+| `xuatXemTruocChotKyPhep` *(v0.13)* | `nam, buoc` | `TepXuat!` (.xlsx) | `PHEP.QUAN_LY` |
 
 Bổ sung có sẵn: `tongQuanDashboard.hangChoDuyet` thêm mục `NGHI_PHEP`, `TANG_CA`; `theCaNhan` thêm `phepConLai`, `nghiBuConLai`, `nghiBuSapHetHan`.
 
@@ -159,10 +181,16 @@ Payload trả về đối tượng vừa ghi; `taoNgayLe` / `capNhatNgayLe` tr�
 | Mutation | Input chính | Quyền | Lỗi |
 |---|---|---|---|
 | `capPhepNam` | nam, nhanVienId? (null = toàn KS) | `PHEP.QUAN_LY` | – (trả số NV được cấp / bỏ qua) |
-| `dieuChinhSoDuNghi` | nhanVienId, loaiQuy, soLuong, namPhep?, ngayHieuLuc, ngayHetHan?, lyDo | `PHEP.QUAN_LY` | E7026, E7005, SO_DU_AM ⇒ E7002 / E7018 |
-| `nhapSoDuDauKy` | tệp .xlsx (Upload) | `PHEP.QUAN_LY` | E7024 (`chiTiet` = "dòng: lỗi") |
+| `dieuChinhSoDuNghi` | nhanVienId, loaiQuy, soLuong, namPhep?, ngayHieuLuc, ngayHetHan?, lyDo | `PHEP.QUAN_LY` | E7026, E7005, SO_DU_AM ⇒ E7002 / E7018, E7031 (năm phép đã chốt – v0.13) |
+| `nhapSoDuDauKy` | tệp .xlsx (Upload) | `PHEP.QUAN_LY` | E7024 (`chiTiet` = "dòng: lỗi"), E7031 |
+| `chotNamPhep` *(v0.13)* | nam, rowVersion | `PHEP.QUAN_LY` | E7029, E7032; trả `KyPhepNam` |
+| `chotTonPhep` *(v0.13)* | nam, rowVersion, kyLuongId | `PHEP.QUAN_LY` | E7029, E7005 (kỳ lương không mở); trả `KyPhepNam` + số NV / số ngày quy đổi |
+| `moLaiKyPhep` *(v0.13)* | nam, rowVersion, lyDo! | `PHEP.QUAN_LY` | E7026, E7029, E7030 |
+| `capNhatHanTonKyPhep` *(v0.13)* | nam, rowVersion, hanTon | `PHEP.QUAN_LY` | E7029, `DU_LIEU_KHONG_HOP_LE` (hạn ≤ 31/12/N) |
 
 ## 5. Mutation – đơn (4C, dùng chung cho phiếu OT)
+
+> **Ghi chú triển khai 4D (2026-12-25, người dùng chọn):** phiếu OT **không** dùng chung `duyetDon` / `tuChoiDon` / `huyDon` mà có mutation riêng `duyetPhieuOT`, `tuChoiPhieuOT`, `huyPhieuOT` (input `{ id, rowVersion, yKien | lyDo }`, payload `KetQuaPhieuOT { phieu, canhBao }`); `duyetNhieuDon` vẫn nhận cả phiếu OT. Chi tiết: [TIEN_DO §5d](TIEN_DO.md).
 
 | Mutation | Input chính | Quyền | Lỗi |
 |---|---|---|---|
@@ -240,5 +268,9 @@ Backend trả `ma` (chuỗi ổn định); FE ánh xạ sang mã thông báo tro
 | `NHAP_SO_DU_LOI` | E7024 | Tệp nhập có dòng lỗi (không nhập dòng nào) |
 | `NGAY_LE_DA_DUOC_DUNG` | E7025 | Xóa ngày lễ đã có đoạn OT / thuộc kỳ chốt |
 | `LY_DO_BAT_BUOC` | E7026 | Từ chối, hồi tố, hủy sau khi nghỉ, rút ngắn, mở khóa thiếu lý do |
+| `KY_PHEP_SAI_TRANG_THAI` | E7029 | *(v0.13)* Kỳ phép năm không ở trạng thái cho thao tác, chưa tới ngày (31/12, hạn tồn) |
+| `KY_LUONG_QUY_DOI_DA_KHOA` | E7030 | *(v0.13)* Mở lại chốt tồn khi kỳ lương nhận quy đổi đã khóa |
+| `KY_PHEP_DA_CHOT` | E7031 | *(v0.13)* Điều chỉnh / nhập số dư vào năm phép đã chốt năm |
+| `KY_DON_TU_THANG_12_CHUA_CHOT` | E7032 | *(v0.13)* Chốt năm khi kỳ đơn từ tháng 12 chưa chốt công |
 
-Cảnh báo (trả trong `canhBao` của xem trước / payload, không chặn): W7001 OT ≥ 80% trần · W7002 đơn hồi tố · W7003 khoảng OT của NV BO trùng giờ hành chính 08:00–17:00 T2–T6 · W7004 đơn thiếu giấy tờ khi chốt · W7005 phép tồn sắp hết hạn · W7006 nghỉ bù sắp hết hạn · W7007 đơn làm phát sinh / hủy biến động BHXH · W7008 ngày lễ theo luật trùng T7 / CN · W7009 đơn chờ GM duyệt đổi thời gian sẽ quay về chờ duyệt cấp 1.
+Cảnh báo (trả trong `canhBao` của xem trước / payload, không chặn): W7001 OT ≥ 80% trần · W7002 đơn hồi tố · W7003 khoảng OT của NV BO trùng giờ hành chính 08:00–17:00 T2–T6 · W7004 đơn thiếu giấy tờ khi chốt · W7005 phép tồn sắp hết hạn · W7006 nghỉ bù sắp hết hạn · W7007 đơn làm phát sinh / hủy biến động BHXH · W7008 ngày lễ theo luật trùng T7 / CN · W7009 đơn chờ GM duyệt đổi thời gian sẽ quay về chờ duyệt cấp 1. · W7010 *(v0.13, job → Dashboard HR)* phép tồn năm {nam} đã quá hạn nhưng chưa chốt tồn.

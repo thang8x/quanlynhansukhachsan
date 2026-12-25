@@ -29,7 +29,7 @@ Module 4 quản lý **đơn nghỉ, quỹ phép năm, tăng ca và nghỉ bù**:
 | Lát cắt | Nội dung | Đợt |
 |---|---|---|
 | 4.1 | Danh mục loại nghỉ, ngày lễ, định mức phép, tham số, quyền, lịch quy ước + ngày nghỉ tuần khai báo | 4A |
-| 4.2 | Sổ bút toán, job cấp phép / tích lũy / hủy phép tồn, điều chỉnh, nhập số dư đầu kỳ, số dư | 4B |
+| 4.2 | Sổ bút toán, job cấp phép / tích lũy, **kỳ phép năm** (chốt năm, chốt tồn ⇒ quy đổi tiền – v0.13), điều chỉnh, nhập số dư đầu kỳ, số dư | 4B |
 | 4.3 | Đơn nghỉ: tính ngày, gửi (kể cả đơn hộ), duyệt 1–2 cấp, hủy, tín hiệu tạm dừng BHXH | 4C |
 | 4.4 | Phiếu OT: phân đoạn, hệ số, trần, duyệt, xác nhận giờ, báo cáo | 4D |
 | 4.5 | Nghỉ bù: quy đổi, lễ trùng ngày nghỉ tuần, FIFO, hết hạn; nghỉ việc; chốt kỳ đơn từ; tổng hợp tháng | 4E |

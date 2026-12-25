@@ -1,0 +1,47 @@
+import type { MessageSchema } from '../vi'
+
+/** Request period closing & monthly summary – batch 4E (module-4/05 §3.8). */
+const kyDonTu: MessageSchema['kyDonTu'] = {
+  tieuDe: 'Period closing & summary',
+  moTa: 'Each month is one period. Close it once no requests or tickets are pending and every overtime ticket has confirmed hours; after closing, the month’s figures are kept for timesheets and payroll.',
+  ky: 'Period {thang}/{nam}',
+  kyTruoc: 'Previous period',
+  kySau: 'Next period',
+  khoang: '{tu} – {den}',
+  trangThai: { MO: 'Open', DA_CHOT_CONG: 'Closed', DA_KHOA: 'Payroll locked' },
+  daChotLuc: 'Closed at {luc}',
+  viecDo: {
+    tieuDe: 'Outstanding work in the period',
+    donCho: 'Pending requests / tickets',
+    phieuChuaXn: 'Overtime tickets without confirmed hours',
+    thieuGiayTo: 'Requests missing documents (does not block closing)',
+    xong: 'Nothing outstanding – the period can be closed.',
+  },
+  tamTinh: 'The period is open – figures are provisional and may change until it is closed.',
+  chot: 'Close period',
+  moKhoa: 'Reopen period',
+  xuatExcel: 'Export to Excel',
+  chotBiChan: 'Resolve all pending requests, tickets and unconfirmed hours to close the period.',
+  lyDoMoKhoa: 'Reason for reopening',
+  bang: {
+    tieuDe: 'Leave and overtime summary for {thang}/{nam}',
+    rong: 'No approved leave or confirmed overtime this month yet.',
+    nhanVien: 'Employee',
+    nhomNghi: 'Leave days',
+    nhomOT: 'Overtime hours',
+    ot: '{loai}',
+    otDem: '{loai} – night',
+    quyDoi: 'Hours × rate',
+    buQuyDoi: 'Lieu credited',
+    chenh: 'Rate difference',
+    hetHan: 'Lieu expired',
+    phepThanhToan: 'Leave paid out',
+    buThanhToan: 'Lieu paid out',
+    tonQuyDoi: 'Carry-over paid',
+    thieuGiayTo: 'Missing documents',
+    donViNgay: 'days',
+    donViGio: 'hours',
+    donVi: 'employees',
+  },
+}
+export default kyDonTu

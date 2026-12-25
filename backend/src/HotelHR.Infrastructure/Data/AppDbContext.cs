@@ -58,11 +58,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<LoaiNghiPhep> LoaiNghiPhep => Set<LoaiNghiPhep>();
     public DbSet<DonTu> DonTu => Set<DonTu>();
     public DbSet<DonNghiPhep> DonNghiPhep => Set<DonNghiPhep>();
+    public DbSet<DonNghiPhepNgay> DonNghiPhepNgay => Set<DonNghiPhepNgay>();
+    public DbSet<PhieuOTPhanDoan> PhieuOTPhanDoan => Set<PhieuOTPhanDoan>();
     public DbSet<PhieuOT> PhieuOT => Set<PhieuOT>();
     public DbSet<DonDoiCa> DonDoiCa => Set<DonDoiCa>();
     public DbSet<DonGiaiTrinhChamCong> DonGiaiTrinhChamCong => Set<DonGiaiTrinhChamCong>();
     public DbSet<LichSuDuyet> LichSuDuyet => Set<LichSuDuyet>();
     public DbSet<SoDuNghi> SoDuNghi => Set<SoDuNghi>();
+    public DbSet<KyPhepNam> KyPhepNam => Set<KyPhepNam>();
+    public DbSet<KyPhepNamNhanVien> KyPhepNamNhanVien => Set<KyPhepNamNhanVien>();
 
     // Lương (PRD §7)
     public DbSet<KyLuong> KyLuong => Set<KyLuong>();
@@ -126,6 +130,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             await tx.CommitAsync(c);
             return ketQua;
         }, ct);
+
+    public async Task KhoaUngDungAsync(string taiNguyen, CancellationToken ct = default)
+    {
+        if (!Database.IsSqlServer()) return;
+        if (Database.CurrentTransaction is null)
+            throw new InvalidOperationException("KhoaUngDungAsync phải chạy trong transaction (TrongTransactionAsync).");
+        await Database.ExecuteSqlInterpolatedAsync(
+            $"EXEC sp_getapplock @Resource = {taiNguyen}, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 15000", ct);
+    }
 
     public bool LaLoiTrungKhoa(DbUpdateException ex) => ex.InnerException switch
     {

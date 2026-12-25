@@ -1,7 +1,9 @@
 # PRD – Hệ thống Quản lý Nhân sự Khách sạn (Hotel HR)
 
-> Phiên bản: 0.12 (Tách **Module 4 – Nghỉ phép, Nghỉ bù & Tăng ca** thành module riêng, làm trước Ca & Chấm công; viết lại §6 theo phân tích 4C; đánh số lại mốc M4–M7 – §1.4, §6, §7.2, §9.2, §11.1 #27) · Ngày: 2026-12-23
-> Phiên bản trước: 0.11 (Hợp đồng đợt 3E/3F – job hết hạn, cảnh báo HĐ quá hạn / sắp hết hạn / thử việc, xuất Excel, biến động BHXH từ HĐ (`Giam` chỉ qua QĐ thôi việc), dữ liệu mẫu, mẫu .docx chuẩn, E2E Playwright trên DB riêng – §4.4, §7.5, §11.1 #26) · Ngày: 2026-12-23
+> Phiên bản: 0.14 (M5 – **Ca xoay vòng & Chấm công** chốt theo Q-M5-01..27: lịch HC cho BO, nguồn lịch theo NV × ngày, engine ngày công, giải trình, chốt bảng công hợp nhất chốt kỳ đơn từ – §5, §6.0, §9.2, §11.1 #29) · Ngày: 2026-12-25
+> Phiên bản trước: 0.13 (M4 – thêm **Kỳ phép năm**: HR chốt năm / chốt tồn, phép tồn còn lại quy đổi tiền thay vì hủy – §6.2, §6.6, §7.2, §9.2, §11.1 #5, #28) · Ngày: 2026-12-24
+> 0.12 (Tách **Module 4 – Nghỉ phép, Nghỉ bù & Tăng ca** thành module riêng, làm trước Ca & Chấm công; viết lại §6 theo phân tích 4C; đánh số lại mốc M4–M7 – §1.4, §6, §7.2, §9.2, §11.1 #27) · Ngày: 2026-12-23
+> 0.11: (Hợp đồng đợt 3E/3F – job hết hạn, cảnh báo HĐ quá hạn / sắp hết hạn / thử việc, xuất Excel, biến động BHXH từ HĐ (`Giam` chỉ qua QĐ thôi việc), dữ liệu mẫu, mẫu .docx chuẩn, E2E Playwright trên DB riêng – §4.4, §7.5, §11.1 #26) · Ngày: 2026-12-23
 > 0.10: (Hợp đồng đợt 3D – chốt các điểm lệch khi triển khai: lương trên QĐ theo quyền xem lương, phụ lục từ QĐ phải in trước khi ký, ngày chấm dứt trong thời hạn HĐ, phụ lục / lương trên chi tiết HĐ – §3.6, §4.3, §4.4, §4.7, §11.1 #25) · Ngày: 2026-12-23
 > 0.8: (Hợp đồng đợt 3C bản cơ bản: xác nhận ký **không cần bản scan** – tạm hoãn, kích hoạt tự động, ký trễ có cảnh báo – §4.2, §4.4, §4.5, §4.7) · Ngày: 2026-12-23
 > 0.7: Hợp đồng: lương thỏa thuận = lương cơ bản + lương hiệu quả, đề xuất tăng lương – §4.2, §4.8; chốt quy tắc lập HĐ – §4.1, §4.4 – 2026-12-23
@@ -516,13 +518,15 @@ Hệ thống cung cấp góc nhìn tổng hợp cho HR và Trưởng bộ phận
 
 ## 5. Phân hệ 3 – Ca làm việc xoay vòng & Chấm công
 
+> v0.14 (2026-12-25): triển khai ở mốc **M5** (ROADMAP). Bộ tài liệu chi tiết: [`docs/module-5/`](module-5/README.md). Các quy tắc bổ sung dưới đây theo đề xuất BA [`module-5/analyze/khai-quat-chuc-nang-m5.md`](module-5/analyze/khai-quat-chuc-nang-m5.md) §19, đã được người dùng chấp nhận. Mục ⚖️ chờ pháp chế xác nhận trước UAT.
+
 ### 5.1 Định nghĩa ca
 | Thuộc tính | Ví dụ |
 |---|---|
 | Mã/tên | `S` Sáng, `C` Chiều, `D` Đêm, `G` Gãy, `OFF` Nghỉ |
 | Đoạn giờ (1..n) | `06:00–14:00`; ca gãy: `06:00–10:00` + `17:00–21:00` |
 | Qua nửa đêm | `22:00–06:00` → ca thuộc **ngày bắt đầu** |
-| Giờ nghỉ giữa ca | 30–60 phút, có/không tính công |
+| Giờ nghỉ giữa ca | 30–60 phút, có/không tính công. Mặc định **tính công** (BLLĐ Đ.109); ca HC 60 phút nghỉ trưa không tính công ⚖️ (Q-M5-15) |
 | Số công quy đổi | 1.0 (ca 8h), 0.5 (ca 4h) |
 | Dung sai | Cho phép đi muộn/về sớm X phút không trừ |
 | Giờ đêm | Tự tính số giờ rơi vào 22:00–06:00 |
@@ -540,14 +544,18 @@ Hệ thống cung cấp góc nhìn tổng hợp cho HR và Trưởng bộ phận
 ### 5.4 Phân ca (Lịch làm việc)
 - **Sinh lịch tự động** theo mẫu xoay vòng cho khoảng ngày (thường 1 tháng) → TBP chỉnh tay → **Công bố** (nhân viên mới thấy).
 - Lịch có 3 trạng thái: `Nhap` → `DaCongBo` → `DaKhoa` (sau khi chốt công).
+- **Lịch hành chính cho nhóm BO**: hệ thống tự sinh ca `HC` cho T2–T6, `OFF` cho T7 / CN và ngày lễ / nghỉ bù lễ, **công bố luôn** (job ngày 20 cho tháng sau; HR sinh thủ công được). TBP sửa như lịch thường.
+- **Sửa sau công bố**: TBP sửa ngày ≥ hôm nay; ngày đã qua chỉ HR, bắt buộc lý do; ô đánh dấu "đã thay đổi sau công bố", ngày công tính lại.
 - **Ràng buộc kiểm tra khi phân/đổi ca** (lỗi chặn ⛔ hoặc cảnh báo ⚠️):
   - ⛔ Trùng ca / chồng giờ.
   - ⛔ Nghỉ < 12h giữa hai ca liên tiếp (vd. ca Đêm kết thúc 06:00 → không thể vào ca Chiều 14:00 cùng ngày).
-  - ⛔ Nhân viên đang nghỉ phép đã duyệt / HĐ chưa hiệu lực / chứng chỉ bắt buộc hết hạn.
-  - ⚠️ Không có 24h nghỉ liên tục trong tuần.
+  - ⛔ Nhân viên đang nghỉ phép cả ngày đã duyệt (nửa ngày ⇒ ⚠️) / ngoài thời gian làm việc / không có HĐ hiệu lực / ca của bộ phận khác / kỳ đã chốt.
+  - ⚠️ Chứng chỉ của NV hết hạn (chưa có danh mục chứng chỉ bắt buộc theo chức danh – Q-M5-14).
+  - ⚠️ Không có 24h nghỉ liên tục trong tuần, hoặc < 4 ngày nghỉ / tháng.
   - ⚠️ Vượt giờ OT tháng/năm dự kiến.
   - ⚠️ Thiếu định biên.
-- **Đổi ca / nhận ca**: NV A đề nghị đổi với NV B (hoặc nhả ca cho người nhận) → B đồng ý → TBP duyệt → lịch cập nhật, ghi lịch sử.
+  - Lịch sinh theo mẫu vẫn lưu nháp khi có ⛔; **công bố bị chặn** khi còn ⛔, có ⚠️ thì phải xác nhận.
+- **Đổi ca / nhường ca**: NV A đề nghị đổi với NV B **cùng bộ phận** (hoặc nhường ca cho B khi B không có ca ngày đó; không nhả ca trống) → B đồng ý → TBP duyệt (kiểm lại ràng buộc) → lịch cập nhật, ghi lịch sử.
 - **Điều động tạm thời**: NV bộ phận khác làm hộ (vd. Buồng phòng hỗ trợ Banquet) – công vẫn tính cho NV, chi phí có thể phân bổ bộ phận nhận.
 
 ### 5.5 Chấm công
@@ -562,20 +570,27 @@ Hệ thống cung cấp góc nhìn tổng hợp cho HR và Trưởng bộ phận
      | GioRa | time `HH:mm` (nhỏ hơn GioVao ⇒ hiểu là ngày hôm sau) | | `14:05` |
      | GhiChu | text | | |
 
-     - Validate từng dòng, **báo cáo dòng lỗi** (sai mã NV, sai định dạng, trùng dòng, ngày thuộc kỳ đã chốt) – các dòng hợp lệ vẫn được nhập, có thể import lại (ghi đè theo `MaNhanVien + Ngay`).
+     - Validate từng dòng, **báo cáo dòng lỗi** (sai mã NV, sai định dạng, trùng dòng, ngày thuộc kỳ đã chốt, ngoài thời gian làm việc, ngày tương lai) – các dòng hợp lệ vẫn được nhập, có thể import lại (ghi đè log import theo `MaNhanVien + Ngay`; log nhập tay / giải trình giữ nguyên). Tối đa 10.000 dòng / tệp.
      - Mỗi lần import lưu lịch sử (người import, thời điểm, tên file, số dòng OK/lỗi).
   2. Nhập tay bởi TBP/HR (bắt buộc lý do, lưu audit).
 - Thiết kế bảng `LogChamCong` ở dạng chung (mã NV, thời điểm, nguồn) để sau này thêm nguồn máy chấm công mà không đổi engine.
-- **Ghép log vào ca**: log đầu tiên trong cửa sổ [giờ vào − 2h, giờ vào + 4h] = check-in; log cuối trong cửa sổ quanh giờ ra = check-out; xử lý đúng ca qua đêm.
+- **Ghép log vào ca**: log đầu tiên trong cửa sổ [giờ vào − 2h, giờ vào + 4h] = check-in; log cuối trong cửa sổ [giờ ra − 4h, giờ ra + 6h] = check-out (cửa sổ là tham số); xử lý đúng ca qua đêm. Ca gãy chỉ xét đầu đoạn 1 và cuối đoạn cuối (Q-M5-19). Đơn nghỉ nửa ngày dời mốc vào / ra nửa thời lượng ca.
 - Kết quả mỗi ngày công: giờ vào/ra thực tế, **phút đi muộn, phút về sớm, giờ làm thực tế, giờ đêm, giờ OT phát sinh**, trạng thái:
   `DuCong` · `DiMuon` · `VeSom` · `ThieuCham` (quên chấm) · `VangKhongPhep` · `NghiPhep` · `NghiBu` · `NghiLe`.
-- **Giải trình quên chấm công**: NV gửi đơn → TBP duyệt → cập nhật giờ.
-- OT **chỉ được tính** khi có đơn/phiếu OT đã duyệt (giờ dư ngoài ca không có đơn chỉ hiển thị, không trả).
+  - Thứ tự: ngày lễ (không có ca làm) ⇒ `NghiLe`; đơn nghỉ đã duyệt ⇒ `NghiPhep` / `NghiBu`; không log ⇒ `VangKhongPhep`; một log ⇒ `ThieuCham`; còn lại theo muộn / sớm.
+  - **Đi muộn / về sớm không giảm số công** (Q-M5-05, BLLĐ Đ.127); muộn trong dung sai = 0, vượt dung sai tính toàn bộ số phút (tham số).
+  - **Làm ca ngày lễ** (xoay ca): 1 công lễ + giờ OT lễ theo phiếu M4, công làm = 0 ⚖️ (Q-M5-26). Hệ thống **không tự sinh phiếu OT**, chỉ cảnh báo và có nút lập phiếu điền sẵn (Q-M5-08).
+  - Ngày công tính lại tự động khi log / lịch / đơn / phiếu / ngày lễ thay đổi và bằng job đêm (7 ngày gần nhất); kỳ đã chốt không tính lại. Không sửa trực tiếp kết quả ngày công – chỉ sửa qua nhập tay log hoặc giải trình.
+- **Giải trình chấm công** (`ThieuCham`, `DiMuon`, `VeSom`, `VangKhongPhep`, trong 3 ngày – tham số): NV gửi đơn → TBP duyệt → ghi log nguồn giải trình, tính lại ngày công.
+- OT **chỉ được tính** khi có đơn/phiếu OT đã duyệt (giờ dư ngoài ca không có đơn chỉ hiển thị, không trả). Khi TBP xác nhận giờ OT, hệ thống gợi ý giờ theo giờ quét; giờ xác nhận lệch giờ quét ⇒ cảnh báo, bắt buộc ghi chú.
 
 ### 5.6 Bảng công tháng & chốt công
 1. Hệ thống tổng hợp bảng công theo kỳ.
 2. TBP **xác nhận** bảng công bộ phận (hạn: ngày 2 tháng sau – cấu hình).
 3. HR **chốt công** toàn khách sạn → khóa lịch, khóa chấm công, đơn từ của kỳ. Mở khóa chỉ Admin/HR, bắt buộc lý do.
+- Dữ liệu của bộ phận thay đổi sau khi TBP xác nhận ⇒ xác nhận tự hủy, TBP xác nhận lại.
+- **Chốt bảng công hợp nhất với chốt kỳ đơn từ M4** (một thao tác, cờ `KyLuong.DaChotCong`). Điều kiện: không còn đơn nghỉ / phiếu OT / đổi ca / giải trình chờ; mọi bộ phận đã xác nhận – **quá hạn** thì HR chốt thay được với lý do bắt buộc; còn cảnh báo (thiếu lịch, thiếu chấm, làm lễ chưa phiếu) thì phải xác nhận.
+- Mở khóa: kỳ về trạng thái mở, bảng công về nháp, **xóa xác nhận bộ phận**, lịch mở khóa.
 - Bảng công gồm: công chuẩn, công thực tế, công nghỉ phép, nghỉ bù, nghỉ lễ, nghỉ không lương, vắng không phép, tổng phút muộn/sớm, giờ đêm, giờ OT theo từng loại (150/200/300, đêm).
 
 ---
@@ -588,7 +603,7 @@ Hệ thống cung cấp góc nhìn tổng hợp cho HR và Trưởng bộ phận
 - **Ngày làm việc của NV** lấy qua một nguồn lịch chung:
   - Giai đoạn M4 dùng **lịch quy ước**: BO = T2–T6; Xoay ca = mọi ngày trừ Chủ nhật. Cả hai trừ ngày trong danh mục `NgayLe`.
   - TBP / HR **khai báo ngày nghỉ tuần** thực tế của NV xoay ca (thay cho CN). Ngày khai báo dùng chung cho đơn nghỉ, phiếu OT và nghỉ bù lễ trùng ngày nghỉ tuần.
-  - Khi M5 có lịch phân ca đã công bố, nguồn chuyển sang `LichLamViec`, quy tắc nghiệp vụ không đổi.
+  - Khi M5 có lịch phân ca đã công bố, nguồn chuyển sang `LichLamViec`, quy tắc nghiệp vụ không đổi. v0.14: chuyển **theo từng NV × ngày** – có lịch đã công bố thì dùng lịch (ca nghỉ ⇒ nghỉ tuần, ngày lễ luôn là lễ), không có thì dùng lịch quy ước; đơn / phiếu đã lưu giữ ảnh chụp, không tính lại (Q-M5-01).
 - **Danh mục ngày lễ** (`NgayLe`) do M4 quản lý, HR nhập hằng năm, có loại *theo luật* / *nghỉ bù lễ* (ngày BO nghỉ thay khi lễ trùng T7, CN) / *công ty*. Mọi loại là ngày nghỉ hưởng lương (OT hệ số lễ).
 - **Giờ OT được công nhận**:
   - M4: TBP xác nhận giờ thực tế trên phiếu, không vượt khoảng đã duyệt.
@@ -623,7 +638,13 @@ Hệ thống cung cấp góc nhìn tổng hợp cho HR và Trưởng bộ phận
   - NV năm đầu: job **ngày 01 hằng tháng** cấp phần của tháng trước nếu tháng đó đủ điều kiện (ngày làm việc + nghỉ hưởng lương ≥ ½ ngày làm việc của tháng). Cuối năm làm tròn tổng theo NĐ 145 Đ.66 (≥ 0,5 làm tròn lên).
 - **Không ứng phép**: số dư khả dụng không được âm.
 - **Phép tồn năm trước dùng đến hết 31/03 năm sau** (xét theo **ngày nghỉ**); trừ phép tồn trước, phép năm hiện tại sau. Một đơn có thể trừ hai năm phép.
-- Ngày **01/04**: job hủy toàn bộ phép tồn còn lại, **không quy đổi tiền** (§11.1 #5). Thỏa thuận nghỉ gộp (BLLĐ Đ.113.4) chỉ áp dụng như ngoại lệ do HR gia hạn từng NV ⚖️.
+- **Kỳ phép năm** (v0.13, §11.1 #5, #28): mỗi năm phép một kỳ (`KyPhepNam`), trạng thái Mở → Đã chốt năm → Đã chốt tồn.
+  - Job 01/01 vẫn tự cấp phép năm mới; phép năm trước còn lại tự thành phép tồn.
+  - **Chốt năm** (HR, sau khi kỳ đơn từ tháng 12 đã chốt công): xem trước rồi ghi ảnh chụp định mức / đã cấp / đã dùng / tồn chuyển theo NV; khóa điều chỉnh tay năm phép đó.
+  - **Chốt tồn** (HR, sau hạn tồn): phép tồn còn lại được **quy đổi tiền** vào kỳ lương HR chọn. Job không tự hủy, chỉ nhắc HR khi quá hạn chưa chốt. Phép tồn quá hạn không được dùng cho đơn trong lúc chờ chốt.
+  - Hoàn đơn vào phép tồn đã chốt ⇒ quy đổi bổ sung vào kỳ lương đang mở. Mở lại chốt tồn khi kỳ lương nhận chưa khóa, có lý do.
+  - Đơn giá quy đổi, thuế TNCN / BHXH của khoản này ⚖️ chờ pháp chế / kế toán (Q-KP-01, Q-KP-02).
+- Thỏa thuận nghỉ gộp (BLLĐ Đ.113.4) chỉ áp dụng như ngoại lệ do HR gia hạn từng NV ⚖️.
 - **Nghỉ việc**:
   - Tính lại định mức theo tỷ lệ tháng đến ngày nghỉ; phép chưa nghỉ (gồm tồn còn hạn) được thanh toán vào lương cuối.
   - Đã nghỉ vượt định mức tỷ lệ thì **không trừ lương** ⚖️.
@@ -701,7 +722,7 @@ stateDiagram-v2
 - Sổ cái `SoDuNghi` dạng **bút toán** (cộng / trừ, nguồn, năm phép, ngày hiệu lực, hạn) – kiểm toán được.
 - NV xem: phép năm định mức / đã dùng / chờ duyệt / còn lại, tách **phép tồn** (hạn 31/03); nghỉ bù còn lại theo từng hạn, giờ sắp hết hạn ≤ 30 ngày.
 - TBP xem số dư NV bộ phận, HR toàn KS; điều chỉnh số dư thủ công cần quyền `PHEP.QUAN_LY` và lý do.
-- **Tổng hợp tháng** (nghỉ theo loại, giờ OT theo loại × đêm, nghỉ bù quy đổi / hết hạn): xem và xuất Excel sau khi chốt kỳ. Đây là đầu vào thủ công cho Kế toán đến khi có M6.
+- **Tổng hợp tháng** (nghỉ theo loại, giờ OT theo loại × đêm, nghỉ bù quy đổi / hết hạn, ngày phép tồn quy đổi tiền): xem và xuất Excel sau khi chốt kỳ. Đây là đầu vào thủ công cho Kế toán đến khi có M6.
 
 ## 7. Phân hệ 5 – Tính lương, Bảo hiểm & Thuế
 
@@ -745,7 +766,7 @@ ServiceCharge = (QuySVC_thang / TongDiem) × DiemCaNhan      — CHỈ nhân vi�
                 TongDiem   = Σ DiemCaNhan của mọi NV đủ điều kiện
 TienPhepThanhToan = DonGiaNgay × phép năm chưa nghỉ khi NGHỈ VIỆC
                   + tiền OT của giờ nghỉ bù hết hạn / còn lại khi NGHỈ VIỆC
-                    (phép tồn hết hạn 31/03 bị hủy, KHÔNG thanh toán)
+                    + DonGiaNgay × ngày phép tồn quy đổi khi HR CHỐT TỒN kỳ phép năm (v0.13, §6.2; đơn giá ⚖️ Q-KP-01)
 
 TongThuNhap   = LuongThoiGian + TienOT + PhuCapDem + PhuCap + PhuCapAnUong + ServiceCharge + Thuong + TruyLinh + TienPhepThanhToan
 
@@ -948,9 +969,9 @@ erDiagram
 | Nhân viên | `danhSachNhanVien`, `chiTietNhanVien`, `hoSoCuaToi`, `chungChiSapHetHan` | `taoNhanVien`, `capNhatNhanVien`, `dieuChuyenNhanVien`, `choNghiViec`, `themNguoiPhuThuoc` |
 | Tuyển dụng | `danhSachPhieuNhuCauTuyenDung`, `chiTietPhieuNhuCauTuyenDung`, `danhSachHoSoTuyenDung` (lọc theo phiếu/trạng thái), `chiTietHoSoTuyenDung`, `kiemTraTrungUngVien(soCCCD, soDienThoai, email)`, `baoCaoTuyenDung` | `taoPhieuNhuCauTuyenDung`, `capNhatPhieuNhuCauTuyenDung`, `guiPhieuNhuCauTuyenDung`, `thamDinhPhieuNhuCauTuyenDung`, `duyetPhieuNhuCauTuyenDung`, `tuChoiPhieuNhuCauTuyenDung`, `dongPhieuNhuCauTuyenDung`, `taoHoSoTuyenDung`, `capNhatHoSoTuyenDung`, `chuyenTrangThaiHoSoTuyenDung`, `datLichPhongVan`, `ghiKetQuaPhongVan`, `taoDeNghiTuyenDung`, `duyetDeNghiTuyenDung`, `ghiNhanPhanHoiDeNghi`, `tiepNhanUngVien`, `huyTiepNhanUngVien` |
 | Hợp đồng | `danhSachHopDong`, `hopDongSapHetHan`, `luongApDungTheoNgay` | `taoHopDongLaoDong`, `kichHoatHopDong`, `taoPhuLucHopDong`, `chamDutHopDong` |
-| Ca & lịch | `danhSachCa`, `danhSachMauXoayVong`, `lichLamViecBoPhan(boPhanId, tuNgay, denNgay)`, `lichCuaToi`, `kiemTraDinhBien` | `taoCa`, `taoMauXoayVong`, `ganKipNhanVien`, `sinhLichTheoMau`, `phanCaNhanVien`, `congBoLich`, `deNghiDoiCa`, `duyetDoiCa` |
-| Chấm công | `bangChamCongNgay`, `bangCongThang`, `congCuaToi` | `importLogChamCong`, `nhapChamCongThuCong`, `xacNhanBangCongBoPhan`, `chotBangCong`, `moKhoaBangCong` |
-| Nghỉ & OT (M4, v0.12 – chi tiết [`module-4/04-thiet-ke-api.md`](module-4/04-thiet-ke-api.md)) | `danhSachLoaiNghi`, `danhSachNgayLe`, `tinhSoNgayNghi`, `lichNghiPhep`, `soDuNghiCuaToi`, `soDuNghiNhanVien`, `danhSachSoDuNghi`, `soButToanNghi`, `danhSachDonNghi`, `chiTietDonNghi`, `donCuaToi`, `donChoDuyet`, `xemTruocPhieuOT`, `danhSachPhieuOT`, `chiTietPhieuOT`, `tongHopGioOT`, `tongHopNghiVaOTThang`, `trangThaiKyDonTu` | `taoLoaiNghi`, `capNhatLoaiNghi`, `ngungLoaiNghi`, `taoNgayLe`, `capNhatNgayLe`, `xoaNgayLe`, `capNhatDinhMucPhep`, `capPhepNam`, `dieuChinhSoDuNghi`, `nhapSoDuDauKy`, `guiDonNghiPhep`, `duyetDon`, `tuChoiDon`, `huyDon`, `doiThoiGianDonNghi`, `taoPhieuOT`, `xacNhanGioOT`, `quyDoiOTSangNghiBu`, `chotKyDonTu`, `moKhoaKyDonTu` |
+| Ca & lịch (M5, v0.14 – chi tiết [`module-5/04-thiet-ke-api.md`](module-5/04-thiet-ke-api.md)) | `danhSachCa`, `chiTietCa`, `danhSachMauXoayVong`, `chiTietMauXoayVong`, `danhSachKip`, `danhSachDinhBien`, `lichLamViecBoPhan(boPhanId, tuNgay, denNgay)`, `xemTruocSinhLich`, `kiemTraRangBuocLich`, `kiemTraDinhBien`, `lichCuaToi`, `chiTietDonDoiCa`, `doiCaChoToiDongY` | `taoCa`, `capNhatCa`, `ngungCa`, `taoMauXoayVong`, `capNhatMauXoayVong`, `taoKip`, `capNhatKip`, `ganKipNhanVien`, `luuDinhBien`, `sinhLichTheoMau`, `sinhLichHanhChinh`, `phanCaNhanVien`, `congBoLich`, `deNghiDoiCa`, `dongYDoiCa`, `tuChoiNhanCa`, `duyetDoiCa`, `tuChoiDoiCa`, `huyDoiCa` |
+| Chấm công (M5) | `tepMauImportChamCong`, `danhSachLichSuImport`, `chiTietLichSuImport`, `bangChamCongNgay`, `chiTietNgayCong`, `congCuaToi`, `chiTietDonGiaiTrinh`, `goiYGioOT`, `bangCongThang`, `trangThaiBangCong`, `xuatBangCongThang` | `importLogChamCong`, `nhapChamCongThuCong`, `tinhLaiNgayCong`, `guiGiaiTrinhChamCong`, `duyetGiaiTrinh`, `tuChoiGiaiTrinh`, `huyGiaiTrinh`, `tongHopBangCong`, `xacNhanBangCongBoPhan`, `chotBangCong`, `moKhoaBangCong` |
+| Nghỉ & OT (M4, v0.12 – chi tiết [`module-4/04-thiet-ke-api.md`](module-4/04-thiet-ke-api.md)) | `danhSachLoaiNghi`, `danhSachNgayLe`, `tinhSoNgayNghi`, `lichNghiPhep`, `soDuNghiCuaToi`, `soDuNghiNhanVien`, `danhSachSoDuNghi`, `soButToanNghi`, `danhSachDonNghi`, `chiTietDonNghi`, `donCuaToi`, `donChoDuyet`, `xemTruocPhieuOT`, `danhSachPhieuOT`, `chiTietPhieuOT`, `tongHopGioOT`, `tongHopNghiVaOTThang`, `trangThaiKyDonTu`, `danhSachKyPhepNam`, `xemTruocChotKyPhep` | `taoLoaiNghi`, `capNhatLoaiNghi`, `ngungLoaiNghi`, `taoNgayLe`, `capNhatNgayLe`, `xoaNgayLe`, `capNhatDinhMucPhep`, `capPhepNam`, `dieuChinhSoDuNghi`, `chotNamPhep`, `chotTonPhep`, `moLaiKyPhep`, `capNhatHanTonKyPhep`, `nhapSoDuDauKy`, `guiDonNghiPhep`, `duyetDon`, `tuChoiDon`, `huyDon`, `doiThoiGianDonNghi`, `taoPhieuOT`, `xacNhanGioOT`, `quyDoiOTSangNghiBu`, `chotKyDonTu`, `moKhoaKyDonTu` |
 | Lương | `danhSachKyLuong`, `bangLuong(kyLuongId)`, `phieuLuongCuaToi`, `baoCaoQuyLuong` | `taoKyLuong`, `nhapBienDongLuong`, `tinhLuongThang`, `duyetBangLuong`, `khoaBangLuong`, `xuatFileChiTra` |
 | Cấu hình | `thamSoHeThong`, `bieuThueTNCN` | `capNhatThamSo`, `capNhatBieuThue` |
 | Tài khoản & phân quyền | `danhSachTaiKhoan`, `danhSachVaiTro`, `danhSachQuyen`, `maTranQuyen(vaiTroId)`, `nhatKyDangNhap` | `taoTaiKhoan`, `capNhatTaiKhoan`, `khoaTaiKhoan`, `moKhoaTaiKhoan`, `datLaiMatKhau`, `doiMatKhau`, `ganVaiTro`, `taoVaiTro`, `capNhatVaiTro`, `capNhatQuyenVaiTro` |
@@ -984,7 +1005,7 @@ erDiagram
 | 2 | Thuế TNCN & giảm trừ | Theo luật hiện hành: biểu 5 bậc, giảm trừ 15,5tr / 6,2tr | §1.4, §7.2 |
 | 3 | Trần OT | Theo luật hiện hành: 40h/tháng, 200h/năm | §1.4, §6.4 |
 | 4 | Service charge | Chỉ nhân viên **Xoay ca** thuộc **FO, F&B, An ninh, HK** | §3.1, §7.2 |
-| 5 | Phép tồn | Dùng đến hết **31/03 năm sau**, hết hạn **tự hủy, không quy đổi tiền** | §6.2 |
+| 5 | Phép tồn | Dùng đến hết **31/03 năm sau**; ~~hết hạn tự hủy, không quy đổi tiền~~ ⇒ (v0.13, 2026-12-24) phần còn lại **quy đổi tiền** khi HR chốt tồn kỳ phép năm (#28) | §6.2 |
 | 6 | Nguồn chấm công | Phase này: **import file Excel** theo mẫu chuẩn | §5.5 |
 | 7 | Phụ cấp ăn uống | Trả bằng tiền, **tính vào lương** | §7.2 |
 | 8 | Kỳ lương | **01 → ngày cuối tháng dương lịch** | §1.3, §7.1 |
@@ -1007,6 +1028,8 @@ erDiagram
 | 25 | Hợp đồng – điểm lệch khi triển khai 3D (2026-12-23) | Người dùng đồng ý: tỷ lệ phụ cấp ≥ 0 (0 = bỏ); phụ lục từ QĐ phải in trước khi ký; ngày chấm dứt thủ công trong thời hạn HĐ; số HĐ nháp khi tiếp nhận không tự thử lại; HĐ có hành động / thông tin chấm dứt; danh sách mẫu gồm mọi loại; mã Q6019, Q6020; lương trên QĐ theo quyền xem lương (thiếu quyền: không nhập, sửa giữ nguyên); phụ lục + dòng thời gian lương trên chi tiết HĐ | §3.6, §4.3, §4.4, §4.7 |
 | 26 | Hợp đồng – đợt 3E / 3F (2026-12-23) | Duyệt Q-3E-01…17, Q-3F-01…09: job chỉ chuyển HĐ hết hạn (không đổi NV, không sinh BH); cảnh báo quá hạn / sắp hết hạn / thử việc theo §4.4; bỏ view `vw_HopDongSapHetHan` và query `hopDongSapHetHan` – dùng danh sách HĐ có sẵn + query xuất Excel `xuatDanhSachHopDong` (không cột lương); biến động BHXH từ HĐ theo §7.5a (`Giam` do nghỉ việc chỉ qua QĐ thôi việc; HĐ kế tiếp không thuộc diện ⇒ giảm, tăng lại khi từng giảm tại đơn vị, 2 dòng khi đổi cả lương BH lẫn chức danh); dữ liệu mẫu (8+1 NV, tiền tố `DEMO`, ngày tương đối) chỉ bật ở Development / E2E bằng cờ `Seed:DuLieuMau`; 4 mẫu .docx chuẩn do Claude soạn nháp từ mẫu khởi đầu, HR / pháp chế duyệt ở UAT, chỉ nạp khi loại chưa có mẫu hoạt động; E2E Playwright (`/test`, Chromium) trên DB riêng `HotelHR_E2E`, thêm E2E-39 | §4.4, §7.5, M3 |
 | 27 | Nghỉ phép, nghỉ bù & tăng ca – Module 4 (2026-12-23) | Tách thành **Module 4** riêng (ROADMAP đánh số lại: M4 Nghỉ & OT, M5 Ca & Chấm công, M6 Lương, M7 BH & Thuế). M4 **tự đủ**: tự quản lý ngày lễ, lịch quy ước theo nhóm lao động, giờ OT do TBP xác nhận, chốt kỳ đơn từ; giao diện nguồn lịch / chấm công để M5 cắm sau. Chấp nhận các phương án đề xuất BA của Q-4C-01…22 làm căn cứ thiết kế; các mục mức High (⚖️) chờ pháp chế xác nhận trước UAT. Chi tiết [`module-4/analyze/khai-quat-chuc-nang-dot-4c.md`](module-4/analyze/khai-quat-chuc-nang-dot-4c.md) | §1.4, §6, §7.2, §9.2 |
+| 28 | Kỳ phép năm – Module 4 (2026-12-24) | Thêm bảng master `KyPhepNam` + ảnh chụp theo NV; sổ cái `SoDuNghi` vẫn là nguồn sự thật. Job vẫn cấp phép 01/01; HR chốt năm (ảnh chụp, khóa điều chỉnh) rồi chốt tồn (phép tồn còn lại quy đổi tiền vào kỳ lương – thay #5); job chỉ nhắc khi quá hạn chưa chốt; nghỉ bù giữ hạn 3 tháng cuốn chiếu, kỳ năm chỉ tổng hợp. Chi tiết [`module-4/analyze/ky-phep-nam.md`](module-4/analyze/ky-phep-nam.md) | §6.2, §6.6, §7.2, §9.2 |
+| 29 | Ca xoay vòng & Chấm công – Module 5 (2026-12-25) | Chấp nhận đề xuất BA của Q-M5-01..27 và quyết định D-M5-01..13: dùng lại bảng M5 có sẵn (migration add-only), không thêm quyền; nguồn lịch cho M4 theo NV × ngày (đơn đã lưu giữ ảnh chụp); lịch HC tự sinh + công bố cho BO; engine ghép log (cửa sổ tham số, muộn / sớm không giảm công); tính lại ngày công theo sự kiện + job đêm, không sửa trực tiếp kết quả; OT vẫn qua phiếu M4, M5 chỉ gợi ý / cảnh báo theo giờ quét; đổi ca chỉ cùng bộ phận, không nhả ca trống; một thao tác chốt bảng công = chốt kỳ đơn từ (`chotKyDonTu` giữ chữ ký); không có `taoKyLuong` riêng (kỳ tạo khi cần). ⚖️ Q-M5-15 (nghỉ giữa ca), Q-M5-26 (làm ca ngày lễ) chờ pháp chế trước UAT. Chi tiết [`module-5/analyze/khai-quat-chuc-nang-m5.md`](module-5/analyze/khai-quat-chuc-nang-m5.md) | §5, §6.0, §9.2 |
 
 ### 11.2 Còn mở (mục 1–8: trả lời trước M4–M7; mục 9–13: đã tạm áp dụng phương án mặc định để thiết kế M2, chờ HR xác nhận trước nghiệm thu M2.11)
 1. Bếp có thuộc "F&B" trong quy tắc service charge không? (Seed hiện tại: Bếp **không** hưởng SVC.)

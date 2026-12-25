@@ -158,8 +158,8 @@ flowchart LR
 ```
 
 - **BR-CN-01**: Không cần bút toán "chuyển". Phép tồn = số dư của `NamPhep = N-1`, `NgayHetHan = 31/03/N` (*Đã xác minh*: `SoDuNghi.NamPhep`, `NgayHetHan`). Cách này giữ sổ cái minh bạch.
-- **BR-CN-02**: Job 01/04 ghi `HuyPhepTon = −(số dư còn lại của NamPhep N-1)` cho từng NV (PRD §11.1 #5). Job chạy lặp được (idempotent): chỉ hủy khi số dư > 0 và chưa có bút toán hủy cùng năm.
-- **BR-CN-03**: Đơn **đã duyệt hoặc đang chờ** có ngày nghỉ ≤ 31/03 trừ vào tồn thì được giữ nguyên. Nếu đơn bị hủy sau 31/03, phần hoàn lại là phép tồn đã hết hạn ⇒ hoàn rồi hủy ngay (bút toán `HoanLai` + `HuyPhepTon`), không làm sống lại phép tồn.
+- **BR-CN-02**: Job 01/04 ghi `HuyPhepTon = −(số dư còn lại của NamPhep N-1)` cho từng NV (PRD §11.1 #5). Job chạy lặp được (idempotent): chỉ hủy khi số dư > 0 và chưa có bút toán hủy cùng năm. *(v0.13, 2026-12-24: **thay thế** – không tự hủy, phép tồn còn lại quy đổi tiền khi HR chốt tồn; xem [ky-phep-nam.md](ky-phep-nam.md))*
+- **BR-CN-03**: Đơn **đã duyệt hoặc đang chờ** có ngày nghỉ ≤ 31/03 trừ vào tồn thì được giữ nguyên. Nếu đơn bị hủy sau 31/03, phần hoàn lại là phép tồn đã hết hạn ⇒ hoàn rồi hủy ngay (bút toán `HoanLai` + `HuyPhepTon`), không làm sống lại phép tồn. *(v0.13: **thay thế** – xem [ky-phep-nam.md](ky-phep-nam.md) §4.2)*
 - **BR-CN-04**: Đơn vắt qua năm (VD 29/12/N → 05/01/N+1): ngày thuộc năm N trừ quỹ N; ngày thuộc tháng 01/N+1 trừ quỹ N (sẽ thành tồn, còn hạn) trước, sau đó trừ quỹ N+1. Nếu quỹ N+1 **chưa được cấp** lúc gửi, chỉ chấp nhận khi quỹ N đủ, ngược lại báo NV tách đơn (*Đề xuất*, Q-4C-07).
 - **BR-CN-05**: Chính sách thỏa thuận **nghỉ gộp tối đa 3 năm** (Đ.113.4) xung đột với hủy 31/03. Nếu được duyệt ngoại lệ thì gia hạn `NgayHetHan` theo NV bằng bút toán điều chỉnh (Q-4C-05).
 - **BR-CN-06 (nghỉ việc)**: Khi QĐ thôi việc được áp dụng (M2/M3 đã có):

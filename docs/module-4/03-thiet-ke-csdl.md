@@ -1,6 +1,6 @@
 # 03 – Thiết kế CSDL – Module 4
 
-> Căn cứ: [01](01-dac-ta-yeu-cau.md), [02](02-thiet-ke-nghiep-vu.md) · Hiện trạng: entity `Domain/Entities/{DonTu,CaLich,Luong}` (migration `ThemMoHinhDuLieuCotLoi`), cấu hình `Infrastructure/Data/Configurations/DonTuConfiguration.cs` · Trạng thái: **chờ duyệt** – chưa tạo migration
+> Căn cứ: [01](01-dac-ta-yeu-cau.md), [02](02-thiet-ke-nghiep-vu.md) · v0.13 (2026-12-24): thêm §3.9–3.10 kỳ phép năm · Hiện trạng: entity `Domain/Entities/{DonTu,CaLich,Luong}` (migration `ThemMoHinhDuLieuCotLoi`), cấu hình `Infrastructure/Data/Configurations/DonTuConfiguration.cs` · Trạng thái: **chờ duyệt** – chưa tạo migration
 > Ký hiệu: **(mới)** bảng / cột thêm; *(giữ)* đã có, không đổi.
 
 ## 1. Sơ đồ quan hệ (phần M4)
@@ -20,6 +20,9 @@ erDiagram
     NhanVien ||--o{ NgayNghiTuanKhaiBao : "khai bao"
     ChucDanh ||--o{ NhanVien : co
     DonTu |o--o{ BienDongBaoHiem : "tam dung / tang lai"
+    KyPhepNam ||--o{ KyPhepNamNhanVien : "anh chup"
+    NhanVien ||--o{ KyPhepNamNhanVien : co
+    KyLuong |o--o{ KyPhepNam : "nhan quy doi"
 ```
 
 ## 2. Enum
@@ -33,7 +36,8 @@ erDiagram
 | `BuoiNghi` **(mới)** | CaNgay 1, Sang 2, Chieu 3 | |
 | `LoaiNgayLe` **(mới)** | TheoLuat 1, NghiBuLe 2, CongTy 3 | |
 | `LoaiOT` *(giữ)* | NgayThuong 1, NgayNghiTuan 2, NgayLe 3 | Dùng cho loại ngày của đoạn |
-| `LoaiButToanNghi` *(giữ)* | CapPhep 1 … DieuChinh 10 | Không thêm giá trị |
+| `LoaiButToanNghi` *(giữ, thêm giá trị v0.13)* | CapPhep 1 … DieuChinh 10 + `QuyDoiTienPhepTon = 11` **(mới)** | `HuyPhepTon = 6` giữ cho dữ liệu cũ / ngoại lệ; job không còn ghi |
+| `TrangThaiKyPhep` **(mới – v0.13)** | Mo 1, DaChotNam 2, DaChotTon 3 | |
 | `TrangThaiDon` *(giữ)* | ChoDuyet, TBPDaDuyet, ChoGMDuyet, DaDuyet, TuChoi, DaHuy | `TBPDaDuyet` không dùng ở M4 (02 §4.1) |
 | `HanhDongDuyet` *(giữ, thêm giá trị)* | Gui 1, Duyet 2, TuChoi 3, Huy 4 + `DoiThoiGian = 5`, `RutNgan = 6` **(mới)** | Lưu dạng số, không đổi schema |
 | `LoaiTaiLieu` *(giữ, thêm giá trị)* | + `GiayToNghi = 9` **(mới)** | Giấy ốm, ĐKKH, khai sinh |
@@ -166,12 +170,36 @@ Index **(mới)**: UQ `(NhanVienId, MaNguon)` WHERE `MaNguon IS NOT NULL AND DaX
 | `ChucDanh` | SoNgayPhepNamCoBan **(mới)** | tinyint, default 12 | CHECK 12–16 |
 | `NhanVien` | SoNgayPhepNamRieng **(mới)** | tinyint null | Ghi đè; CHECK null hoặc 12–16 |
 
+### 3.9 `KyPhepNam` **(mới – v0.13)**
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| Id | int PK | |
+| Nam | int | UQ lọc `DaXoa = 0`; CHECK 2000–2100 |
+| TrangThai | int (`TrangThaiKyPhep`) | default `Mo` |
+| HanTon | date | Mặc định từ `PHEP_TON_HAN` (năm N+1) lúc tạo; CHECK `HanTon > DATEFROMPARTS(Nam, 12, 31)` |
+| ThoiDiemChotNam, NguoiChotNamId | datetime2 null (UTC), int null (Id người dùng, không FK – như `HopDong.NguoiDuyetId`) | |
+| ThoiDiemChotTon, NguoiChotTonId | datetime2 null (UTC), int null (Id người dùng, không FK – như `HopDong.NguoiDuyetId`) | |
+| KyLuongQuyDoiId | int null FK `KyLuong` (Restrict) | Bắt buộc khi `DaChotTon` (CHECK) |
+| GhiChu | nvarchar(500) null | Lý do mở lại gần nhất |
+| RowVersion | rowversion | + cột kiểm toán `BaseEntity` |
+
+### 3.10 `KyPhepNamNhanVien` **(mới – v0.13)**
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| Id | int PK | |
+| KyPhepNamId, NhanVienId | int FK (Cascade / Restrict) | UQ `(KyPhepNamId, NhanVienId)` |
+| DinhMuc, DaCap, DaDung, TonChuyen | decimal(5,1) | Ghi khi chốt năm (ngày) |
+| TonDaDung, TonQuyDoiTien | decimal(5,1) null | Ghi khi chốt tồn |
+| GioBuQuyDoi, GioBuDaDung, GioBuChuyenTien | decimal(6,2) | Nghỉ bù phát sinh trong năm N (giờ) – chỉ tổng hợp |
+
+Ảnh chụp, không phải nguồn sự thật: báo cáo số dư luôn đọc `SoDuNghi`; chốt lại (sau mở lại) ghi đè ảnh chụp.
+
 ## 4. Tham số (`ThamSoHeThong`) **(mới)** – có ngày hiệu lực
 
 | Mã | Mặc định | Ý nghĩa |
 |---|---|---|
 | `PHEP_THAM_NIEN_SO_NAM` | 5 | Số năm mỗi +1 ngày |
-| `PHEP_TON_HAN` | `03-31` | Hạn dùng phép tồn (tháng-ngày năm sau) |
+| `PHEP_TON_HAN` | `03-31` | Hạn dùng phép tồn (tháng-ngày năm sau); v0.13: giá trị mặc định khi tạo `KyPhepNam.HanTon` |
 | `PHEP_THANG_DU_DIEU_KIEN_TY_LE` | 0.5 | Tháng được tính khi ngày làm + nghỉ hưởng lương ≥ tỷ lệ × ngày làm việc |
 | `NGHI_BU_HAN_THANG` | 3 | Hạn nghỉ bù |
 | `NGHI_BU_HE_SO_QUY_DOI` | 1 | Giờ nghỉ / giờ OT |
@@ -215,7 +243,7 @@ Giấy tờ nghỉ lưu như `TaiLieu` của NV, `Loai = GiayToNghi`, cùng thư
 | Đợt | Migration | Nội dung | Phá dữ liệu? |
 |---|---|---|---|
 | 4A | `ThemNenTangNghiPhep` | `LoaiNghiPhep` + seed; `NgayLe.Loai`; `NgayNghiTuanKhaiBao`; `ChucDanh.SoNgayPhepNamCoBan`, `NhanVien.SoNgayPhepNamRieng`; quyền 52 + `DON.TAO` HR; tham số §4; `LoaiTaiLieu` = 9 (enum, không đổi schema) | Không – chỉ thêm |
-| 4B | `ThemKhoaNguonSoDuNghi` | `SoDuNghi.MaNguon` + index lọc | Không |
+| 4B | `ThemKhoaNguonSoDuNghi` | `SoDuNghi.MaNguon` + index lọc; **v0.13**: `KyPhepNam`, `KyPhepNamNhanVien` (§3.9–3.10); `LoaiButToanNghi` = 11 (enum, không đổi schema) | Không |
 | 4C | `MoRongDonNghiPhep` | `DonTu.NguoiLapId`, `TaiLieuId`, `LoaiNghiPhepId`, `BuoiBatDau/KetThuc`; `DonNghiPhepNgay` | Không |
 | 4D | `ThemPhanDoanOT` | Cột xác nhận giờ trên `DonTu`; `PhieuOTPhanDoan`; CHECK mới | Không |
 | 4E | – | Không đổi schema (dùng `KyLuong` có sẵn) | – |

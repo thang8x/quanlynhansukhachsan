@@ -21,4 +21,7 @@ public interface IDashboardService
 
     /// <returns>null khi người xem không có quyền duyệt và không có quyền tạo đơn.</returns>
     Task<HangChoDuyet?> LayHangChoDuyetAsync(TongQuanDashboard tongQuan, CancellationToken ct = default);
+
+    /// <summary>W7010 (v0.13): kỳ phép năm quá hạn tồn chưa chốt tồn – chỉ người có <c>PHEP.QUAN_LY</c>; null nếu không có quyền.</summary>
+    Task<IReadOnlyList<CanhBaoKyPhep>?> LayCanhBaoKyPhepAsync(CancellationToken ct = default);
 }

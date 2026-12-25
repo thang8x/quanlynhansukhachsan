@@ -27,7 +27,9 @@ public sealed partial class LoaiNghiPhepService(IAppDbContext db) : ILoaiNghiPhe
         var q = db.LoaiNghiPhep.AsNoTracking();
         if (!baoGomNgung) q = q.Where(x => x.DangSuDung);
         var ds = await q.OrderBy(x => x.ThuTu).ThenBy(x => x.Ma).ToListAsync(ct);
-        return [.. ds.Select(x => LoaiNghiPhepDto.Tu(x))];
+        var daDung = (await db.DonNghiPhep.AsNoTracking().Where(d => d.LoaiNghiPhepId != null)
+            .Select(d => d.LoaiNghiPhepId!.Value).Distinct().ToListAsync(ct)).ToHashSet();
+        return [.. ds.Select(x => LoaiNghiPhepDto.Tu(x, daDung.Contains(x.Id)))];
     }
 
     public async Task<LoaiNghiPhepDto> TaoAsync(string ma, LoaiNghi nhom, ThongTinLoaiNghiLenh lenh,

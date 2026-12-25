@@ -4,6 +4,7 @@ import { useQuery } from '@vue/apollo-composable'
 import { Building2, User, Users } from 'lucide-vue-next'
 import { WinBadge } from '@/components/ui'
 import KhoiCanhBaoHopDong from '@/components/dashboard/KhoiCanhBaoHopDong.vue'
+import KhoiCanhBaoKyPhep from '@/components/dashboard/KhoiCanhBaoKyPhep.vue'
 import KhoiCoCauNhanSu from '@/components/dashboard/KhoiCoCauNhanSu.vue'
 import KhoiHangChoDuyet from '@/components/dashboard/KhoiHangChoDuyet.vue'
 import KhoiKpiNhanSu from '@/components/dashboard/KhoiKpiNhanSu.vue'
@@ -54,6 +55,7 @@ const chip = computed(() => {
   <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
     <KhoiTheCaNhan v-if="laCaNhan" class="lg:col-span-2" />
     <KhoiKpiNhanSu v-else class="lg:col-span-2" />
+    <KhoiCanhBaoKyPhep v-if="!laCaNhan" />
     <KhoiCanhBaoHopDong />
     <!-- Trưởng bộ phận trên mobile: việc cần làm lên đầu -->
     <KhoiHangChoDuyet :class="{ 'order-first lg:order-none': phamViXem === 'BO_PHAN' }" />

@@ -8,6 +8,14 @@ using HotelHR.Application.Services.HopDongLaoDong.InVanBan;
 using HotelHR.Application.Services.HopDongLaoDong.LuongApDung;
 using HotelHR.Application.Services.HopDongLaoDong.PhuLuc;
 using HotelHR.Application.Services.NghiPhep;
+using HotelHR.Application.Services.NghiPhep.CapPhep;
+using HotelHR.Application.Services.NghiPhep.ChotKy;
+using HotelHR.Application.Services.NghiPhep.Don;
+using HotelHR.Application.Services.NghiPhep.KyPhep;
+using HotelHR.Application.Services.NghiPhep.NghiBu;
+using HotelHR.Application.Services.NghiPhep.NghiViec;
+using HotelHR.Application.Services.NghiPhep.SoDu;
+using HotelHR.Application.Services.NghiPhep.TangCa;
 using HotelHR.Application.Services.HoSoNhanVien;
 using HotelHR.Application.Services.PhanQuyen;
 using HotelHR.Application.Services.QuyetDinh;
@@ -139,6 +147,34 @@ public static class DependencyInjection
         services.AddScoped<INgayLeService, NgayLeService>();
         services.AddScoped<IDinhMucPhepService, DinhMucPhepService>();
         services.AddScoped<INgayNghiTuanService, NgayNghiTuanService>();
+        // Số dư & kỳ phép năm (4B).
+        services.AddScoped<ISoDuNghiService, SoDuNghiService>();
+        services.AddScoped<ICapPhepService, CapPhepService>();
+        services.AddScoped<ISoDuNghiTruyVanService, SoDuNghiTruyVanService>();
+        services.AddScoped<IDieuChinhSoDuService, DieuChinhSoDuService>();
+        services.AddScoped<KyPhepNamTinhToan>();
+        services.AddScoped<IKyPhepNamService, KyPhepNamService>();
+        // Đợt 4C – đơn nghỉ & duyệt (module-4/02 §4)
+        services.AddScoped<KiemTraDonNghi>();
+        services.AddScoped<QuyenDonNghi>();
+        services.AddScoped<TinHieuBaoHiemDonNghi>();
+        services.AddScoped<IDonNghiPhepService, DonNghiPhepService>();
+        services.AddScoped<IDuyetDonService, DuyetDonService>();
+        services.AddScoped<IDonNghiTruyVanService, DonNghiTruyVanService>();
+        services.AddScoped<ILichNghiPhepService, LichNghiPhepService>();
+        // Đợt 4D – tăng ca (module-4/02 §5)
+        services.AddScoped<TinhPhieuOT>();
+        services.AddScoped<ChuyenDoiPhieuOT>();
+        services.AddScoped<IPhieuOTService, PhieuOTService>();
+        services.AddScoped<IDuyetPhieuOTService, DuyetPhieuOTService>();
+        services.AddScoped<IPhieuOTTruyVanService, PhieuOTTruyVanService>();
+        // Đợt 4E – nghỉ bù, nghỉ việc, chốt kỳ (module-4/02 §6–8)
+        services.AddScoped<INghiBuService, NghiBuService>();
+        services.AddScoped<IChotNghiViec, ChotNghiViecService>();
+        services.AddScoped<IKyDonTuService, KyDonTuService>();
+        services.AddScoped<ITongHopThangService, TongHopThangService>();
+        services.AddScoped<HotelHR.Application.Services.Dashboard.HangChoDonNghi>();
+        services.AddScoped<INguonTep, NguonTepGiayToDon>();
         return services;
     }
 }

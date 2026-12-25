@@ -32,7 +32,11 @@ public sealed record TheCaNhan(
     string? ChucDanh,
     DateOnly? NgayVaoLam,
     decimal? SoNgayPhepConLai,
-    decimal? SoGioNghiBuConLai);
+    decimal? SoGioNghiBuConLai,
+    decimal? SoGioNghiBuSapHetHan = null);
+
+/// <summary>Nhắc HR chốt tồn kỳ phép năm (W7010) – tính khi đọc, không lưu.</summary>
+public sealed record CanhBaoKyPhep(int Nam, DateOnly HanTon, TrangThaiKyPhep TrangThai, string Ma = "W7010");
 
 public enum LoaiCanhBao
 {

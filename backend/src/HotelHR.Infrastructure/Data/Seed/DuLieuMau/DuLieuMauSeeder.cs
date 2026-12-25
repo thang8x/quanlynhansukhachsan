@@ -11,7 +11,8 @@ namespace HotelHR.Infrastructure.Data.Seed.DuLieuMau;
 /// không ở Production. Idempotent: đã có NV mã <c>DEMO..</c> ⇒ bỏ qua phần nhân sự; không sửa bản ghi không phải mẫu.
 /// Ghi entity ở trạng thái cuối (không qua quy trình) ⇒ không sinh biến động BH (Q-3F-08).
 /// </summary>
-public sealed class DuLieuMauSeeder(AppDbContext db, MauVanBanMauSeeder mauVanBan, TimeProvider time, ILogger<DuLieuMauSeeder> logger)
+public sealed class DuLieuMauSeeder(
+    AppDbContext db, MauVanBanMauSeeder mauVanBan, NghiPhepMauSeeder nghiPhep, TimeProvider time, ILogger<DuLieuMauSeeder> logger)
 {
     public async Task SeedAsync(CancellationToken ct = default)
     {
@@ -19,6 +20,7 @@ public sealed class DuLieuMauSeeder(AppDbContext db, MauVanBanMauSeeder mauVanBa
         await NguoiKyAsync(ct);
         await NhanSuAsync(ct);
         await mauVanBan.SeedAsync(ct);
+        await nghiPhep.SeedAsync(ct);
     }
 
     /// <summary>Điền thông tin đơn vị khi còn trống (để in được HĐ); không đè thông tin HR đã nhập.</summary>

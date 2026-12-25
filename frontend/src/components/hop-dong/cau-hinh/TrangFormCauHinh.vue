@@ -18,6 +18,9 @@ const props = defineProps<{
   loiChung: string
   /** Lỗi tải / không có quyền – thay toàn bộ nội dung. */
   loiTai?: string
+  /** Nhãn nút lưu (mặc định "Lưu") và khóa nút khi dữ liệu chưa hợp lệ – VD gửi đơn nghỉ khi xem trước còn lỗi. */
+  nhanLuu?: string
+  khoaLuu?: boolean
 }>()
 const moRoiTrang = defineModel<boolean>('moRoiTrang', { required: true })
 const emit = defineEmits<{ luu: []; roiTrang: [] }>()
@@ -49,8 +52,8 @@ const FORM_ID = 'form-cau-hinh-hop-dong'
           <slot name="tom-tat" />
         </section>
         <section class="win-layer flex gap-2 p-4 max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:rounded-b-none max-lg:shadow-flyout">
-          <WinButton variant="accent" type="submit" :form="FORM_ID" :icon="Save" :loading="props.dangLuu" class="flex-1">
-            {{ t('chung.luu') }}
+          <WinButton variant="accent" type="submit" :form="FORM_ID" :icon="Save" :loading="props.dangLuu" :disabled="props.khoaLuu" class="flex-1">
+            {{ props.nhanLuu ?? t('chung.luu') }}
           </WinButton>
           <WinButton :disabled="props.dangLuu" @click="router.push(props.veTruoc)">{{ t('chung.huy') }}</WinButton>
         </section>

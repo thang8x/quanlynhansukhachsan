@@ -42,7 +42,7 @@ public class DashboardServiceTests
 
         Assert.True((await service.LayKpiNhanSuAsync(tongQuan))!.DaTrienKhai);
         Assert.True((await service.LayCanhBaoHopDongAsync(tongQuan)).DaTrienKhai);
-        Assert.False((await service.LayHangChoDuyetAsync(tongQuan))!.DaTrienKhai);
+        Assert.True((await service.LayHangChoDuyetAsync(tongQuan))!.DaTrienKhai); // 4C: hàng chờ đơn nghỉ
     }
 
     [Theory]

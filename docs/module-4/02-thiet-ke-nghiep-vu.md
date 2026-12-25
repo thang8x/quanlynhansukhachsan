@@ -1,6 +1,6 @@
 # 02 – Thiết kế nghiệp vụ – Module 4
 
-> Căn cứ: [01](01-dac-ta-yeu-cau.md) · PRD v0.12 §6 · Trạng thái: **chờ duyệt** (2026-12-23)
+> Căn cứ: [01](01-dac-ta-yeu-cau.md) · PRD v0.13 §6 (kỳ phép năm: §8a, 2026-12-24) · Trạng thái: **chờ duyệt** (2026-12-23)
 
 ## 1. Bức tranh tổng thể
 
@@ -40,7 +40,8 @@ Ranh giới dịch vụ (Application):
 | `DonNghiPhepService` | Tính ngày, gửi, duyệt, từ chối, hủy, rút ngắn, tín hiệu BHXH |
 | `PhanDoanOTService` | Chia đoạn, gán loại ngày, hệ số (thuần, không truy cập DB ngoài dữ liệu truyền vào) |
 | `PhieuOTService` | Lập, kiểm trần, duyệt, xác nhận giờ, đổi nghỉ bù |
-| `CapPhepService` | Định mức, cấp năm, tích lũy, làm tròn, hủy tồn, chốt nghỉ việc |
+| `CapPhepService` | Định mức, cấp năm, tích lũy, làm tròn, tạo kỳ phép năm, chốt nghỉ việc |
+| `KyPhepNamService` (v0.13) | Xem trước, chốt năm, chốt tồn (quy đổi tiền), mở lại, sửa hạn tồn, nhắc quá hạn |
 | `KyDonTuService` | Kiểm kỳ, chốt / mở, tổng hợp tháng |
 | `DuyetDonService` | Luồng duyệt chung cho `DonTu` (đơn nghỉ, phiếu OT; M5 thêm đổi ca, giải trình) |
 
@@ -73,8 +74,9 @@ GioChuan(nv, d) = LoaiNgay = LamViec ? OT_GIO_CHUAN_NGAY : 0
 | Từ chối / hủy khi chờ | `HoanTamGiu` (+) đảo từng `TamGiu` | như trên | – |
 | Duyệt | `HoanTamGiu` (+) + `Tru` (−) phân bổ lại | như trên | – |
 | Hủy / rút ngắn sau duyệt | `HoanLai` (+) đảo phần `Tru` của ngày bị bỏ | như trên | – |
-| Hoàn vào phép tồn đã quá 31/03 | `HoanLai` (+) rồi `HuyPhepTon` (−) ngay | Phép | – |
-| Hủy phép tồn 01/04/N+1 | `HuyPhepTon` (−) | Phép | `HUY:{N}` |
+| Hoàn vào phép tồn đã quá hạn *(v0.13)* | `HoanLai` (+); nếu kỳ đã chốt tồn thêm `QuyDoiTienPhepTon` (−) | Phép | – |
+| Chốt tồn kỳ phép năm N *(v0.13, thay `HuyPhepTon` 01/04)* | `QuyDoiTienPhepTon` (−) | Phép | `QDT:{N}` |
+| Mở lại chốt tồn *(v0.13)* | `DieuChinh` (+), `ButToanGocId` = bút toán `QDT` | Phép | – |
 | Xác nhận giờ phiếu chọn nghỉ bù | `QuyDoiOT` (+), hạn | Bù | `OT:{PhieuOTId}` |
 | Lễ trùng ngày nghỉ tuần | `QuyDoiOT` (+), hạn | Bù | `LE:{yyyy-MM-dd}` |
 | Hết hạn nghỉ bù | `ChuyenTienHetHan` (−), `ButToanGocId` = bút toán cộng | Bù | `HH:{ButToanGocId}` |
@@ -88,7 +90,7 @@ Mọi bút toán trừ của quỹ nghỉ bù (`TamGiu`, `Tru`, `ChuyenTienHetHa
 ```text
 PhanBoPhep(nv, các ngày nghỉ d với số lượng q):
   cho từng d (tăng dần):
-     tồn = khả dụng của NamPhep = năm(d) − 1, nếu d ≤ PHEP_TON_HAN của năm(d)
+     tồn = khả dụng của NamPhep = năm(d) − 1, nếu d ≤ KyPhepNam(năm(d) − 1).HanTon  (v0.13; mặc định PHEP_TON_HAN)
      lấy min(q, tồn) từ NamPhep năm(d)−1, phần còn lại từ NamPhep năm(d)
   thiếu ⇒ E7002 (nếu quỹ năm(d) chưa cấp ⇒ E7023)
 
@@ -274,14 +276,39 @@ sequenceDiagram
 - Mở khóa: `DaChotCong` → `Mo`, lý do bắt buộc (E7026), ghi nhật ký kiểm toán. `DaKhoa` (M6 khóa lương) không mở được ở M4.
 - Tổng hợp tháng (`tongHopNghiVaOTThang`): mỗi NV một dòng – số ngày theo từng loại nghỉ (từ `DonNghiPhepNgay` trong tháng), giờ OT theo (loại ngày × đêm), giờ quy đổi nghỉ bù, giờ phần chênh, giờ hết hạn chuyển tiền, ngày phép / giờ bù thanh toán nghỉ việc. Xem được khi kỳ mở (đánh dấu "tạm tính"), xuất Excel.
 
+## 8a. Kỳ phép năm (v0.13 – [analyze/ky-phep-nam.md](analyze/ky-phep-nam.md))
+
+Bảng `KyPhepNam` + ảnh chụp `KyPhepNamNhanVien` (03 §2) chỉ giữ **trạng thái và số liệu cố định**; số dư luôn tính từ sổ cái `SoDuNghi`.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Mo: Job cấp phép năm N (bước 1)
+    Mo --> DaChotNam: chotNamPhep (sau 31/12/N, KyLuong 12/N đã DaChotCong)
+    DaChotNam --> Mo: moLaiKyPhep (lý do)
+    DaChotNam --> DaChotTon: chotTonPhep (sau HanTon) – QuyDoiTienPhepTon
+    DaChotTon --> DaChotNam: moLaiKyPhep (KyLuongQuyDoi chưa DaKhoa, lý do) – đảo bút toán
+```
+
+| Thao tác | Điều kiện | Việc (một giao dịch) | Lỗi |
+|---|---|---|---|
+| Xem trước | Kỳ tồn tại | Tính từ sổ cái theo NV: định mức, đã cấp (Σ `CapPhep` + `DieuChinh` năm N), đã dùng (Σ `Tru` − `HoanLai` năm N), tồn (khả dụng `NamPhep = N` tại 31/12/N hoặc hiện tại); NV có bút toán năm N với `NgayHetHan` > `HanTon` ⇒ danh sách gia hạn riêng | E7029 |
+| Chốt năm | `Mo`, hôm nay > 31/12/N, `KyLuong` 12/N `DaChotCong` | Ghi / ghi đè `KyPhepNamNhanVien` (phần phép + nghỉ bù năm N); `TrangThai = DaChotNam`, người / thời điểm | E7029, E7032 |
+| Chốt tồn | `DaChotNam`, hôm nay > `HanTon`, `kyLuongId` đang `Mo` | Mỗi NV (trừ gia hạn riêng) có khả dụng năm N > 0 ⇒ `QuyDoiTienPhepTon` (−khả dụng), `MaNguon = QDT:{N}`, `NgayHieuLuc` = ngày chốt; cập nhật `TonDaDung`, `TonQuyDoiTien`; `KyLuongQuyDoiId`; `TrangThai = DaChotTon` | E7029, E7005 |
+| Mở lại | `DaChotTon` ⇒ `KyLuongQuyDoi` chưa `DaKhoa`; `DaChotNam` ⇒ luôn được; lý do bắt buộc | Đảo `QDT:{N}` bằng `DieuChinh` (+) có `ButToanGocId`; lùi một trạng thái; nhật ký kiểm toán | E7026, E7030 |
+| Sửa hạn tồn | `Mo` / `DaChotNam`, hạn mới > 31/12/N | Cập nhật `HanTon` và `NgayHetHan` của các bút toán cộng năm N đang theo hạn chung | E7029 |
+
+- Sau chốt năm, `dieuChinhSoDuNghi` / `nhapSoDuDauKy` với `NamPhep = N` ⇒ **E7031**; bút toán phát sinh từ đơn (trừ / hoàn tồn) vẫn được ghi.
+- Hoàn vào tồn quá hạn (BR-CN-03 thay đổi): kỳ chưa `DaChotTon` ⇒ chỉ `HoanLai`; kỳ `DaChotTon` ⇒ thêm `QuyDoiTienPhepTon` cùng số lượng, gắn `KyLuong` đang mở của ngày hoàn (không có kỳ mở ⇒ kỳ tháng hiện tại, tạo nếu chưa có).
+- Chốt chạy lặp không ghi trùng nhờ khóa `QDT:{N}` + trạng thái kỳ.
+
 ## 9. Job `NghiPhepHangNgayJob` (00:45 hằng ngày, sau `HopDongHangNgayJob`)
 
 | Bước | Khi chạy | Việc | Khóa |
 |---|---|---|---|
-| 1 | Hôm nay ≥ 01/01/N và chưa cấp N | `CapPhep` định mức năm N cho NV đang làm có ≥ 12 tháng tại 01/01/N | `CAP:{N}` |
+| 1 | Hôm nay ≥ 01/01/N và chưa cấp N | `CapPhep` định mức năm N cho NV đang làm có ≥ 12 tháng tại 01/01/N; tạo `KyPhepNam` N nếu chưa có (v0.13) | `CAP:{N}` |
 | 2 | Mỗi tháng đã qua của năm đầu NV | `CapPhep` (định mức / 12) nếu tháng đủ điều kiện (ngày làm việc lịch quy ước trừ ngày nghỉ không hưởng lương ≥ ½) | `TL:{N}-{MM}` |
 | 3 | Sau tháng cuối năm đầu (hoặc 01/01 kế tiếp) | Làm tròn tổng năm đầu | `TRON:{N}` |
-| 4 | Hôm nay > `PHEP_TON_HAN` năm N | `HuyPhepTon` phép tồn năm N−1 còn lại | `HUY:{N-1}` |
+| 4 *(v0.13)* | Hôm nay > `HanTon` của kỳ N−1 và kỳ chưa `DaChotTon` | **Không hủy**; ghi nhắc W7010 cho HR (Dashboard) | ngày |
 | 5 | Ngày lễ theo luật ≤ hôm nay | NV Xoay ca có ngày đó là nghỉ tuần ⇒ `QuyDoiOT` 8h | `LE:{ngày}` |
 | 6 | Hằng ngày | Hết hạn nghỉ bù | `HH:{id}` |
 
@@ -299,5 +326,6 @@ sequenceDiagram
 | NV đổi nhóm lao động giữa tháng | Lịch quy ước dùng nhóm hiện tại ⚖️ (M5 có lịch thật thì hết vấn đề) – ghi nợ kỹ thuật |
 | Hai người duyệt cùng lúc | `RowVersion` ⇒ người sau nhận lỗi xung đột, tải lại |
 | Job lỗi giữa chừng | Giao dịch theo NV; chạy lại chỉ bổ sung phần thiếu |
+| Hủy đơn có ngày trừ vào tồn sau khi kỳ đã chốt tồn *(v0.13)* | `HoanLai` + `QuyDoiTienPhepTon` bổ sung vào kỳ lương đang mở (§8a) |
 | Đơn vắt qua năm khi quỹ năm sau chưa cấp | E7023, NV tách đơn (Q-4C-07) |
 | Phiếu OT qua 00:00 sang tháng / kỳ khác | Kiểm kỳ của **cả hai** ngày lịch |

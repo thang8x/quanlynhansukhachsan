@@ -11,4 +11,9 @@ public sealed class TenNguoiDungService(AppDbContext db) : ITenNguoiDungService
         await db.Users.AsNoTracking().Where(u => dsId.Contains(u.Id))
             .Select(u => new { u.Id, Ten = u.HoTen != "" ? u.HoTen : u.UserName ?? "" })
             .ToDictionaryAsync(x => x.Id, x => x.Ten, ct);
+
+    public async Task<int?> IdTheoTenDangNhapAsync(string? tenDangNhap, CancellationToken ct = default) =>
+        string.IsNullOrWhiteSpace(tenDangNhap)
+            ? null
+            : await db.Users.AsNoTracking().Where(u => u.UserName == tenDangNhap).Select(u => (int?)u.Id).FirstOrDefaultAsync(ct);
 }

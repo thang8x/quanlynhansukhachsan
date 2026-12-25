@@ -1,4 +1,5 @@
 using HotelHR.Application.Common;
+using HotelHR.Application.Services.NghiPhep.SoDu;
 using HotelHR.Application.Services.PhanQuyen;
 using HotelHR.Domain.Common;
 using HotelHR.Domain.Entities;
@@ -14,6 +15,8 @@ public sealed class DashboardService(
     IPhamViDuLieuService phamVi,
     ICurrentUser user,
     CanhBaoHetHan canhBao,
+    ISoDuNghiTruyVanService soDu,
+    HangChoDonNghi donNghi,
     TimeProvider time) : IDashboardService
 {
     private readonly DashboardOptions _options = options.Value;
@@ -82,11 +85,30 @@ public sealed class DashboardService(
             theoNhom);
     }
 
-    // TODO(M2/M4): hồ sơ của chính người dùng + số dư phép/nghỉ bù.
-    public Task<TheCaNhan?> LayTheCaNhanAsync(TongQuanDashboard tongQuan, CancellationToken ct = default) =>
-        Task.FromResult<TheCaNhan?>(tongQuan.PhamVi == PhamViDuLieu.CaNhan
-            ? new TheCaNhan(false, null, null, null, null, null)
-            : null);
+    /// <summary>Hồ sơ của chính người dùng + số dư phép (gồm tồn còn hạn) / nghỉ bù (4B). Chưa liên kết NV ⇒ chưa triển khai.</summary>
+    public async Task<TheCaNhan?> LayTheCaNhanAsync(TongQuanDashboard tongQuan, CancellationToken ct = default)
+    {
+        if (tongQuan.PhamVi != PhamViDuLieu.CaNhan) return null;
+        if (user.NhanVienId is not int nvId) return new TheCaNhan(false, null, null, null, null, null);
+        var nv = await db.NhanVien.AsNoTracking().Where(n => n.Id == nvId)
+            .Select(n => new { BoPhan = n.BoPhan.Ten, ChucDanh = n.ChucDanh.Ten, n.NgayVaoLam })
+            .FirstOrDefaultAsync(ct);
+        if (nv is null) return new TheCaNhan(false, null, null, null, null, null);
+        var homNay = time.HomNay();
+        var sd = (await soDu.TinhAsync([nvId], homNay.Year, ct))[nvId];
+        var phep = Math.Max(0, sd.ConLai) + (sd.HanTon >= homNay ? sd.TonNamTruoc : 0);
+        return new TheCaNhan(true, nv.BoPhan, nv.ChucDanh, nv.NgayVaoLam, phep, sd.NghiBuConLai, sd.NghiBuSapHetHan);
+    }
+
+    public async Task<IReadOnlyList<CanhBaoKyPhep>?> LayCanhBaoKyPhepAsync(CancellationToken ct = default)
+    {
+        if (!user.CoQuyen(DanhSachQuyen.PhepQuanLy)) return null;
+        var homNay = time.HomNay();
+        return await db.KyPhepNam.AsNoTracking()
+            .Where(k => k.HanTon < homNay && k.TrangThai != TrangThaiKyPhep.DaChotTon)
+            .OrderBy(k => k.Nam).Select(k => new CanhBaoKyPhep(k.Nam, k.HanTon, k.TrangThai, "W7010"))
+            .ToListAsync(ct);
+    }
 
     /// <summary>HĐ + chứng chỉ sắp hết hạn / quá hạn (3E – <see cref="CanhBaoHetHan"/>).</summary>
     public Task<CanhBaoHopDong> LayCanhBaoHopDongAsync(TongQuanDashboard tongQuan, CancellationToken ct = default) =>
@@ -101,12 +123,23 @@ public sealed class DashboardService(
         if (!user.CoQuyen(DanhSachQuyen.QuyetDinhKy)
             && !user.CoQuyen(DanhSachQuyen.TuyenDungQuanLy)
             && !user.CoQuyen(DanhSachQuyen.TuyenDungDuyet)
-            && !user.CoQuyen(DanhSachQuyen.HopDongDuyet))
+            && !user.CoQuyen(DanhSachQuyen.HopDongDuyet)
+            && !donNghi.CoQuyen)
             return new HangChoDuyet(false, cheDo, 0, [], []);
 
         var soMuc = Math.Max(0, _options.SoMucToiDa);
         var theoLoai = new List<SoLuongChoDuyet>();
         var danhSach = new List<MucChoDuyet>();
+
+        if (donNghi.CoQuyen)
+        {
+            var (soDon, mucDon) = await donNghi.LayAsync(soMuc, ct);
+            theoLoai.Add(new(LoaiYeuCauDuyet.NghiPhep, soDon));
+            danhSach.AddRange(mucDon);
+            var (soPhieu, mucPhieu) = await donNghi.LayAsync(soMuc, ct, LoaiDon.DangKyOT);
+            theoLoai.Add(new(LoaiYeuCauDuyet.TangCa, soPhieu));
+            danhSach.AddRange(mucPhieu);
+        }
 
         if (user.CoQuyen(DanhSachQuyen.QuyetDinhKy))
         {

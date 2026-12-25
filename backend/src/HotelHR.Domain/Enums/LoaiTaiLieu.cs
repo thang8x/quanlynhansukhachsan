@@ -13,4 +13,6 @@ public enum LoaiTaiLieu
     HopDongDaKy = 7,
     /// <summary>Bản scan phụ lục đã ký.</summary>
     PhuLucDaKy = 8,
+    /// <summary>Giấy tờ đơn nghỉ: giấy ốm, đăng ký kết hôn, khai sinh (module-4/03 §7).</summary>
+    GiayToNghi = 9,
 }

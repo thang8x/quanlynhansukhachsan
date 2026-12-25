@@ -52,6 +52,15 @@ public interface IAppDbContext
     DbSet<KyLuong> KyLuong { get; }
     DbSet<LoaiNghiPhep> LoaiNghiPhep { get; }
     DbSet<NgayNghiTuanKhaiBao> NgayNghiTuanKhaiBao { get; }
+    DbSet<DonTu> DonTu { get; }
+    DbSet<DonNghiPhep> DonNghiPhep { get; }
+    DbSet<DonNghiPhepNgay> DonNghiPhepNgay { get; }
+    DbSet<PhieuOT> PhieuOT { get; }
+    DbSet<PhieuOTPhanDoan> PhieuOTPhanDoan { get; }
+    DbSet<LichSuDuyet> LichSuDuyet { get; }
+    DbSet<SoDuNghi> SoDuNghi { get; }
+    DbSet<KyPhepNam> KyPhepNam { get; }
+    DbSet<KyPhepNamNhanVien> KyPhepNamNhanVien { get; }
     /// <summary>View <c>vw_KpiNhanSu</c> (chỉ đọc).</summary>
     DbSet<KpiNhanSuView> KpiNhanSu { get; }
     /// <summary>View <c>vw_TienDoTuyenDung</c> (chỉ đọc).</summary>
@@ -73,6 +82,12 @@ public interface IAppDbContext
     /// (lệch ⇒ <see cref="DbUpdateConcurrencyException"/>). Provider không có rowversion (SQLite trong test) ⇒ bỏ qua.
     /// </summary>
     void DatRowVersionGoc(BaseEntity entity, byte[] rowVersion);
+
+    /// <summary>
+    /// Khóa độc quyền theo tên trong transaction hiện tại (SQL Server <c>sp_getapplock</c>, nhả khi commit / rollback) –
+    /// tuần tự hóa ghi sổ số dư theo NV (module-4/02 §3.2). Provider khác (SQLite test) ⇒ không làm gì.
+    /// </summary>
+    Task KhoaUngDungAsync(string taiNguyen, CancellationToken ct = default);
 
     /// <summary>Lỗi lưu do vi phạm unique index / khóa chính (SQL Server 2601/2627, SQLite UNIQUE).</summary>
     bool LaLoiTrungKhoa(DbUpdateException ex);

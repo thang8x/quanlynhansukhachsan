@@ -1,6 +1,6 @@
 # 01 – Đặc tả yêu cầu (SRS) – Module 4
 
-> Nguồn: PRD v0.12 §6 · Phân tích [analyze/khai-quat-chuc-nang-dot-4c.md](analyze/khai-quat-chuc-nang-dot-4c.md) (BR-* giữ nguyên mã) · Trạng thái: **chờ duyệt** (2026-12-23)
+> Nguồn: PRD v0.13 §6 · Phân tích [analyze/khai-quat-chuc-nang-dot-4c.md](analyze/khai-quat-chuc-nang-dot-4c.md) + [analyze/ky-phep-nam.md](analyze/ky-phep-nam.md) (v0.13, 2026-12-24) (BR-* giữ nguyên mã) · Trạng thái: **chờ duyệt** (2026-12-23)
 > ⚖️ = chờ pháp chế / HR xác nhận trước UAT. Mọi con số là **tham số** (03 §4), không viết cứng.
 
 ## 1. Tác nhân
@@ -14,7 +14,7 @@ Phạm vi: T = toàn khách sạn, B = bộ phận, C = cá nhân.
 | HR | `DON.*` T, `DON.DUYET_CAP2` T, `PHEP.QUAN_LY` T *(mới)*, `BANG_CONG.CHOT` / `MO_KHOA` T | Cấu hình loại nghỉ / ngày lễ / định mức, lập đơn hộ, duyệt cấp 1 toàn KS và cấp 2, điều chỉnh số dư, nhập số dư đầu kỳ, chốt / mở kỳ đơn từ |
 | GM | `DON.XEM` T, `DON.DUYET_CAP2` T | Duyệt cấp 2 |
 | Kế toán | `DON.XEM` T | Xem báo cáo giờ OT, tổng hợp tháng, xuất Excel |
-| Hệ thống (job) | – | Cấp phép năm, tích lũy năm đầu, hủy phép tồn, nghỉ bù lễ trùng ngày nghỉ tuần, hết hạn nghỉ bù |
+| Hệ thống (job) | – | Cấp phép năm, tích lũy năm đầu, tạo kỳ phép năm, nhắc chốt tồn (v0.13), nghỉ bù lễ trùng ngày nghỉ tuần, hết hạn nghỉ bù |
 
 ## 2. Danh sách use case
 
@@ -41,6 +41,7 @@ Phạm vi: T = toàn khách sạn, B = bộ phận, C = cá nhân.
 | UC-19 | Xem / xuất tổng hợp nghỉ & OT tháng | HR, Kế toán | 4E |
 | UC-20 | Xem lịch nghỉ phép (Gantt / danh sách) | NV (của mình), TBP, HR, GM | 4C |
 | UC-21 | Đổi thời gian đơn chưa duyệt (kéo thả trên thẻ hoặc hộp thoại) | NV, HR (đơn hộ) | 4C |
+| UC-22 | Chốt năm / chốt tồn / mở lại kỳ phép năm (v0.13) | HR | 4B |
 
 ## 3. Yêu cầu chức năng
 
@@ -57,9 +58,11 @@ Phạm vi: T = toàn khách sạn, B = bộ phận, C = cá nhân.
 | Mã | Yêu cầu | BR |
 |---|---|---|
 | FR-PN-02 | Job cấp phép năm 01/01 cho NV đủ 12 tháng; job ngày 01 hằng tháng tích lũy cho NV năm đầu; cuối năm làm tròn. HR chạy tay cho một NV / toàn KS, kết quả không trùng | BR-PN-02…04, BR-CN-01 |
-| FR-PN-03 | Job 01/04 hủy phép tồn năm trước, chạy lặp không hủy thêm | BR-CN-02, 03 |
+| FR-PN-03 *(thay đổi v0.13)* | Job **không** hủy phép tồn. Quá hạn tồn mà kỳ phép năm chưa chốt tồn ⇒ ghi nhắc W7010 cho HR (Dashboard), mỗi ngày một lần | BR-CN-02, BR-KP-05 |
 | FR-PN-04 | Điều chỉnh số dư thủ công (±, quỹ, năm phép, hạn, lý do bắt buộc) | BR-PN-03, BR-SD-02 |
 | FR-PN-07 | Nhập số dư đầu kỳ từ Excel (mẫu tải về, báo dòng lỗi, nhập tất cả hoặc không) | BR-SD-03 |
+| FR-PN-08 | Kỳ phép năm (v0.13): danh sách kỳ (trạng thái, hạn tồn, số NV, tổng tồn, tổng quy đổi); sửa hạn tồn khi chưa chốt tồn; **chốt năm** – xem trước bảng NV (định mức / đã cấp / đã dùng / tồn chuyển, xuất Excel) rồi ghi ảnh chụp | BR-KP-01…04, 09 |
+| FR-PN-09 | **Chốt tồn** (v0.13): xem trước tồn còn lại theo NV (NV gia hạn riêng liệt kê tách), chọn kỳ lương mở ⇒ bút toán `QuyDoiTienPhepTon`; **mở lại** kỳ có lý do (đảo bút toán khi kỳ lương nhận chưa khóa) | BR-KP-05…08, BR-CN-03 |
 | FR-PN-06 | Số dư: phép năm (định mức / đã dùng / chờ duyệt / còn lại, tách tồn năm trước kèm hạn), nghỉ bù (còn lại theo hạn, dự kiến, sắp hết hạn); sổ bút toán lọc theo quỹ / năm | BR-PN-07, BR-SD-01 |
 | FR-DB-01 | Thẻ cá nhân Dashboard: phép còn lại, nghỉ bù còn lại, giờ sắp hết hạn ≤ 30 ngày | – |
 
@@ -110,7 +113,10 @@ Các BR có mã trong báo cáo phân tích giữ nguyên nội dung, **trừ** 
 | BR-CH-02 | BO không làm ngày *nghỉ bù lễ*; Xoay ca vẫn làm, ngày *nghỉ bù lễ* với họ là ngày thường | D-M4-05 |
 | BR-CH-03 | Lịch quy ước: BO làm T2–T6; Xoay ca làm mọi ngày trừ CN; ngày khai báo ghi đè (chỉ Xoay ca); ngày lễ luôn là ngày nghỉ. Giờ chuẩn ngày = `OT_GIO_CHUAN_NGAY` (8) | D-M4-01 |
 | BR-PN-01…07 | Định mức, thâm niên, thời gian không tính, năm đầu, thứ tự trừ tồn trước, tồn chỉ cho ngày ≤ 31/03, không âm | Phân tích §6 |
-| BR-CN-01…06 | Chuyển năm không bút toán chuyển; hủy tồn 01/04 idempotent; hoàn đơn sau 31/03 thì hủy ngay; đơn vắt năm; ngoại lệ gộp phép; nghỉ việc | Phân tích §7 |
+| BR-CN-01…06 | Chuyển năm không bút toán chuyển; ~~hủy tồn 01/04 idempotent; hoàn đơn sau 31/03 thì hủy ngay~~ (BR-CN-02, 03 thay đổi v0.13 – xem dưới); đơn vắt năm; ngoại lệ gộp phép; nghỉ việc | Phân tích §7 |
+| BR-CN-02 *(thay đổi v0.13)* | Hết hạn tồn **không** hủy: phép tồn quá hạn không được phân bổ cho đơn; phần còn lại được quy đổi tiền khi HR chốt tồn (BR-KP-05) | PRD §11.1 #5, #28 |
+| BR-CN-03 *(thay đổi v0.13)* | Hoàn đơn vào phép tồn quá hạn: kỳ chưa chốt tồn ⇒ chỉ `HoanLai` (được tính khi chốt); kỳ đã chốt tồn ⇒ `HoanLai` + `QuyDoiTienPhepTon` bổ sung vào kỳ lương đang mở | ky-phep-nam §4.2 |
+| BR-KP-01…09 | Kỳ phép năm: một kỳ / năm do job cấp phép tạo; Mo → DaChotNam → DaChotTon; chốt năm khi tháng 12 đã chốt công (ảnh chụp, khóa điều chỉnh tay năm đó); chốt tồn sau hạn ⇒ quy đổi tiền vào kỳ lương mở; NV gia hạn riêng bỏ qua; mở lại khi kỳ lương nhận chưa khóa, có lý do; chạy lặp an toàn; nghỉ bù chỉ tổng hợp | [ky-phep-nam §4.1](analyze/ky-phep-nam.md) |
 | BR-DN-01 *(thay đổi)* | Số ngày tính từ `ILichLamViecNguon` (M4: lịch quy ước BR-CH-03). Không còn "dự kiến theo mẫu xoay vòng" – để M5 | D-M4-01 |
 | BR-DN-02…08, 10, 11 | Đơn vị ½ ngày / giờ; số dư; trùng đơn; kỳ chốt; cấp 2; không tự duyệt; hủy; lịch sử | Phân tích §8 |
 | BR-DN-09 | Đơn được duyệt chặn phân ca – **áp dụng ở M5** | Phân tích §8 |

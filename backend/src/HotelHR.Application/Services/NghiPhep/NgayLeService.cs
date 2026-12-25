@@ -7,7 +7,7 @@ namespace HotelHR.Application.Services.NghiPhep;
 
 /// <summary>
 /// Lịch ngày lễ (FR-CH-01, BR-CH-01). Ngày thuộc kỳ đơn từ đã chốt không thêm / sửa / xóa (E7005).
-/// Ràng buộc "đã có đoạn OT" (E7025) bổ sung ở đợt 4D khi có <c>PhieuOTPhanDoan</c>.
+/// Xóa ngày lễ đã có đoạn OT loại ngày lễ của phiếu còn hiệu lực ⇒ E7025 (4D).
 /// </summary>
 public interface INgayLeService
 {
@@ -71,6 +71,9 @@ public sealed class NgayLeService(IAppDbContext db) : INgayLeService
         var x = await TimAsync(id, ct);
         db.KiemTra(x, rowVersion);
         await db.DamBaoKyMoAsync(x.Ngay, x.Ngay, ct);
+        if (await db.PhieuOTPhanDoan.AnyAsync(d => d.NgayLich == x.Ngay && d.LoaiNgay == LoaiOT.NgayLe
+                && TangCa.TinhPhieuOT.ConHieuLuc.Contains(d.PhieuOT.TrangThai), ct))
+            throw new LoiNghiepVuException(MaLoiNghiPhep.NgayLeDaDuocDung, "Ngày lễ đã có phiếu OT tính hệ số lễ.");
         db.NgayLe.Remove(x); // xóa mềm (interceptor)
         await db.LuuCoKiemTraAsync(ct);
         return x.Id;

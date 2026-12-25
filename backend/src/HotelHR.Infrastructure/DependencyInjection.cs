@@ -76,6 +76,7 @@ public static class DependencyInjection
         services.AddScoped<DbInitializer>();
         services.AddScoped<Data.Seed.DuLieuMau.DuLieuMauSeeder>();
         services.AddScoped<Data.Seed.DuLieuMau.MauVanBanMauSeeder>();
+        services.AddScoped<Data.Seed.DuLieuMau.NghiPhepMauSeeder>();
 
         // Hạ tầng chung M2 (B2A.4): service nghiệp vụ tầng Application truy cập DB qua IAppDbContext.
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
@@ -85,6 +86,8 @@ public static class DependencyInjection
         // Mẫu văn bản & in trình ký (3C)
         services.Configure<InVanBanOptions>(configuration.GetSection(InVanBanOptions.Section));
         services.Configure<HopDongOptions>(configuration.GetSection(HopDongOptions.Section));
+        services.Configure<HotelHR.Application.Services.NghiPhep.NghiPhepOptions>(
+            configuration.GetSection(HotelHR.Application.Services.NghiPhep.NghiPhepOptions.Section));
         services.AddSingleton<ITronVanBan, TronVanBanOpenXml>();
         services.AddSingleton<IBoChuyenPdf, BoChuyenPdfLibreOffice>();
 

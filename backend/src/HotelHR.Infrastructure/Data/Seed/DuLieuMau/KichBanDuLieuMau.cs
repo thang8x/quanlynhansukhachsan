@@ -27,9 +27,9 @@ internal static class KichBanDuLieuMau
         // 1 – thử việc sắp kết thúc, tài khoản nv.demo (HĐ của tôi, cảnh báo thử việc, E2E-33)
         new("DEMO01", "Phạm Thị Lễ Tân", GioiTinh.Nu, "FO-LT", "LT-NV", NhomLaoDong.XoayCa, TrangThaiNhanVien.ThuViec,
             [new(LoaiHopDong.ThuViec, TrangThaiHopDong.HieuLuc, -16, 13, 8_000_000m, 1_500_000m)], [], "nv.demo"),
-        // 2 – XĐTH lần 1 sắp hết hạn (tái ký E2E-31, cảnh báo HĐ)
+        // 2 – XĐTH lần 1 sắp hết hạn (tái ký E2E-31, cảnh báo HĐ); tài khoản nvfb.demo (đơn / OT do TBP F&B duyệt – E2E-41..45)
         new("DEMO02", "Nguyễn Văn Nhà Hàng", GioiTinh.Nam, "FB-NH", "FB-PV", NhomLaoDong.XoayCa, TrangThaiNhanVien.ChinhThuc,
-            [new(LoaiHopDong.XacDinhThoiHan, TrangThaiHopDong.HieuLuc, -345, 20, 7_500_000m, 1_500_000m)], []),
+            [new(LoaiHopDong.XacDinhThoiHan, TrangThaiHopDong.HieuLuc, -345, 20, 7_500_000m, 1_500_000m)], [], "nvfb.demo"),
         // 3 – XĐTH lần 2 sắp hết hạn ⇒ gợi ý KXĐTH
         new("DEMO03", "Trần Văn Bếp Nóng", GioiTinh.Nam, "BEP-NONG", "BEP-COM", NhomLaoDong.XoayCa, TrangThaiNhanVien.ChinhThuc,
             [

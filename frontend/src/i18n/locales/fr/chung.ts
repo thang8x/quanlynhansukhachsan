@@ -5,5 +5,5 @@ export default {
   tenNgonNgu: { vi: 'Tiếng Việt', en: 'English', fr: 'Français' },
   nhomLaoDong: { BO: 'Bureau (BO, 40 h/sem.)', XOAY_CA: 'Postes tournants (48 h/sem.)' },
   soHoc: { tang: 'Augmenter', giam: 'Diminuer' },
-  donVi: { tien: '₫', ngay: 'jours' },
+  donVi: { tien: '₫', ngay: 'jours', gio: 'heures' },
 }

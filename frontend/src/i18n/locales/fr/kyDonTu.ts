@@ -1,0 +1,47 @@
+import type { MessageSchema } from '../vi'
+
+/** Clôture de période & synthèse mensuelle – lot 4E (module-4/05 §3.8). */
+const kyDonTu: MessageSchema['kyDonTu'] = {
+  tieuDe: 'Clôture & synthèse',
+  moTa: 'Chaque mois est une période. Clôturez-la lorsqu’aucune demande ou fiche n’est en attente et que toutes les heures supplémentaires sont confirmées ; après la clôture, les chiffres du mois sont figés pour le pointage et la paie.',
+  ky: 'Période {thang}/{nam}',
+  kyTruoc: 'Période précédente',
+  kySau: 'Période suivante',
+  khoang: '{tu} – {den}',
+  trangThai: { MO: 'Ouverte', DA_CHOT_CONG: 'Clôturée', DA_KHOA: 'Paie verrouillée' },
+  daChotLuc: 'Clôturée le {luc}',
+  viecDo: {
+    tieuDe: 'Travail en suspens sur la période',
+    donCho: 'Demandes / fiches en attente',
+    phieuChuaXn: 'Fiches d’heures supplémentaires non confirmées',
+    thieuGiayTo: 'Demandes sans justificatif (ne bloque pas la clôture)',
+    xong: 'Rien en suspens – la période peut être clôturée.',
+  },
+  tamTinh: 'Période ouverte – les chiffres sont provisoires jusqu’à la clôture.',
+  chot: 'Clôturer la période',
+  moKhoa: 'Rouvrir la période',
+  xuatExcel: 'Exporter vers Excel',
+  chotBiChan: 'Traitez les demandes, fiches en attente et heures non confirmées pour clôturer.',
+  lyDoMoKhoa: 'Motif de réouverture',
+  bang: {
+    tieuDe: 'Synthèse congés et heures supplémentaires {thang}/{nam}',
+    rong: 'Aucun congé validé ni heure supplémentaire confirmée ce mois-ci.',
+    nhanVien: 'Salarié',
+    nhomNghi: 'Jours de congé',
+    nhomOT: 'Heures supplémentaires',
+    ot: '{loai}',
+    otDem: '{loai} – nuit',
+    quyDoi: 'Heures × taux',
+    buQuyDoi: 'Repos crédité',
+    chenh: 'Écart de taux',
+    hetHan: 'Repos expiré',
+    phepThanhToan: 'Congés payés en solde',
+    buThanhToan: 'Repos payé en solde',
+    tonQuyDoi: 'Reliquat indemnisé',
+    thieuGiayTo: 'Sans justificatif',
+    donViNgay: 'jours',
+    donViGio: 'heures',
+    donVi: 'salariés',
+  },
+}
+export default kyDonTu

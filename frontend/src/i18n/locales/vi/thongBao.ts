@@ -1,3 +1,5 @@
+import thongBaoDonTu from './thongBaoDonTu'
+
 /**
  * Danh mục thông báo theo mã (CLAUDE.md quy tắc 6): ký tự đầu = loại
  * (N thông thường · Q xác nhận · E lỗi · W cảnh báo) + 4 chữ số theo phân hệ:
@@ -273,4 +275,25 @@ export default {
   N7021: 'Đã xóa ngày lễ {ngay}.',
   Q7006: 'Ngừng sử dụng loại nghỉ {ma}? Đơn đã gửi không bị ảnh hưởng.',
   Q7007: 'Xóa ngày lễ {ngay}?',
+  // 4B – số dư nghỉ, kỳ phép năm
+  E7002: 'Số dư phép năm không đủ cho số ngày nghỉ này.',
+  E7018: 'Giờ nghỉ bù còn hạn không đủ.',
+  E7023: 'Quỹ phép năm sau chưa được cấp.',
+  E7024: 'Tệp nhập có dòng lỗi – chưa nhập dòng nào.',
+  E7026: 'Vui lòng nhập lý do.',
+  E7029: 'Kỳ phép năm không ở trạng thái cho thao tác này hoặc chưa tới ngày được chốt.',
+  E7030: 'Kỳ lương nhận quy đổi đã khóa – không mở lại chốt tồn được.',
+  E7031: 'Năm phép đã chốt – không điều chỉnh hoặc nhập số dư được.',
+  E7032: 'Kỳ đơn từ tháng 12 chưa chốt công – chưa chốt năm phép được.',
+  E7033: 'Hạn tồn phải sau ngày 31/12/{nam}.',
+  W7010: 'Phép tồn năm {nam} đã quá hạn {ngay} nhưng chưa chốt tồn.',
+  N7014: 'Đã điều chỉnh số dư {nv}.',
+  N7015: 'Đã nhập số dư đầu kỳ cho {n} nhân viên.',
+  N7016: 'Đã cấp phép năm {nam} cho {n} nhân viên.',
+  N7022: 'Đã chốt {buoc} kỳ phép năm {nam}.',
+  N7023: 'Đã mở lại kỳ phép năm {nam}.',
+  N7024: 'Đã cập nhật hạn tồn năm {nam} đến {ngay}.',
+  Q7010: 'Chốt năm phép {nam} cho {soNv} nhân viên? Sau khi chốt không điều chỉnh số dư năm này được.',
+  Q7011: 'Quy đổi {soNgay} ngày phép tồn năm {nam} của {soNv} nhân viên vào kỳ lương {ky}?',
+  ...thongBaoDonTu,
 }

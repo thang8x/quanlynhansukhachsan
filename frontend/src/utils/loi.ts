@@ -26,6 +26,8 @@ export function thongDiepTheoMa(
   if (ma === 'THIEU_THONG_TIN_QUYET_DINH')
     return { maThongBao: 'E4008', noiDung: t('thongBao.E4008', { chiTiet: message.replace(/^Còn thiếu:\s*/, '') }) }
   if (ma === 'THIEU_THONG_TIN_TIEP_NHAN') return { maThongBao: 'E5014', noiDung: t('thongBao.E5014', { chiTiet: dichTruongTiepNhan(message) }) }
+  if (ma === 'KY_DON_TU_CON_VIEC_DO')
+    return { maThongBao: 'E7021', noiDung: t('thongBao.E7021', { cho: chiTiet?.[0] ?? '?', xn: chiTiet?.[1] ?? '?' }) }
   const maThongBao = MA_THONG_BAO_THEO_LOI[ma]
   if (!maThongBao) return { noiDung: message || t('thongBao.E0002') }
   return { maThongBao, noiDung: t(`thongBao.${maThongBao}` as never) }

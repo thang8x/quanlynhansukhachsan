@@ -38,7 +38,7 @@ public class DashboardGraphQLTests(HotelHRApiFactory factory) : IClassFixture<Ho
     [Theory]
     [InlineData("admin", SqliteTestHost.AdminMatKhau, "QUAN_TRI", "TOAN_KHACH_SAN", null, false)]
     [InlineData("hr.demo", TaiKhoanDemo.MatKhau, "QUAN_TRI", "TOAN_KHACH_SAN", "CAN_TOI_DUYET", true)]
-    [InlineData("tbp.demo", TaiKhoanDemo.MatKhau, "QUAN_LY", "BO_PHAN", "CAN_TOI_DUYET", false)]
+    [InlineData("tbp.demo", TaiKhoanDemo.MatKhau, "QUAN_LY", "BO_PHAN", "CAN_TOI_DUYET", true)]
     [InlineData("kt.demo", TaiKhoanDemo.MatKhau, "QUAN_LY", "TOAN_KHACH_SAN", null, false)]
     [InlineData("gm.demo", TaiKhoanDemo.MatKhau, "QUAN_LY", "TOAN_KHACH_SAN", "CAN_TOI_DUYET", true)]
     [InlineData("nv.demo", TaiKhoanDemo.MatKhau, "NHAN_VIEN", "CA_NHAN", "DON_CUA_TOI", false)]

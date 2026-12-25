@@ -1,6 +1,6 @@
 # 05 – Thiết kế giao diện – Module 4
 
-> Căn cứ: [01](01-dac-ta-yeu-cau.md), [04](04-thiet-ke-api.md) · Bắt buộc: skill `win11-fluent-ui`, quy tắc `frontend/.claude/rules/` (`ui-design.md`, `forms-state.md`, `graphql-client.md`, `i18n.md`) · Trạng thái: **chờ duyệt**
+> Căn cứ: [01](01-dac-ta-yeu-cau.md), [04](04-thiet-ke-api.md) · Bắt buộc: skill `win11-fluent-ui`, quy tắc `frontend/.claude/rules/` (`ui-design.md`, `forms-state.md`, `graphql-client.md`, `i18n.md`) · Trạng thái: **chờ duyệt** · v0.13 (2026-12-24): thêm §3.12 Kỳ phép năm
 
 ## 1. Quy tắc tương tác (kế thừa D11 của M3)
 - Thêm / sửa (loại nghỉ, ngày lễ, đơn nghỉ, phiếu OT, điều chỉnh số dư, nhập đầu kỳ): **trang riêng**.
@@ -14,7 +14,8 @@
 
 | Route | Tên route | Màn | Quyền / điều kiện | Đợt |
 |---|---|---|---|---|
-| `/don-tu/cau-hinh?tab=loai-nghi\|ngay-le\|dinh-muc` | `don-tu.cau-hinh` | Cấu hình nghỉ phép (3 tab) | `PHEP.QUAN_LY` | 4A |
+| `/don-tu/cau-hinh?tab=loai-nghi\|ngay-le\|dinh-muc\|ky-phep` | `don-tu.cau-hinh` | Cấu hình nghỉ phép (3 tab ở 4A; tab *Kỳ phép năm* ở 4B – v0.13) | `PHEP.QUAN_LY` | 4A / 4B |
+| `/don-tu/cau-hinh/ky-phep/:nam/chot?buoc=chot-nam\|chot-ton` | `don-tu.cau-hinh.ky-phep.chot` | Xem trước & chốt kỳ phép năm (§3.12, v0.13) | `PHEP.QUAN_LY` | 4B |
 | `/don-tu/cau-hinh/loai-nghi/tao`, `/:id/sua` | `…loai-nghi.tao/sua` | Form loại nghỉ | `PHEP.QUAN_LY` | 4A |
 | `/don-tu/cau-hinh/ngay-le/tao`, `/:id/sua` | `…ngay-le.tao/sua` | Form ngày lễ | `PHEP.QUAN_LY` | 4A |
 | `/don-tu/lich-nghi-tuan` | `don-tu.lich-nghi-tuan` | Lưới NV xoay ca × ngày, bấm ô để đổi nghỉ / làm | `DON.DUYET` | 4A |
@@ -131,10 +132,12 @@ Các con số "việc dở" là liên kết sang danh sách đã lọc. Kỳ m�
 - Tab **Loại nghỉ**: bảng (mã, tên, nhóm, trả lương, đơn vị, giới hạn, cấp 2 >, trạng thái); thêm / sửa trang riêng; ngừng bằng hộp thoại (Q7006).
 - Tab **Ngày lễ**: chọn năm; bảng (ngày, thứ, tên, loại); W7008 hiện thành gợi ý "Thêm ngày nghỉ bù lễ T2 dd/MM" một chạm.
 - Tab **Định mức**: bảng chức danh × số ngày cơ bản (sửa tại chỗ, lưu từng dòng); NV ghi đè quản lý ở trang số dư NV.
+- Tab **Kỳ phép năm** *(v0.13)*: xem §3.12.
 
 ### 3.10 Dashboard
 - Thẻ cá nhân: "Phép còn", "Nghỉ bù còn", dòng phụ "x giờ hết hạn trước dd/MM" (W7006).
 - Hàng chờ duyệt: mục Nghỉ phép / Tăng ca với số lượng; mở `/don-tu/duyet?loai=…`.
+- *(v0.13)* HR (`PHEP.QUAN_LY`): thẻ nhắc W7010 khi phép tồn quá hạn chưa chốt; mở tab Kỳ phép năm.
 
 ### 3.11 Lịch nghỉ phép – giao diện tổng quát (`/don-tu/lich-nghi`, tab *Lịch* trong Đơn của tôi) *(bổ sung 2026-12-24)*
 
@@ -224,6 +227,23 @@ sequenceDiagram
 - Đang chờ phản hồi: thẻ hiện spinner nhỏ, các thẻ khác vẫn thao tác được; xung đột `rowVersion` ⇒ thông báo "Đơn vừa được người khác xử lý", tải lại hàng NV đó.
 - Kéo thả chỉ bật với chuột / bút; trên màn cảm ứng dùng nút *Đổi thời gian* trong drawer để tránh kéo nhầm khi cuộn.
 
+### 3.12 Kỳ phép năm *(v0.13 – 2026-12-24, [analyze/ky-phep-nam.md](analyze/ky-phep-nam.md))*
+
+Tab **Kỳ phép năm** (thứ 4) trong Cấu hình nghỉ phép:
+```text
+┌ Kỳ phép năm ────────────────────────────────────────────────────────────────┐
+│ Năm   Trạng thái      Hạn tồn     Số NV  Tồn chuyển  Quy đổi tiền  Chốt bởi   │
+│ 2027  ● Mở            31/03/2028    –        –            –          –         │
+│ 2026  ● Đã chốt năm   31/03/2027   142    386,5          –       hr01 05/01  [Chốt tồn] [Mở lại] │
+│ 2025  ● Đã chốt tồn   31/03/2026   138    352,0        41,5      hr01 02/04  [Mở lại]          │
+└──────────────────────────────────────────────────────────────────────────────┘
+⚠ W7010 Phép tồn năm 2026 đã quá hạn 31/03/2027 nhưng chưa chốt.   (khi áp dụng)
+```
+- Nút theo trạng thái: `MO` ⇒ *Chốt năm* (khóa đến khi qua 31/12 và tháng 12 đã chốt công – tooltip nêu lý do), *Sửa hạn tồn*; `DA_CHOT_NAM` ⇒ *Chốt tồn* (khóa trước hạn tồn), *Mở lại*, *Sửa hạn tồn*; `DA_CHOT_TON` ⇒ *Mở lại*.
+- *Chốt năm* / *Chốt tồn* mở **trang xem trước** `/don-tu/cau-hinh/ky-phep/:nam/chot?buoc=chot-nam|chot-ton` (khuôn `TrangFormCauHinh`): `WinDataTable` NV × số liệu (định mức, đã cấp, đã dùng, tồn chuyển; bước chốt tồn thêm tồn đã dùng, **sẽ quy đổi**), lọc bộ phận / tìm kiếm / "Chỉ NV gia hạn riêng" (badge *Gia hạn đến dd/MM*, bị bỏ qua), nút *Xuất Excel*. Khung "Trước khi lưu": tổng NV, tổng ngày; bước chốt tồn có `WinComboBox` **kỳ lương nhận** (kỳ đang mở). Nút *Chốt* ⇒ `WinDialog` Q7010 / Q7011 ⇒ N7022, quay về tab.
+- *Mở lại*: `WinDialog` có ô lý do bắt buộc (E7026) ⇒ N7023. Kỳ lương đã khóa ⇒ E7030 trong `WinInfoBar` của hộp thoại.
+- *Sửa hạn tồn*: `WinDialog` với `WinDatePicker` (> 31/12/N).
+
 ## 4. Badge trạng thái
 
 | Trạng thái | Nhãn vi | Màu (token Fluent) |
@@ -235,6 +255,7 @@ sequenceDiagram
 | `DA_HUY` | Đã hủy | Trung tính |
 | Phiếu `DA_DUYET` + chưa xác nhận | Chờ xác nhận giờ | Thông tin (xanh) |
 | Kỳ `MO` / `DA_CHOT_CONG` / `DA_KHOA` | Mở / Đã chốt / Đã khóa lương | Thông tin / Thành công / Trung tính |
+| Kỳ phép năm `MO` / `DA_CHOT_NAM` / `DA_CHOT_TON` *(v0.13)* | Mở / Đã chốt năm / Đã chốt tồn | Thông tin / Cảnh báo / Thành công |
 
 ## 5. Thành phần FE
 
@@ -255,6 +276,7 @@ sequenceDiagram
 | `components/don-tu/TheSoDu.vue` | Thẻ số dư (Đơn của tôi, Dashboard, chi tiết NV) |
 | `components/don-tu/BangButToan.vue` | Sổ bút toán |
 | `components/don-tu/LuoiNghiTuan.vue` | Lưới khai báo ngày nghỉ tuần |
+| `components/don-tu/cau-hinh/TabKyPhepNam.vue`, `views/don-tu/ChotKyPhepView.vue` *(v0.13)* | Tab kỳ phép năm, trang xem trước & chốt |
 | `composables/useDonTu.ts`, `useSoDuNghi.ts`, `usePhieuOT.ts` | Gọi GraphQL (Apollo), làm mới cache sau mutation |
 | `graphql/donTu/*.graphql` | Document; type sinh bằng codegen |
 
@@ -262,7 +284,7 @@ Mỗi tệp ≤ 300 dòng, không `any`; dùng lại `WinButton`, `WinDialog`, `
 
 ## 6. i18n & mã thông báo
 
-Khóa nhãn theo không gian `donTu.*`, `nghiPhep.*`, `tangCa.*`, `soDu.*`, `kyDonTu.*`, `loaiNghi.{MA}` (tên loại nghỉ seed), khai báo đủ **vi / en / fr**. Mã lỗi E7001–E7026 và W7001–W7008: [04 §8](04-thiet-ke-api.md#8-bảng-mã-lỗi). Bổ sung:
+Khóa nhãn theo không gian `donTu.*`, `nghiPhep.*`, `tangCa.*`, `soDu.*`, `kyDonTu.*`, `loaiNghi.{MA}` (tên loại nghỉ seed), khai báo đủ **vi / en / fr**. Mã lỗi E7001–E7026, E7029–E7032 (v0.13) và W7001–W7010: [04 §8](04-thiet-ke-api.md#8-bảng-mã-lỗi). Bổ sung:
 
 | Mã | vi |
 |---|---|
@@ -295,6 +317,10 @@ Khóa nhãn theo không gian `donTu.*`, `nghiPhep.*`, `tangCa.*`, `soDu.*`, `kyD
 | Q7007 | Xóa ngày lễ {ngay}? |
 | Q7008 | Rút ngắn đơn đến {ngay}? Ngày bỏ đi sẽ được hoàn số dư. |
 | Q7009 | Đổi thời gian đơn {loai} từ {tuCu}–{denCu} sang {tuMoi}–{denMoi} ({soNgay} ngày)? |
+| N7022 *(v0.13)* | Đã chốt {buoc} kỳ phép năm {nam}. |
+| N7023 *(v0.13)* | Đã mở lại kỳ phép năm {nam}. |
+| Q7010 *(v0.13)* | Chốt năm phép {nam} cho {soNv} nhân viên? Sau khi chốt không điều chỉnh số dư năm này được. |
+| Q7011 *(v0.13)* | Quy đổi {soNgay} ngày phép tồn năm {nam} của {soNv} nhân viên vào kỳ lương {ky}? |
 
 Bản en / fr soạn cùng lúc triển khai, kiểm bằng test i18n hiện có (đủ khóa cho 3 ngôn ngữ).
 

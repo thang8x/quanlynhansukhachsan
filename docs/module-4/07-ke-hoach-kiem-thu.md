@@ -1,6 +1,6 @@
 # 07 – Kế hoạch kiểm thử – Module 4
 
-> Căn cứ: [01](01-dac-ta-yeu-cau.md)–[06](06-ke-hoach-trien-khai.md) · Kết quả kiểm thử ghi vào `docs/tests/module-4/{chức năng}/` (CLAUDE.md §10) · Trạng thái: **chờ duyệt**
+> Căn cứ: [01](01-dac-ta-yeu-cau.md)–[06](06-ke-hoach-trien-khai.md) · Kết quả kiểm thử ghi vào `docs/tests/module-4/{chức năng}/` (CLAUDE.md §10) · Trạng thái: **chờ duyệt** · v0.13 (2026-12-24): §2.2a kỳ phép năm, TC-PN-06/08 đổi theo BR mới
 
 ## 1. Phạm vi & chiến lược
 - **Đơn vị (xUnit)**: lịch quy ước, phân bổ số dư, định mức / thâm niên / làm tròn, engine phân đoạn OT, kiểm trần – hàm thuần, dữ liệu bảng.
@@ -31,14 +31,31 @@
 | TC-PN-03 | BR-PN-04 | NV vào 15/07/2026: tháng 7 có ≥ ½ ngày làm việc | Tích lũy tháng 7–12 = 6 × 1 = 6; cuối năm làm tròn 6 |
 | TC-PN-04 | BR-PN-04 | NV vào 25/07 (tháng 7 < ½) | Tháng 7 không cấp |
 | TC-PN-05 | FR-PN-02 | Chạy job 01/01 hai lần; `capPhepNam` tay sau job | Không bút toán trùng (`CAP:{N}`) |
-| TC-PN-06 | FR-PN-03 | 01/04: tồn 2 ngày, chạy job 2 lần | Một `HuyPhepTon` −2 |
+| TC-PN-06 *(đổi v0.13)* | FR-PN-03 | 01/04: tồn 2 ngày, kỳ chưa chốt tồn, chạy job 2 lần | Không `HuyPhepTon`; một nhắc W7010 / ngày; tồn không còn được phân bổ |
 | TC-PN-07 | BR-PN-05/06 | Đơn 30/03–02/04/2027 (tồn 4) | 30–31/03 trừ tồn 2026; 01–02/04 trừ 2027 |
-| TC-PN-08 | BR-CN-03 | Hủy đơn đó ngày 05/04 | `HoanLai` tồn rồi `HuyPhepTon` ngay; phần 2027 hoàn bình thường |
+| TC-PN-08 *(đổi v0.13)* | BR-CN-03 | Hủy đơn đó ngày 05/04, kỳ 2026 chưa chốt tồn | `HoanLai` tồn (chờ quy đổi khi chốt tồn); phần 2027 hoàn bình thường |
 | TC-PN-09 | BR-CN-04 / Q-4C-07 | Đơn 29/12/2026–05/01/2027 khi chưa cấp 2027, quỹ 2026 đủ / không đủ | Đủ ⇒ OK; thiếu ⇒ E7023 |
 | TC-PN-10 | FR-PN-04 | Điều chỉnh −5 khi khả dụng 3 | E7002 |
 | TC-PN-11 | FR-PN-07 | Tệp đầu kỳ có 1 dòng mã NV sai | E7024 kèm số dòng, không nhập dòng nào |
 | TC-PN-12 | BR-SD-03 | Nhập đầu kỳ lần 2 cho cùng NV | Dòng đó lỗi trùng |
 | TC-PN-13 | FR-PN-06 | Số dư khi có 1 đơn chờ 2 ngày | `choDuyet` 2, `conLai` đã trừ |
+
+### 2.2a Kỳ phép năm *(v0.13 – [analyze/ky-phep-nam.md](analyze/ky-phep-nam.md) §12)*
+| TC | FR / BR | Kịch bản | Kỳ vọng |
+|---|---|---|---|
+| TC-KP-01 | BR-KP-01 | Job cấp phép năm N chạy 2 lần | Đúng một `KyPhepNam` N, `Mo`, `HanTon` = 31/03/N+1 |
+| TC-KP-02 | FR-PN-08 | Chốt năm khi kỳ đơn từ 12/N chưa chốt công | E7032, không có ảnh chụp |
+| TC-KP-03 | FR-PN-08 | Chốt năm hợp lệ (NV ví dụ: định mức 12, dùng 8) | Ảnh chụp `DinhMuc 12, DaCap 12, DaDung 8, TonChuyen 4`; không bút toán mới |
+| TC-KP-04 | BR-KP-04 | `dieuChinhSoDuNghi` / `nhapSoDuDauKy` với `NamPhep = N` sau chốt năm | E7031 |
+| TC-KP-05 | BR-KP-05 | Chốt tồn trước `HanTon` | E7029 |
+| TC-KP-06 | FR-PN-09 | Dùng 1 ngày tồn 10/02, chốt tồn 02/04 chọn kỳ 04 | `QuyDoiTienPhepTon −3` (`QDT:N`), `TonDaDung 1`, `TonQuyDoiTien 3`; chốt lần 2 ⇒ E7029, không ghi thêm |
+| TC-KP-07 | BR-KP-06 | NV có bút toán hạn riêng 30/06 | Bỏ qua khi chốt tồn, nằm trong danh sách gia hạn riêng |
+| TC-KP-08 | BR-CN-03 (thay đổi) | Hủy đơn đã trừ tồn sau khi chốt tồn | `HoanLai +1` + `QuyDoiTienPhepTon −1` gắn kỳ lương đang mở |
+| TC-KP-09 | BR-KP-07 | Mở lại khi kỳ lương nhận đã `DaKhoa` | E7030 |
+| TC-KP-10 | BR-KP-07 | Mở lại hợp lệ, thiếu lý do / có lý do | E7026 / bút toán `QDT` bị đảo bằng `DieuChinh`, kỳ về `DaChotNam`, có nhật ký |
+| TC-KP-11 | FR-PN-03 (thay đổi) | Hôm nay > `HanTon`, kỳ chưa chốt tồn, đơn có ngày sau hạn | Job ghi W7010, không ghi `HuyPhepTon`; đơn không trừ vào tồn |
+| TC-KP-12 | BR-CN-06 | NV nghỉ việc trước chốt tồn | Không có dòng quy đổi (đã `ThanhToanNghiViec`) |
+| TC-KP-13 | Quyền | TBP / NV gọi `chotTonPhep` | Bị chặn `PHEP.QUAN_LY` |
 
 ### 2.3 Đơn nghỉ & duyệt
 | TC | FR / BR | Kịch bản | Kỳ vọng |
@@ -120,9 +137,10 @@
 | TC-FE-09 | Kéo thả trả lỗi ⇒ thẻ về chỗ cũ; bàn phím ← / → / Shift / Enter / Esc |
 | TC-FE-10 | Chuyển Gantt ↔ danh sách giữ bộ lọc và URL |
 | TC-FE-07 | `WinTimePicker`: nhập bàn phím, bước 15 phút, `aria-label` |
+| TC-FE-11 *(v0.13)* | Tab Kỳ phép năm: nút theo trạng thái / ngày (khóa kèm lý do); trang chốt tính tổng, bắt chọn kỳ lương ở bước chốt tồn |
 
 ## 3. Ma trận phủ
-Mỗi FR ở [01 §3](01-dac-ta-yeu-cau.md#3-yêu-cầu-chức-năng) có ≥ 1 TC; mỗi mã E7001–E7026 có ≥ 1 TC kiểm trả đúng mã (kiểm khi viết test, bổ sung TC nếu thiếu). Phân quyền kiểm cho 6 vai trò mặc định ở các mutation đổi trạng thái.
+Mỗi FR ở [01 §3](01-dac-ta-yeu-cau.md#3-yêu-cầu-chức-năng) có ≥ 1 TC; mỗi mã E7001–E7026, E7029–E7032 (v0.13) có ≥ 1 TC kiểm trả đúng mã (kiểm khi viết test, bổ sung TC nếu thiếu). Phân quyền kiểm cho 6 vai trò mặc định ở các mutation đổi trạng thái.
 
 ## 4. Kịch bản E2E Playwright
 
@@ -137,6 +155,7 @@ Mỗi FR ở [01 §3](01-dac-ta-yeu-cau.md#3-yêu-cầu-chức-năng) có ≥ 1 
 | E2E-47 | Đơn hộ & phạm vi | HR, TBP | HR lập đơn hộ NV HK; TBP FO không thấy đơn đó | – | – |
 | E2E-49 | Lịch nghỉ phép & kéo thả | NV, TBP | NV gửi đơn 2 ngày → mở Lịch (Gantt) → kéo thẻ sang tuần sau → xác nhận → TBP xem danh sách | Thẻ ở ngày mới, số dư không đổi tổng; TBP thấy đơn ở tuần mới, không có nút đổi thời gian | – |
 | E2E-48 | Ngôn ngữ | NV | Đổi en / fr ở form gửi đơn và thông báo | Không còn chuỗi tiếng Việt cứng | – |
+| E2E-50 *(v0.13)* | Chốt kỳ phép năm | HR | Dữ liệu mẫu có kỳ năm trước `DaChotNam`, hạn tồn đã qua → mở tab Kỳ phép năm → Chốt tồn → xem trước → chọn kỳ lương → xác nhận | Badge Đã chốt tồn; tổng quy đổi khớp xem trước; số dư NV mẫu không còn tồn | Mở lại kỳ sau khi chạy |
 
 Điều kiện chung: seed `Seed:DuLieuMau` (06 D4F.1), đồng hồ server không giả lập ⇒ dữ liệu ngày tương đối với hôm nay; kịch bản lễ dùng ngày lễ seed của năm hiện tại / năm sau.
 
@@ -149,7 +168,7 @@ Mỗi FR ở [01 §3](01-dac-ta-yeu-cau.md#3-yêu-cầu-chức-năng) có ≥ 1 
 ## 6. Checklist UAT cho HR / Kế toán
 - [ ] Danh mục loại nghỉ, giới hạn, ngày lễ năm tới khớp chính sách công ty và thông báo nhà nước.
 - [ ] Số dư phép của 10 NV mẫu khớp bảng tính hiện hành (gồm NV năm đầu, NV tròn 5 năm).
-- [ ] Phép tồn hết hạn 01/04 đúng; NV được báo trước (W7005).
+- [ ] *(v0.13)* Phép tồn: NV được báo trước (W7005); sau hạn không dùng được; HR chốt năm / chốt tồn, số ngày quy đổi tiền của 10 NV mẫu khớp bảng tính; Kế toán xác nhận đơn giá và thuế / BH (Q-KP-01, Q-KP-02).
 - [ ] Phân đoạn OT 8 tình huống mẫu và 1 tháng dữ liệu thật khớp tính tay của Kế toán.
 - [ ] Trần OT: phiếu vượt bị chặn; 80% chuyển GM.
 - [ ] Nghỉ bù: cộng, dùng, hết hạn đúng; phần chênh hiển thị trong tổng hợp.

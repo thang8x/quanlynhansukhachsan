@@ -40,6 +40,7 @@ export const DashboardKpiQuery = graphql(`
         ngayVaoLam
         soNgayPhepConLai
         soGioNghiBuConLai
+        soGioNghiBuSapHetHan
       }
     }
   }
@@ -86,6 +87,20 @@ export const DashboardHangChoQuery = graphql(`
           hanDuyet
           trangThai
         }
+      }
+    }
+  }
+`)
+
+/** Khối W7010 cho HR (đợt 4B): kỳ phép năm quá hạn tồn mà chưa chốt tồn; null khi thiếu quyền PHEP.QUAN_LY. */
+export const DashboardCanhBaoKyPhepQuery = graphql(`
+  query DashboardCanhBaoKyPhep {
+    tongQuanDashboard {
+      canhBaoKyPhep {
+        nam
+        hanTon
+        trangThai
+        ma
       }
     }
   }

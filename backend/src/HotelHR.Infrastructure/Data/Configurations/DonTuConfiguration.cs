@@ -18,6 +18,9 @@ internal sealed class DonTuConfiguration : IEntityTypeConfiguration<DonTu>
             t.HasCheckConstraint("CK_DonTu_ThoiGianOT", "[ThoiDiemKetThuc] IS NULL OR [ThoiDiemKetThuc] > [ThoiDiemBatDau]");
             t.HasCheckConstraint("CK_DonTu_SoLuong",
                 "([SoNgay] IS NULL OR [SoNgay] >= 0) AND ([SoGio] IS NULL OR [SoGio] >= 0) AND ([SoGioDem] IS NULL OR [SoGioDem] >= 0)");
+            t.HasCheckConstraint("CK_DonTu_ThoiGianOTThucTe",
+                "[ThoiDiemKetThucThucTe] IS NULL OR [ThoiDiemKetThucThucTe] > [ThoiDiemBatDauThucTe]");
+            t.HasCheckConstraint("CK_DonTu_GioCongNhan", "[GioCongNhan] IS NULL OR [GioCongNhan] >= 0");
         });
         b.HasDiscriminator(x => x.Loai)
             .HasValue<DonNghiPhep>(LoaiDon.NghiPhep)
@@ -30,6 +33,8 @@ internal sealed class DonTuConfiguration : IEntityTypeConfiguration<DonTu>
         b.HasIndex(x => new { x.NhanVienId, x.NgayGui });
 
         b.HasOne(x => x.NhanVien).WithMany().HasForeignKey(x => x.NhanVienId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne(x => x.NguoiLap).WithMany().HasForeignKey(x => x.NguoiLapId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne(x => x.TaiLieu).WithMany().HasForeignKey(x => x.TaiLieuId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 
@@ -38,6 +43,8 @@ internal sealed class DonNghiPhepConfiguration : IEntityTypeConfiguration<DonNgh
     public void Configure(EntityTypeBuilder<DonNghiPhep> b)
     {
         b.Property(x => x.SoGio).HasColumnName("SoGio");
+        b.HasOne(x => x.LoaiNghiPhep).WithMany().HasForeignKey(x => x.LoaiNghiPhepId).OnDelete(DeleteBehavior.Restrict);
+        b.HasMany(x => x.Ngay).WithOne(x => x.DonTu).HasForeignKey(x => x.DonTuId).OnDelete(DeleteBehavior.Cascade);
     }
 }
 
@@ -47,6 +54,10 @@ internal sealed class PhieuOTConfiguration : IEntityTypeConfiguration<PhieuOT>
     {
         b.Property(x => x.SoGio).HasColumnName("SoGio");
         b.HasIndex(x => new { x.NhanVienId, x.NgayOT });
+        b.Property(x => x.GioCongNhan).HasPrecision(5, 2);
+        b.Property(x => x.DaXacNhanGio).HasDefaultValue(false);
+        b.Property(x => x.LaLamLeTrongCa).HasDefaultValue(false);
+        b.HasMany(x => x.PhanDoan).WithOne(x => x.PhieuOT).HasForeignKey(x => x.DonTuId).OnDelete(DeleteBehavior.Cascade);
     }
 }
 
@@ -88,9 +99,41 @@ internal sealed class SoDuNghiConfiguration : IEntityTypeConfiguration<SoDuNghi>
             "[NgayHetHan] IS NULL OR [NgayHetHan] >= [NgayHieuLuc]"));
         b.Property(x => x.GhiChu).HasMaxLength(500);
         b.HasIndex(x => new { x.NhanVienId, x.LoaiQuy, x.NgayHieuLuc });
+        b.Property(x => x.MaNguon).HasMaxLength(60);
+        b.HasIndex(x => new { x.NhanVienId, x.MaNguon }).IsUnique()
+            .HasFilter("[MaNguon] IS NOT NULL AND [DaXoa] = 0");
 
         b.HasOne(x => x.NhanVien).WithMany().HasForeignKey(x => x.NhanVienId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.DonTu).WithMany().HasForeignKey(x => x.DonTuId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.ButToanGoc).WithMany().HasForeignKey(x => x.ButToanGocId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class DonNghiPhepNgayConfiguration : IEntityTypeConfiguration<DonNghiPhepNgay>
+{
+    public void Configure(EntityTypeBuilder<DonNghiPhepNgay> b)
+    {
+        b.ToTable("DonNghiPhepNgay", t => t.HasCheckConstraint("CK_DonNghiPhepNgay_SoLuong",
+            "[SoNgay] > 0 AND [SoNgay] <= 1 AND ([SoGio] IS NULL OR [SoGio] >= 0)"));
+        b.Property(x => x.SoNgay).HasPrecision(3, 1);
+        b.Property(x => x.SoGio).HasPrecision(5, 2);
+        b.HasIndex(x => new { x.DonTuId, x.Ngay }).IsUnique().HasFilter("[DaXoa] = 0");
+        b.HasIndex(x => x.Ngay);
+    }
+}
+
+internal sealed class PhieuOTPhanDoanConfiguration : IEntityTypeConfiguration<PhieuOTPhanDoan>
+{
+    public void Configure(EntityTypeBuilder<PhieuOTPhanDoan> b)
+    {
+        b.ToTable("PhieuOTPhanDoan", t =>
+        {
+            t.HasCheckConstraint("CK_PhieuOTPhanDoan_ThoiGian", "[DenLuc] > [TuLuc]");
+            t.HasCheckConstraint("CK_PhieuOTPhanDoan_SoGio", "[SoGio] > 0");
+        });
+        b.Property(x => x.SoGio).HasPrecision(5, 2);
+        b.Property(x => x.HeSo).HasPrecision(5, 2);
+        b.HasIndex(x => x.DonTuId);
+        b.HasIndex(x => new { x.NgayLich, x.LoaiNgay });
     }
 }

@@ -14,7 +14,7 @@ namespace HotelHR.Application.Services.QuyetDinh;
 /// </summary>
 public sealed class ApDungTheoLoai(
     IAppDbContext db, KiemTraQuyetDinh kiemTra, IBoPhanService boPhan, IThuHoiTaiKhoanNhanVien taiKhoan,
-    HopDongLaoDong.IChamDutHopDongService chamDut)
+    HopDongLaoDong.IChamDutHopDongService chamDut, NghiPhep.NghiViec.IChotNghiViec chotNghiViec)
 {
     /// <returns>Id tài khoản bị vô hiệu (thôi việc) để xóa cache phiên sau commit.</returns>
     public async Task<int?> ApDungAsync(QuyetDinhNhanSu qd, NhanVien nv, CancellationToken ct)
@@ -160,6 +160,7 @@ public sealed class ApDungTheoLoai(
             .Where(n => n.NhanVienId == nv.Id).ToListAsync(ct);
         foreach (var nk in dangMo) await DongAsync(nk, qd, ct);
         await chamDut.TheoQuyetDinhAsync(nv.Id, qd, ct); // 3D – BR-43
+        await chotNghiViec.ChotAsync(nv.Id, qd.NgayHieuLuc, qd.Id, ct); // M4 4E – 02 §7: hủy / rút ngắn đơn, chốt phép + nghỉ bù
         // TODO(M6): sinh biến động BHXH giảm lao động.
         return await taiKhoan.VoHieuHoaAsync(nv.Id, ct);
     }

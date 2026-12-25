@@ -4,12 +4,13 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { WinTabs } from '@/components/ui'
 import TabDinhMucPhep from '@/components/don-tu/cau-hinh/TabDinhMucPhep.vue'
+import TabKyPhepNam from '@/components/don-tu/cau-hinh/TabKyPhepNam.vue'
 import TabLoaiNghi from '@/components/don-tu/cau-hinh/TabLoaiNghi.vue'
 import TabNgayLe from '@/components/don-tu/cau-hinh/TabNgayLe.vue'
 import type { TheTab } from '@/types/ui'
 
 /**
- * Màn "Cấu hình nghỉ phép" (F4A.1 – module-4/05 §3.9): 3 tab, toàn màn cần `PHEP.QUAN_LY` (route guard).
+ * Màn "Cấu hình nghỉ phép" (F4A.1 – module-4/05 §3.9): 4 tab (đợt 4B thêm "Kỳ phép năm"), toàn màn cần `PHEP.QUAN_LY` (route guard).
  * Tab đang mở giữ trong `?tab=` để quay lại từ trang form đúng chỗ.
  */
 const { t } = useI18n()
@@ -20,6 +21,7 @@ const tabs = computed<TheTab[]>(() => [
   { key: 'loai-nghi', label: t('nghiPhep.cauHinh.tab.loaiNghi') },
   { key: 'ngay-le', label: t('nghiPhep.cauHinh.tab.ngayLe') },
   { key: 'dinh-muc', label: t('nghiPhep.cauHinh.tab.dinhMuc') },
+  { key: 'ky-phep', label: t('soDu.kyPhep.tab') },
 ])
 
 const tab = computed({
@@ -41,6 +43,7 @@ const tab = computed({
       <template #panel-loai-nghi><TabLoaiNghi /></template>
       <template #panel-ngay-le><TabNgayLe /></template>
       <template #panel-dinh-muc><TabDinhMucPhep /></template>
+      <template #panel-ky-phep><TabKyPhepNam /></template>
     </WinTabs>
   </div>
 </template>
