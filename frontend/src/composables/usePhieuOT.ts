@@ -129,9 +129,9 @@ export function useThaoTacPhieuOT() {
       moPayload((await tuChoi.mutate({ input: { id, rowVersion, lyDo: coChu(lyDo) } }))?.data?.tuChoiPhieuOT),
     huyAsync: async (id: number, rowVersion: string, lyDo: string) =>
       moPayload((await huy.mutate({ input: { id, rowVersion, lyDo: coChu(lyDo) } }))?.data?.huyPhieuOT),
-    xacNhanGioAsync: async (id: number, rowVersion: string, gioBatDau: string, gioKetThuc: string) =>
+    xacNhanGioAsync: async (id: number, rowVersion: string, gioBatDau: string, gioKetThuc: string, ghiChu = '') =>
       moPayload((await xacNhan.mutate({ input: {
-        id, rowVersion, gioBatDauThucTe: sangLocalTime(gioBatDau), gioKetThucThucTe: sangLocalTime(gioKetThuc),
+        id, rowVersion, gioBatDauThucTe: sangLocalTime(gioBatDau), gioKetThucThucTe: sangLocalTime(gioKetThuc), ghiChu: coChu(ghiChu),
       } }))?.data?.xacNhanGioOT),
     doiNghiBuAsync: async (id: number, rowVersion: string) =>
       moPayload((await doiNghiBu.mutate({ input: { id, rowVersion } }))?.data?.quyDoiOTSangNghiBu),

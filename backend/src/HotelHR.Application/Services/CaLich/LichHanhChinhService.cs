@@ -20,8 +20,8 @@ public interface ILichHanhChinhService
 }
 
 public sealed class LichHanhChinhService(
-    IAppDbContext db, PhamViLich phamVi, LichQuyUocService quyUoc, IThamSoService thamSo, TimeProvider time)
-    : ILichHanhChinhService
+    IAppDbContext db, PhamViLich phamVi, LichQuyUocService quyUoc, IThamSoService thamSo, ChamCong.INgayCongService ngayCong,
+    TimeProvider time) : ILichHanhChinhService
 {
     public async Task<int> SinhAsync(DateOnly tuNgay, DateOnly denNgay, int? boPhanId, CancellationToken ct = default)
     {
@@ -29,7 +29,10 @@ public sealed class LichHanhChinhService(
             throw new LoiNghiepVuException(PhamViCaLich.KhongDuQuyen, "Bạn không có quyền với dữ liệu này.");
         await phamVi.DamBaoKhoangAsync(tuNgay, denNgay, ct);
         await db.DamBaoKyMoAsync(tuNgay, denNgay, ct);
-        return await GhiAsync(tuNgay, denNgay, boPhanId, ct);
+        var dem = await GhiAsync(tuNgay, denNgay, boPhanId, ct);
+        // Sinh cho ngày đã qua ⇒ tính ngày công (TinhLai tự cắt đến hôm nay).
+        if (dem > 0 && tuNgay <= time.HomNay()) await ngayCong.TinhLaiAsync(null, tuNgay, denNgay, ct);
+        return dem;
     }
 
     public Task<int> SinhChoJobAsync(DateOnly tuNgay, DateOnly denNgay, CancellationToken ct = default) =>

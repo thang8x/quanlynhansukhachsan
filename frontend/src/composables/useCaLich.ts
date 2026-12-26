@@ -36,9 +36,15 @@ import { moPayload } from '@/utils/loi'
 
 /** Danh mục ca – đợt 5A (module-5/04 §2.1, §3): đọc danh sách + mọi thao tác ghi; lỗi nghiệp vụ ném `LoiUngDung`. */
 
-export function useDanhSachCa(boPhanId: MaybeRefOrGetter<number | null> = null, baoGomNgung: MaybeRefOrGetter<boolean> = true) {
+/**
+ * `canBoPhan`: chỉ gọi khi đã có bộ phận – tránh gửi trước một request `boPhanId = null` (= tất cả) rồi bị Apollo hủy
+ * ngay khi bộ phận mặc định được chọn (backend nhận TaskCanceledException).
+ */
+export function useDanhSachCa(boPhanId: MaybeRefOrGetter<number | null> = null, baoGomNgung: MaybeRefOrGetter<boolean> = true,
+  canBoPhan = false) {
   const { result, loading, error, refetch } = useQuery(DanhSachCaQuery,
-    () => ({ boPhanId: toValue(boPhanId), baoGomNgung: toValue(baoGomNgung) }), { fetchPolicy: 'cache-and-network' })
+    () => ({ boPhanId: toValue(boPhanId), baoGomNgung: toValue(baoGomNgung) }),
+    () => ({ enabled: !canBoPhan || toValue(boPhanId) !== null, fetchPolicy: 'cache-and-network' as const }))
   const danhSach = computed<CaFieldsFragment[]>(() => result.value?.danhSachCa ?? [])
   return { danhSach, loading, error, refetch }
 }
@@ -50,9 +56,11 @@ export function useMauXoayVong(boPhanId: MaybeRefOrGetter<number | null> = null)
   return { danhSach, loading, error, refetch }
 }
 
-export function useKip(boPhanId: MaybeRefOrGetter<number | null> = null) {
+/** `canBoPhan`: xem `useDanhSachCa`. */
+export function useKip(boPhanId: MaybeRefOrGetter<number | null> = null, canBoPhan = false) {
   const { result, loading, error, refetch } = useQuery(DanhSachKipQuery,
-    () => ({ boPhanId: toValue(boPhanId) }), { fetchPolicy: 'cache-and-network' })
+    () => ({ boPhanId: toValue(boPhanId) }),
+    () => ({ enabled: !canBoPhan || toValue(boPhanId) !== null, fetchPolicy: 'cache-and-network' as const }))
   const danhSach = computed<KipFieldsFragment[]>(() => result.value?.danhSachKip ?? [])
   return { danhSach, loading, error, refetch }
 }

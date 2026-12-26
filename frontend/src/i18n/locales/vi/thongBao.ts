@@ -1,4 +1,5 @@
 import thongBaoCaLich from './thongBaoCaLich'
+import thongBaoChamCong from './thongBaoChamCong'
 import thongBaoDonTu from './thongBaoDonTu'
 
 /**
@@ -298,4 +299,5 @@ export default {
   Q7011: 'Quy đổi {soNgay} ngày phép tồn năm {nam} của {soNv} nhân viên vào kỳ lương {ky}?',
   ...thongBaoDonTu,
   ...thongBaoCaLich,
+  ...thongBaoChamCong,
 }

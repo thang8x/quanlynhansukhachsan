@@ -1,3 +1,4 @@
+import chamCong from './chamCong'
 import type { MessageSchema } from '../vi'
 import caLich from './caLich'
 import chung from './chung'
@@ -15,5 +16,5 @@ import kyDonTu from './kyDonTu'
 import lich from './lich'
 import vanBan from './vanBan'
 
-const en: MessageSchema = { caLich, chung, dashboard, donTu, hopDong, kyDonTu, lich, nghiPhep, phuLuc, quyetDinh, soDu, tangCa, thongBao, tuyenDung, vanBan }
+const en: MessageSchema = { caLich, chamCong, chung, dashboard, donTu, hopDong, kyDonTu, lich, nghiPhep, phuLuc, quyetDinh, soDu, tangCa, thongBao, tuyenDung, vanBan }
 export default en

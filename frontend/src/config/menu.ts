@@ -99,8 +99,11 @@ export const MENU: readonly NhomMenu[] = [
         dieuKien: { quyen: ['LICH.XEM'], canNhanVien: true }, trangThai: 'san-sang', loiTat: true, tuKhoa: ['doi ca', 'nhuong ca'],
         moTa: 'Lịch ca làm việc theo tháng, đổi / nhường ca.',
       },
-      sapCo({ ma: 'ca-nhan.cham-cong', ten: 'Công của tôi', icon: Clock, routeName: 'ca-nhan.cham-cong', duongDan: '/ca-nhan/cham-cong',
-        dieuKien: { quyen: ['CHAM_CONG.XEM'], canNhanVien: true }, moc: 'M5', moTa: 'Giờ vào/ra, công, tăng ca của bạn.' }),
+      {
+        ma: 'ca-nhan.cham-cong', ten: 'Công của tôi', icon: Clock, routeName: 'ca-nhan.cham-cong', duongDan: '/ca-nhan/cham-cong',
+        dieuKien: { quyen: ['CHAM_CONG.XEM'], canNhanVien: true }, trangThai: 'san-sang', tuKhoa: ['giai trinh', 'cong'],
+        moTa: 'Giờ vào/ra, công, tăng ca của bạn.',
+      },
       {
         // Đợt 4B: tab "Số dư"; tab đơn nghỉ phép / tăng ca thêm ở 4C / 4D.
         ma: 'ca-nhan.don', ten: 'Đơn của tôi', icon: FilePen, routeName: 'ca-nhan.don', duongDan: '/ca-nhan/don',
@@ -164,8 +167,11 @@ export const MENU: readonly NhomMenu[] = [
         dieuKien: { quyen: ['LICH.XEM'], phamViToiThieu: 'BO_PHAN' }, trangThai: 'san-sang', loiTat: true, tuKhoa: ['xep ca', 'phan ca'],
         moTa: 'Xếp ca cho bộ phận theo tháng, sinh theo mẫu, công bố.',
       },
-      sapCo({ ma: 'cham-cong.ngay', ten: 'Chấm công', icon: Fingerprint, routeName: 'cham-cong.ngay', duongDan: '/cham-cong',
-        dieuKien: { quyen: ['CHAM_CONG.XEM'], phamViToiThieu: 'BO_PHAN' }, moc: 'M5', tuKhoa: ['van tay'], moTa: 'Dữ liệu vào/ra, đối soát với lịch ca.' }),
+      {
+        ma: 'cham-cong.ngay', ten: 'Chấm công', icon: Fingerprint, routeName: 'cham-cong.ngay', duongDan: '/cham-cong',
+        dieuKien: { quyen: ['CHAM_CONG.XEM'], phamViToiThieu: 'BO_PHAN' }, trangThai: 'san-sang', tuKhoa: ['van tay', 'import'],
+        moTa: 'Dữ liệu vào/ra, đối soát với lịch ca.',
+      },
       sapCo({ ma: 'cham-cong.bang-cong', ten: 'Bảng công', icon: Sheet, routeName: 'cham-cong.bang-cong', duongDan: '/cham-cong/bang-cong',
         dieuKien: { quyen: ['BANG_CONG.XEM'] }, moc: 'M5', moTa: 'Tổng hợp, xác nhận và chốt công tháng.' }),
     ],

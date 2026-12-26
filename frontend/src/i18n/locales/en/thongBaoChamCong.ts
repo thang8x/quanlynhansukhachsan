@@ -1,0 +1,23 @@
+/** Module 5 notification codes – attendance & explanations, batch 5C. Merged into `thongBao`. */
+export default {
+  E8017: 'The file does not match the template – columns must be: Employee code, Date, Time in, Time out.',
+  E8018: 'The file has too many rows (maximum {chiTiet}).',
+  E8020: 'Invalid file: only .xlsx up to 5 MB is accepted.',
+  E8021: 'Time out must be after time in.',
+  E8022: 'The confirmed hours differ from the punch times – please add a note.',
+  E8023: 'This workday does not need an explanation.',
+  E8024: 'The explanation deadline has passed ({chiTiet} days).',
+  E8025: 'This workday already has an explanation awaiting approval.',
+  E8026: 'Enter a time in or a time out.',
+  E8027: 'The employee has no working shift on this day.',
+  W8020: 'The confirmed hours differ from the punch times by more than 5 minutes.',
+  W8021: 'No punch times to compare with.',
+  W8040: 'Worked on a public holiday without a holiday OT request.',
+  W8041: 'Present on a day off (no working shift).',
+  W8042: 'A full day of leave already has complete time in and time out – check the request.',
+  W8056: 'Late OT request – only HR may create it, a reason is required.',
+  N8002: 'Imported: {hopLe} valid rows, {loi} rows with errors.',
+  N8013: 'Explanation for {ngay} sent.',
+  N8014: 'Attendance entered manually.',
+  N8015: '{n} workdays recalculated.',
+}

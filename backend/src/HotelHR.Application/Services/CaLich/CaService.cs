@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using HotelHR.Application.Common;
 using HotelHR.Domain.Common;
 using HotelHR.Domain.Entities;
+using HotelHR.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace HotelHR.Application.Services.CaLich;
@@ -16,9 +17,11 @@ public interface ICaService
     Task<KetQuaCaDto> DoiTrangThaiAsync(int id, string rowVersion, bool dangHoatDong, CancellationToken ct = default);
 }
 
-public sealed partial class CaService(IAppDbContext db, PhamViCaLich phamVi, IThamSoService thamSo, TimeProvider time)
-    : ICaService
+public sealed partial class CaService(IAppDbContext db, PhamViCaLich phamVi, IThamSoService thamSo,
+    ChamCong.INgayCongService ngayCong, TimeProvider time) : ICaService
 {
+    /// <summary>Sửa ca ⇒ tính lại ngày công các dòng lịch dùng ca trong khoảng này trước hôm nay (kỳ đã chốt tự bỏ qua).</summary>
+    public const int SoNgayTinhLaiKhiSuaCa = 62;
     public const int DoDaiTen = 100;
     private const decimal CongToiDa = 3m;
     private const int PhutNghiToiDa = 240;
@@ -83,7 +86,20 @@ public sealed partial class CaService(IAppDbContext db, PhamViCaLich phamVi, ITh
         await GanAsync(x, lenh, ct);
         x.NgayCapNhat = DateTime.UtcNow; // chỉ đổi đoạn giờ thì gốc vẫn phải được kiểm RowVersion (interceptor ghi giá trị cuối)
         await db.LuuCoKiemTraAsync(ct);
+        await TinhLaiNgayCongAsync(x.Id, ct);
         return await KetQuaAsync(x.Id, true, ct);
+    }
+
+    /// <summary>02 §4.6: sửa ca (đoạn giờ, dung sai…) ⇒ mọi dòng lịch kỳ mở dùng ca đó.</summary>
+    private async Task TinhLaiNgayCongAsync(int caId, CancellationToken ct)
+    {
+        var homNay = time.HomNay();
+        var tu = homNay.AddDays(-SoNgayTinhLaiKhiSuaCa);
+        var dong = await db.LichLamViec.AsNoTracking()
+            .Where(l => l.CaId == caId && l.Ngay >= tu && l.Ngay <= homNay && l.TrangThai != TrangThaiLich.Nhap)
+            .Select(l => new { l.NhanVienId, l.Ngay }).ToListAsync(ct);
+        if (dong.Count == 0) return;
+        await ngayCong.TinhLaiAsync([.. dong.Select(d => d.NhanVienId).Distinct()], dong.Min(d => d.Ngay), homNay, ct);
     }
 
     public async Task<KetQuaCaDto> DoiTrangThaiAsync(int id, string rowVersion, bool dangHoatDong, CancellationToken ct = default)

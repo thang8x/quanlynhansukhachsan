@@ -1,0 +1,23 @@
+/** Codes de notification Module 5 – pointage et justifications, lot 5C. Fusionnés dans `thongBao`. */
+export default {
+  E8017: 'Le fichier ne respecte pas le modèle – colonnes attendues : Matricule, Date, Heure d’entrée, Heure de sortie.',
+  E8018: 'Le fichier contient trop de lignes (maximum {chiTiet}).',
+  E8020: 'Fichier invalide : seul le format .xlsx de 5 Mo maximum est accepté.',
+  E8021: 'L’heure de sortie doit être postérieure à l’heure d’entrée.',
+  E8022: 'Les heures confirmées diffèrent des pointages – veuillez ajouter une note.',
+  E8023: 'Cette journée ne nécessite pas de justification.',
+  E8024: 'Le délai de justification est dépassé ({chiTiet} jours).',
+  E8025: 'Cette journée a déjà une justification en attente.',
+  E8026: 'Saisissez une heure d’entrée ou de sortie.',
+  E8027: 'L’employé n’a pas de poste ce jour-là.',
+  W8020: 'Les heures confirmées diffèrent des pointages de plus de 5 minutes.',
+  W8021: 'Aucun pointage pour comparer.',
+  W8040: 'Travail un jour férié sans demande d’heures sup. de jour férié.',
+  W8041: 'Présent un jour de repos (aucun poste).',
+  W8042: 'Une journée de congé complète a déjà des pointages d’entrée et de sortie – vérifiez la demande.',
+  W8056: 'Demande d’heures sup. tardive – réservée aux RH, motif obligatoire.',
+  N8002: 'Import terminé : {hopLe} lignes valides, {loi} lignes en erreur.',
+  N8013: 'Justification du {ngay} envoyée.',
+  N8014: 'Pointage saisi manuellement.',
+  N8015: '{n} journées recalculées.',
+}

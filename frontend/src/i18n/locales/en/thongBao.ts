@@ -1,4 +1,5 @@
 import thongBaoCaLich from './thongBaoCaLich'
+import thongBaoChamCong from './thongBaoChamCong'
 import thongBaoDonTu from './thongBaoDonTu'
 
 export default {
@@ -286,4 +287,5 @@ export default {
   Q7011: 'Pay out {soNgay} carry-over days of {nam} for {soNv} employees in payroll period {ky}?',
   ...thongBaoDonTu,
   ...thongBaoCaLich,
+  ...thongBaoChamCong,
 }

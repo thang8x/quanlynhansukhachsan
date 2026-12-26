@@ -182,8 +182,8 @@ Nghỉ phép, nghỉ bù & tăng ca tách khỏi mốc Ca & Chấm công và là
 | Đợt | Nội dung | Phụ thuộc | Ước lượng | Trạng thái |
 |---|---|---|---|---|
 | 5A | Ca & danh mục | M4 | ≈ 4 ngày | ✅ G5 / G6 2026-12-25 |
-| 5B | Lịch làm việc & đổi ca | 5A | ≈ 7 ngày | ⏳ code xong, chờ G5 / G6 (2026-12-26) |
-| 5C | Chấm công | 5B | ≈ 7 ngày | ⬜ |
+| 5B | Lịch làm việc & đổi ca | 5A | ≈ 7 ngày | ✅ G5 / G6 2026-12-26 |
+| 5C | Chấm công | 5B | ≈ 7 ngày | ⏳ Code xong 2026-12-26, chờ G5 / G6 |
 | 5D | Bảng công & chốt | 5C | ≈ 4 ngày | ⬜ |
 | 5E | Dữ liệu mẫu, E2E-51..60, UAT | 5D | ≈ 3 ngày | ⬜ |
 

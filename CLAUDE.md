@@ -369,6 +369,7 @@ Frontend sử dụng:
 - TypeScript.
 - GraphQL Client: Apollo Client hoặc Urql.
 - Hỗ trợ đa ngôn ngữ: Tiếng Việt, Tiếng Anh và Tiếng Pháp.
+- Kích hoạt skill `frontend-development` để thiết kế giao diện hiện đại, đẹp mắt
 
 ### Thiết kế giao diện (UI Design)
 

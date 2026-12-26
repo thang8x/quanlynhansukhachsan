@@ -43,6 +43,6 @@ public static class PhieuOTMutations
     [Error<LoiNghiepVu>]
     [UseMutationConvention(PayloadFieldName = "ketQua")]
     public static Task<KetQuaPhieuOTDto> XacNhanGioOTAsync(int id, string rowVersion, TimeOnly gioBatDauThucTe,
-        TimeOnly gioKetThucThucTe, IDuyetPhieuOTService s, CancellationToken ct)
-        => s.XacNhanGioAsync(id, rowVersion, gioBatDauThucTe, gioKetThucThucTe, ct);
+        TimeOnly gioKetThucThucTe, string? ghiChu, IDuyetPhieuOTService s, CancellationToken ct)
+        => s.XacNhanGioAsync(id, rowVersion, gioBatDauThucTe, gioKetThucThucTe, ghiChu, ct);
 }

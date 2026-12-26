@@ -25,7 +25,7 @@ watch([macDinh, luaChon], () => {
   if (boPhanId.value === null) boPhanId.value = macDinh.value ?? luaChon.value[0]?.value ?? null
 }, { immediate: true })
 
-const { danhSach: dsCa, loading: taiCa } = useDanhSachCa(boPhanId, false)
+const { danhSach: dsCa, loading: taiCa } = useDanhSachCa(boPhanId, false, true)
 const caLam = computed(() => dsCa.value.filter((c) => !c.laCaNghi && (c.boPhanId == null || c.boPhanId === boPhanId.value)))
 const { danhSach, loading, error } = useDinhBien(boPhanId)
 const ghi = useGhiCaLich()

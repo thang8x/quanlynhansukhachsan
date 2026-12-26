@@ -65,6 +65,7 @@ public interface IAppDbContext
     DbSet<BangCong> BangCong { get; }
     DbSet<XacNhanBangCongBoPhan> XacNhanBangCongBoPhan { get; }
     DbSet<DonDoiCa> DonDoiCa { get; }
+    DbSet<DonGiaiTrinhChamCong> DonGiaiTrinhChamCong { get; }
     DbSet<LoaiNghiPhep> LoaiNghiPhep { get; }
     DbSet<NgayNghiTuanKhaiBao> NgayNghiTuanKhaiBao { get; }
     DbSet<DonTu> DonTu { get; }

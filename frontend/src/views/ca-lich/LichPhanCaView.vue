@@ -11,6 +11,7 @@ import HopThoaiCongBoLich from '@/components/ca-lich/luoi/HopThoaiCongBoLich.vue
 import HopThoaiSinhLich from '@/components/ca-lich/luoi/HopThoaiSinhLich.vue'
 import LuoiLich, { type OCanGan } from '@/components/ca-lich/luoi/LuoiLich.vue'
 import { useBoPhanCaLich, useDanhSachCa, useKip } from '@/composables/useCaLich'
+import { useGiaTriTre } from '@/composables/useGiaTriTre'
 import { useHoiKhiRoiTrang } from '@/composables/useHoiKhiRoiTrang'
 import { useGhiLich, useLuoiLich } from '@/composables/useLichLamViec'
 import { useQuyen } from '@/composables/useQuyen'
@@ -43,13 +44,14 @@ const boPhanId = ref<number | null>(null)
 watch([macDinh, dsBoPhan], () => { if (boPhanId.value === null) boPhanId.value = macDinh.value ?? dsBoPhan.value[0]?.value ?? null }, { immediate: true })
 const kipId = ref<number | null>(null)
 const timKiem = ref('')
-const { danhSach: dsKip } = useKip(boPhanId)
+const timKiemTre = useGiaTriTre(timKiem)
+const { danhSach: dsKip } = useKip(boPhanId, true)
 const luaChonKip = computed(() => dsKip.value.map((k) => ({ value: k.id, label: `${k.ma} – ${k.ten}` })))
-const { danhSach: dsCaTat } = useDanhSachCa(boPhanId, false)
+const { danhSach: dsCaTat } = useDanhSachCa(boPhanId, false, true)
 const dsCa = computed(() => dsCaTat.value.filter((c) => c.boPhanId == null || c.boPhanId === boPhanId.value))
 
 const { luoi, loading, error } = useLuoiLich(() => ({
-  boPhanId: boPhanId.value, tuNgay: khoang.value.tu, denNgay: khoang.value.den, kipId: kipId.value, timKiem: timKiem.value,
+  boPhanId: boPhanId.value, tuNgay: khoang.value.tu, denNgay: khoang.value.den, kipId: kipId.value, timKiem: timKiemTre.value,
 }))
 const coTheSua = computed(() => !!luoi.value?.coTheSua)
 const ghi = useGhiLich()

@@ -157,4 +157,23 @@ public class DonNghiPhepServiceTests
         Assert.Equal(MaLoiNghiPhep.DonViNghiKhongHopLe,
             (await Assert.ThrowsAsync<LoiNghiepVuException>(() => host.GuiAsync(NghiBu, T2.AddDays(3), T2.AddDays(3), soGio: 9))).Ma);
     }
+
+    [Fact]
+    public async Task M5_W8042_don_ca_ngay_cho_ngay_da_co_log_du()
+    {
+        var (host, nv, _, _) = await TaoAsync();
+        await using var _h = host;
+        var ngay = new DateOnly(2027, 2, 23);
+        var ca = await ChamCongMau.CaAsync(host, "S", 6, 14);
+        await ChamCongMau.LichAsync(host, nv.NhanVienId, ngay, ca);
+        await ChamCongMau.LogAsync(host, nv.NhanVienId, ngay, NguonChamCong.ImportExcel, (6, 0, 0), (14, 0, 0));
+        await host.GoiAsync<HotelHR.Application.Services.ChamCong.INgayCongService, HotelHR.Application.Services.ChamCong.KetQuaTinhLaiDto>(
+            s => s.TinhLaiAsync([nv.NhanVienId], ngay, ngay));
+
+        var kq = await host.GuiAsync(PhepNam, ngay, ngay);
+
+        Assert.Contains(HotelHR.Application.Services.ChamCong.MaCanhBaoNgayCong.NghiCoLogDu, kq.CanhBao);
+        var khongLog = await host.GuiAsync(PhepNam, ngay.AddDays(1), ngay.AddDays(1));
+        Assert.DoesNotContain(HotelHR.Application.Services.ChamCong.MaCanhBaoNgayCong.NghiCoLogDu, khongLog.CanhBao);
+    }
 }

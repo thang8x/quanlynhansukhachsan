@@ -11,7 +11,7 @@ public sealed class HangChoDonNghi(IAppDbContext db, ICurrentUser user, IDonNghi
 {
     public bool CoQuyen => user.CoQuyen(DanhSachQuyen.DonDuyet) || user.CoQuyen(DanhSachQuyen.DonDuyetCap2);
 
-    /// <param name="loaiDon">NghiPhep (4C), DangKyOT (4D) hoặc DoiCa (M5 – 5B).</param>
+    /// <param name="loaiDon">NghiPhep (4C), DangKyOT (4D), DoiCa (M5 – 5B) hoặc GiaiTrinhChamCong (5C).</param>
     public async Task<(int SoLuong, IReadOnlyList<MucChoDuyet> Muc)> LayAsync(int soMuc, CancellationToken ct,
         LoaiDon loaiDon = LoaiDon.NghiPhep)
     {
@@ -19,6 +19,7 @@ public sealed class HangChoDonNghi(IAppDbContext db, ICurrentUser user, IDonNghi
         {
             LoaiDon.DangKyOT => LoaiYeuCauDuyet.TangCa,
             LoaiDon.DoiCa => LoaiYeuCauDuyet.DoiCa,
+            LoaiDon.GiaiTrinhChamCong => LoaiYeuCauDuyet.GiaiTrinhChamCong,
             _ => LoaiYeuCauDuyet.NghiPhep,
         };
         var ds = await don.ChoDuyetAsync([loaiDon], null, ct);

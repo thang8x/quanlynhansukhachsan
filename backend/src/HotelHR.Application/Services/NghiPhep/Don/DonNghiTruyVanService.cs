@@ -30,7 +30,8 @@ public interface IDonNghiTruyVanService
 
 public sealed class DonNghiTruyVanService(
     IAppDbContext db, ICurrentUser user, IPhamViDuLieuService phamVi, QuyenDonNghi quyen,
-    TangCa.IPhieuOTTruyVanService phieuOT, CaLich.IDoiCaTruyVanService doiCa) : IDonNghiTruyVanService
+    TangCa.IPhieuOTTruyVanService phieuOT, CaLich.IDoiCaTruyVanService doiCa,
+    ChamCong.IGiaiTrinhTruyVanService giaiTrinh) : IDonNghiTruyVanService
 {
     private static readonly TrangThaiDon[] ChoDuyet = [TrangThaiDon.ChoDuyet, TrangThaiDon.ChoGMDuyet];
 
@@ -67,6 +68,7 @@ public sealed class DonNghiTruyVanService(
         }
         if (CoLoai(loaiDon, LoaiDon.DangKyOT)) ds.AddRange(await phieuOT.CuaToiAsync(trangThai, nam, ct));
         if (CoLoai(loaiDon, LoaiDon.DoiCa)) ds.AddRange(await doiCa.CuaToiAsync(trangThai, nam, ct)); // M5 – 5B
+        if (CoLoai(loaiDon, LoaiDon.GiaiTrinhChamCong)) ds.AddRange(await giaiTrinh.CuaToiAsync(trangThai, nam, ct)); // M5 – 5C
         return [.. ds.OrderByDescending(d => d.NgayGui).ThenByDescending(d => d.Id)];
     }
 
@@ -93,6 +95,7 @@ public sealed class DonNghiTruyVanService(
         }
         if (CoLoai(loaiDon, LoaiDon.DangKyOT)) ketQua.AddRange(await phieuOT.ChoDuyetAsync(boPhanId, ct));
         if (CoLoai(loaiDon, LoaiDon.DoiCa)) ketQua.AddRange(await doiCa.ChoDuyetAsync(boPhanId, ct)); // M5 – 5B
+        if (CoLoai(loaiDon, LoaiDon.GiaiTrinhChamCong)) ketQua.AddRange(await giaiTrinh.ChoDuyetAsync(boPhanId, ct)); // M5 – 5C
         return [.. ketQua.OrderBy(d => d.NgayGui).ThenBy(d => d.Id)];
     }
 

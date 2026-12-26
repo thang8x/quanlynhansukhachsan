@@ -1,3 +1,4 @@
+import chamCong from './chamCong'
 import caLich from './caLich'
 import chung from './chung'
 import dashboard from './dashboard'
@@ -15,6 +16,6 @@ import lich from './lich'
 import vanBan from './vanBan'
 
 /** Ngôn ngữ mặc định – cấu trúc khóa của các ngôn ngữ khác phải khớp (kiểm bằng type `MessageSchema`). */
-const vi = { caLich, chung, dashboard, donTu, hopDong, kyDonTu, lich, nghiPhep, phuLuc, quyetDinh, soDu, tangCa, thongBao, tuyenDung, vanBan }
+const vi = { caLich, chamCong, chung, dashboard, donTu, hopDong, kyDonTu, lich, nghiPhep, phuLuc, quyetDinh, soDu, tangCa, thongBao, tuyenDung, vanBan }
 export default vi
 export type MessageSchema = typeof vi

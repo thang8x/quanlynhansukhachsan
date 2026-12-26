@@ -8,6 +8,7 @@ using HotelHR.Application.Services.HopDongLaoDong.InVanBan;
 using HotelHR.Application.Services.HopDongLaoDong.LuongApDung;
 using HotelHR.Application.Services.HopDongLaoDong.PhuLuc;
 using HotelHR.Application.Services.CaLich;
+using HotelHR.Application.Services.ChamCong;
 using HotelHR.Application.Services.NghiPhep;
 using HotelHR.Application.Services.NghiPhep.CapPhep;
 using HotelHR.Application.Services.NghiPhep.ChotKy;
@@ -162,6 +163,19 @@ public static class DependencyInjection
         services.AddScoped<DoiCaTruyVanService>();
         services.AddScoped<IDoiCaTruyVanService>(sp => sp.GetRequiredService<DoiCaTruyVanService>());
         services.AddScoped<IDoiCaService, DoiCaService>();
+        // Module 5 – chấm công (5C)
+        services.AddScoped<NapNgayCong>();
+        services.AddScoped<INgayCongService, NgayCongService>();
+        services.AddScoped<INgayCongThayDoi, NgayCongThayDoi>();
+        services.AddScoped<IGioThucTeNguon, GioThucTeNguon>();
+        services.AddScoped<IGoiYGioOTService, GoiYGioOTService>();
+        services.AddScoped<IImportChamCongService, ImportChamCongService>();
+        services.AddScoped<DungNgayCongDto>();
+        services.AddScoped<IChamCongTruyVanService, ChamCongTruyVanService>();
+        services.AddScoped<IChamCongService, ChamCongService>();
+        services.AddScoped<GiaiTrinhTruyVanService>();
+        services.AddScoped<IGiaiTrinhTruyVanService>(sp => sp.GetRequiredService<GiaiTrinhTruyVanService>());
+        services.AddScoped<IGiaiTrinhService, GiaiTrinhService>();
         services.AddScoped<ILoaiNghiPhepService, LoaiNghiPhepService>();
         services.AddScoped<INgayLeService, NgayLeService>();
         services.AddScoped<IDinhMucPhepService, DinhMucPhepService>();

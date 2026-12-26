@@ -38,5 +38,18 @@ export function routeCaLich(metaTuMenu: (routeName: string) => RouteMeta): Route
       path: `${GOC}/lich`, name: 'ca-lich.lich',
       component: () => import('@/views/ca-lich/LichPhanCaView.vue'), meta: { ...metaTuMenu('ca-lich.lich'), anTieuDe: true },
     },
+    // Đợt 5C – chấm công ngày, import, công của tôi (05 §3.7–§3.9)
+    {
+      path: 'cham-cong', name: 'cham-cong.ngay',
+      component: () => import('@/views/cham-cong/BangChamCongNgayView.vue'), meta: { ...metaTuMenu('cham-cong.ngay'), anTieuDe: true },
+    },
+    {
+      path: 'cham-cong/import', name: 'cham-cong.import', component: () => import('@/views/cham-cong/ImportChamCongView.vue'),
+      meta: { tieuDe: 'Import chấm công', dieuKien: { quyen: ['CHAM_CONG.IMPORT'] }, anTieuDe: true },
+    },
+    {
+      path: 'ca-nhan/cham-cong', name: 'ca-nhan.cham-cong',
+      component: () => import('@/views/ca-nhan/CongCuaToiView.vue'), meta: { ...metaTuMenu('ca-nhan.cham-cong'), anTieuDe: true },
+    },
   ]
 }

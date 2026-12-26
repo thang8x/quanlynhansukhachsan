@@ -185,4 +185,23 @@ public class DuyetPhieuOTServiceTests
         Assert.Equal((4m, 4m, 1m, 6.6m, 1), (dong.TongGio, dong.GioNgayThuong, dong.GioDem, dong.GioQuyDoi, dong.SoPhieu));
         Assert.Equal(0.1m, dong.TyLeTran);
     }
+
+    [Fact]
+    public async Task M5_xac_nhan_gio_lech_gio_quet_can_ghi_chu_E8022_va_tra_W8020()
+    {
+        var (host, nv, tbp, _, _) = await TaoAsync();
+        await using var _h = host;
+        var p = await host.TaoMotAsync(nv.NhanVienId, T3, G(18), G(20));
+        host.La(tbp);
+        var duyet = await host.DuyetAsync(p);
+        host.DatHomNay(T3.AddDays(1));
+        await ChamCongMau.LogAsync(host, nv.NhanVienId, T3, NguonChamCong.ImportExcel, (18, 0, 0), (19, 0, 0));
+
+        Assert.Equal(HotelHR.Application.Services.ChamCong.MaLoiChamCong.ThieuGhiChuLechGio,
+            await LoiAsync(() => host.XacNhanAsync(duyet, G(18), G(20))));
+        var kq = await host.GoiAsync<IDuyetPhieuOTService, KetQuaPhieuOTDto>(
+            s => s.XacNhanGioAsync(duyet.Id, Rv(duyet), G(18), G(20), "Quên quét thẻ ra"));
+        Assert.Contains(DoiChieuGioOT.LechGioQuet, kq.CanhBao);
+        Assert.True(kq.Phieu.DaXacNhanGio);
+    }
 }

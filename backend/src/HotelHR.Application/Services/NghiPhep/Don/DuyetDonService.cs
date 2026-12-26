@@ -23,7 +23,8 @@ public interface IDuyetDonService
 
 public sealed class DuyetDonService(
     IAppDbContext db, ICurrentUser user, QuyenDonNghi quyen, ISoDuNghiService soDu, TinHieuBaoHiemDonNghi baoHiem,
-    ILichLamViecNguon lich, TangCa.IDuyetPhieuOTService duyetPhieuOT, TimeProvider time) : IDuyetDonService
+    ILichLamViecNguon lich, TangCa.IDuyetPhieuOTService duyetPhieuOT, INgayCongThayDoi ngayCong, TimeProvider time)
+    : IDuyetDonService
 {
     private const int DoDaiYKien = 1000;
 
@@ -42,9 +43,19 @@ public sealed class DuyetDonService(
                 don.TrangThai = TrangThaiDon.DaDuyet;
             }
             Ghi(don, HanhDongDuyet.Duyet, truoc, KiemTra.TuyChon(yKien, "ý kiến", DoDaiYKien));
+            // module-5 Q-M5-29: đơn nghỉ được duyệt ⇒ giải trình chờ trong khoảng đơn tự hủy.
+            if (don.TrangThai == TrangThaiDon.DaDuyet)
+            {
+                await ChamCong.GiaiTrinhService.TuHuyChoTrongKhoangAsync(db, don.NhanVienId, don.TuNgay, don.DenNgay,
+                    user.Id ?? throw KhongDuQuyen(), time.GetUtcNow().UtcDateTime, c);
+                var caNgay = await db.DonNghiPhepNgay.AsNoTracking().Where(x => x.DonTuId == don.Id && x.Buoi == BuoiNghi.CaNgay)
+                    .Select(x => x.Ngay).ToListAsync(c);
+                if (await ChamCong.MaCanhBaoNgayCong.CoNgayLogDuAsync(db, don.NhanVienId, caNgay, c))
+                    canhBao.Add(ChamCong.MaCanhBaoNgayCong.NghiCoLogDu);
+            }
             await db.LuuCoKiemTraAsync(c);
             if (don.TrangThai == TrangThaiDon.DaDuyet) await BaoHiemAsync(don, don.TuNgay, don.DenNgay, canhBao, c);
-        }, ct);
+        }, ct, tinhLaiNgayCong: true);
 
     public async Task<IReadOnlyList<KetQuaDuyetDonDto>> DuyetNhieuAsync(IReadOnlyList<DonCanDuyet> ds, string? yKien,
         CancellationToken ct = default)
@@ -114,7 +125,7 @@ public sealed class DuyetDonService(
             Ghi(don, HanhDongDuyet.Huy, truoc, ly);
             await db.LuuCoKiemTraAsync(c);
             if (truoc == TrangThaiDon.DaDuyet) await BaoHiemAsync(don, don.TuNgay, don.DenNgay, canhBao, c);
-        }, ct);
+        }, ct, tinhLaiNgayCong: true);
 
     public Task<KetQuaDonNghiDto> RutNganAsync(int id, string rowVersion, DateOnly denNgayMoi, BuoiNghi buoiKetThucMoi,
         string? lyDo, CancellationToken ct = default) =>
@@ -151,16 +162,23 @@ public sealed class DuyetDonService(
                 + $"{DonNghiAnhXa.KhoangNgan(don.TuNgay, denNgayMoi)}: {ly}");
             await db.LuuCoKiemTraAsync(c);
             await BaoHiemAsync(don, don.TuNgay, denCu, canhBao, c);
-        }, ct);
+        }, ct, tinhLaiNgayCong: true);
 
-    /// <summary>Khung chung: nạp đơn + ngữ cảnh quyền, kiểm rowVersion, chạy thao tác, trả đơn mới + cảnh báo.</summary>
-    private Task<KetQuaDonNghiDto> ThucHienAsync(int id, string rowVersion,
-        Func<DonNghiPhep, BoiCanhQuyenDon, List<string>, CancellationToken, Task> thaoTac, CancellationToken ct) =>
-        db.TrongTransactionAsync(async c =>
+    /// <summary>
+    /// Khung chung: nạp đơn + ngữ cảnh quyền, kiểm rowVersion, chạy thao tác, trả đơn mới + cảnh báo.
+    /// <paramref name="tinhLaiNgayCong"/>: sau commit báo M5 tính lại ngày công trên khoảng đơn trước thao tác (module-5/02 §4.6).
+    /// </summary>
+    private async Task<KetQuaDonNghiDto> ThucHienAsync(int id, string rowVersion,
+        Func<DonNghiPhep, BoiCanhQuyenDon, List<string>, CancellationToken, Task> thaoTac, CancellationToken ct,
+        bool tinhLaiNgayCong = false)
+    {
+        (int Nv, DateOnly Tu, DateOnly Den) khoang = default;
+        var kq = await db.TrongTransactionAsync(async c =>
         {
             var don = await db.DonNghiPhep.Include(x => x.Ngay).FirstOrDefaultAsync(x => x.Id == id, c)
                 ?? throw new LoiNghiepVuException(MaLoiNghiPhep.KhongTimThay, "Đơn không tồn tại.");
             db.KiemTra(don, rowVersion);
+            khoang = (don.NhanVienId, don.TuNgay, don.DenNgay);
             await soDu.KhoaNhanVienAsync(don.NhanVienId, c);
             var bc = await quyen.TaiAsync([DonNghiAnhXa.ThongTin(don)], c);
             var canhBao = new List<string>();
@@ -168,6 +186,9 @@ public sealed class DuyetDonService(
             var thaoTacMoi = (await quyen.TaiAsync([DonNghiAnhXa.ThongTin(don)], c)).Tinh(DonNghiAnhXa.ThongTin(don));
             return new KetQuaDonNghiDto(DonNghiAnhXa.SangDto(don, thaoTacMoi), canhBao);
         }, ct);
+        if (tinhLaiNgayCong) await ngayCong.DanhDauAsync([khoang.Nv], khoang.Tu, khoang.Den, ct);
+        return kq;
+    }
 
     private static void DamBaoQuyenCapHienTai(BoiCanhQuyenDon bc, DonThongTin tt)
     {

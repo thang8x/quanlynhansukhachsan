@@ -25,7 +25,7 @@ public interface IDoiCaService
 
 public sealed class DoiCaService(
     IAppDbContext db, ICurrentUser user, IPhamViDuLieuService phamVi, NapRangBuocLich nap, DoiCaTruyVanService doc,
-    TimeProvider time) : IDoiCaService
+    ChamCong.INgayCongService ngayCong, TimeProvider time) : IDoiCaService
 {
     public const int DoDaiLyDo = 500;
 
@@ -86,7 +86,16 @@ public sealed class DoiCaService(
             return Task.CompletedTask;
         }, ct);
 
-    public Task<DonDoiCaDto> DuyetAsync(int id, string rowVersion, string? yKien, CancellationToken ct = default) =>
+    public async Task<DonDoiCaDto> DuyetAsync(int id, string rowVersion, string? yKien, CancellationToken ct = default)
+    {
+        var kq = await DuyetTrongGiaoDichAsync(id, rowVersion, yKien, ct);
+        // 02 §5: duyệt ⇒ tính lại ngày công cả hai NV trên các ngày đổi (± 1).
+        var ngay = new[] { kq.LichA.Ngay, kq.LichB?.Ngay ?? kq.LichA.Ngay };
+        await ngayCong.TinhLaiAsync([kq.NhanVienId, kq.NhanVienNhanId], ngay.Min().AddDays(-1), ngay.Max().AddDays(1), ct);
+        return kq;
+    }
+
+    private Task<DonDoiCaDto> DuyetTrongGiaoDichAsync(int id, string rowVersion, string? yKien, CancellationToken ct) =>
         XuLyAsync(id, rowVersion, async (don, c) =>
         {
             await DamBaoNguoiDuyetAsync(don, c);

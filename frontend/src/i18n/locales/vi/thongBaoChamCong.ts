@@ -1,0 +1,23 @@
+/** Mã thông báo Module 5 – chấm công & giải trình, đợt 5C (module-5/04 §8, 05 §6). Gộp vào `thongBao`. */
+export default {
+  E8017: 'Tệp không đúng mẫu – tiêu đề cột phải là: Mã nhân viên, Ngày, Giờ vào, Giờ ra.',
+  E8018: 'Tệp có quá nhiều dòng (tối đa {chiTiet}).',
+  E8020: 'Tệp không hợp lệ: chỉ nhận .xlsx, tối đa 5 MB.',
+  E8021: 'Giờ ra phải sau giờ vào.',
+  E8022: 'Giờ xác nhận lệch giờ quét thẻ – vui lòng nhập ghi chú.',
+  E8023: 'Ngày công này không cần giải trình.',
+  E8024: 'Đã quá hạn giải trình ({chiTiet} ngày).',
+  E8025: 'Ngày công này đã có giải trình đang chờ duyệt.',
+  E8026: 'Nhập giờ vào hoặc giờ ra.',
+  E8027: 'Ngày này nhân viên không có ca làm.',
+  W8020: 'Giờ xác nhận lệch giờ quét thẻ quá 5 phút.',
+  W8021: 'Không có giờ quét thẻ để đối chiếu.',
+  W8040: 'Làm ngày lễ nhưng chưa có phiếu OT lễ.',
+  W8041: 'Có mặt vào ngày nghỉ (không có ca làm).',
+  W8042: 'Ngày nghỉ cả ngày đã có giờ vào và giờ ra đầy đủ – kiểm tra lại đơn.',
+  W8056: 'Phiếu OT lập quá hạn – chỉ nhân sự được lập, cần lý do.',
+  N8002: 'Đã import: {hopLe} dòng hợp lệ, {loi} dòng lỗi.',
+  N8013: 'Đã gửi giải trình ngày {ngay}.',
+  N8014: 'Đã ghi chấm công thủ công.',
+  N8015: 'Đã tính lại {n} ngày công.',
+}

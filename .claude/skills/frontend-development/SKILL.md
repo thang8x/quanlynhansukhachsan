@@ -18,6 +18,7 @@ Công nghệ:
 - GraphQL Client: Apollo Client hoặc Urql theo cấu hình hiện tại.
 - i18n: Tiếng Việt, Tiếng Anh, Tiếng Pháp.
 - Windows 11 Fluent Design.
+- kích hoạt `frontend-design` plugin của claude để xây dựng giao diện theo Fluent Design.
 
 Phải kiểm tra `package.json`, cấu hình build, thư viện UI và cấu trúc dự án trước khi triển khai. Không tự ý thay thư viện hoặc cài UI framework mới.
 

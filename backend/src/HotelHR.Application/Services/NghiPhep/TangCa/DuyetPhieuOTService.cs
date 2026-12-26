@@ -18,15 +18,20 @@ public interface IDuyetPhieuOTService
     Task<KetQuaPhieuOTDto> DuyetAsync(int id, string rowVersion, string? yKien, CancellationToken ct = default);
     Task<KetQuaPhieuOTDto> TuChoiAsync(int id, string rowVersion, string? lyDo, CancellationToken ct = default);
     Task<KetQuaPhieuOTDto> HuyAsync(int id, string rowVersion, string? lyDo, CancellationToken ct = default);
+    /// <summary>
+    /// Module-5/02 §6.2: đối chiếu giờ quét – lệch &gt; 5' ⇒ W8020 (bắt buộc <paramref name="ghiChu"/>, thiếu ⇒ E8022),
+    /// không có giờ quét ⇒ W8021.
+    /// </summary>
     Task<KetQuaPhieuOTDto> XacNhanGioAsync(int id, string rowVersion, TimeOnly gioBatDau, TimeOnly gioKetThuc,
-        CancellationToken ct = default);
+        string? ghiChu = null, CancellationToken ct = default);
     /// <summary>FR-NB-01: đổi phiếu trả tiền sang nghỉ bù khi chưa xác nhận giờ – NV của phiếu hoặc người duyệt.</summary>
     Task<KetQuaPhieuOTDto> DoiSangNghiBuAsync(int id, string rowVersion, CancellationToken ct = default);
 }
 
 public sealed class DuyetPhieuOTService(
     IAppDbContext db, ICurrentUser user, QuyenDonNghi quyen, ISoDuNghiService soDu, TinhPhieuOT tinh,
-    ChuyenDoiPhieuOT chuyenDoi, INghiBuService nghiBu, TimeProvider time) : IDuyetPhieuOTService
+    ChuyenDoiPhieuOT chuyenDoi, INghiBuService nghiBu, IGioThucTeNguon gioThucTe, INgayCongThayDoi ngayCong,
+    TimeProvider time) : IDuyetPhieuOTService
 {
     private const int DoDaiYKien = 1000;
 
@@ -86,10 +91,10 @@ public sealed class DuyetPhieuOTService(
             p.TrangThai = TrangThaiDon.DaHuy;
             Ghi(p, HanhDongDuyet.Huy, truoc, ly);
             await TinhLaiPhieuDemSauKhiBoAsync(p, c);
-        }, ct);
+        }, ct, tinhLaiNgayCong: true);
 
     public Task<KetQuaPhieuOTDto> XacNhanGioAsync(int id, string rowVersion, TimeOnly gioBatDau, TimeOnly gioKetThuc,
-        CancellationToken ct = default) =>
+        string? ghiChu = null, CancellationToken ct = default) =>
         ThucHienAsync(id, rowVersion, async (p, bc, tt, canhBao, c) =>
         {
             if (p.TrangThai != TrangThaiDon.DaDuyet || p.DaXacNhanGio) throw SaiTrangThai();
@@ -99,6 +104,13 @@ public sealed class DuyetPhieuOTService(
             if (!bc.KyMo(tt)) throw KyChot();
             var (tuDuyet, denDuyet) = (tinh.SangDiaPhuong(p.ThoiDiemBatDau), tinh.SangDiaPhuong(p.ThoiDiemKetThuc));
             var (tu, den) = KhoangThucTe(tuDuyet, denDuyet, gioBatDau, gioKetThuc);
+            var ghiChuLech = KiemTra.TuyChon(ghiChu, "ghi chú", DoDaiYKien);
+            if (DoiChieuGioOT.CanhBao(tu, den, await gioThucTe.LayGioThucTeAsync(p.NhanVienId, p.NgayOT, c)) is string cb)
+            {
+                if (cb == DoiChieuGioOT.LechGioQuet && ghiChuLech is null)
+                    throw new LoiNghiepVuException(ChamCong.MaLoiChamCong.ThieuGhiChuLechGio, "Giờ xác nhận lệch giờ quét – phải nhập ghi chú.");
+                canhBao.Add(cb);
+            }
 
             var nhom = await db.NhanVien.AsNoTracking().Where(n => n.Id == p.NhanVienId).Select(n => n.NhomLaoDong).FirstAsync(c);
             var kq = await tinh.TinhAsync(p.NhanVienId, nhom, tu, den, p.LaLamLeTrongCa, p.Id, c);
@@ -111,8 +123,9 @@ public sealed class DuyetPhieuOTService(
             p.NguoiXacNhanId = user.NhanVienId;
             p.ThoiDiemXacNhan = bayGio;
             await nghiBu.GhiQuyDoiOTAsync(p, c);
-            Ghi(p, HanhDongDuyet.XacNhanGio, p.TrangThai, $"{tu:HH:mm}–{den:HH:mm} ({p.GioCongNhan:0.##}h)");
-        }, ct);
+            Ghi(p, HanhDongDuyet.XacNhanGio, p.TrangThai,
+                $"{tu:HH:mm}–{den:HH:mm} ({p.GioCongNhan:0.##}h)" + (ghiChuLech is null ? "" : $": {ghiChuLech}"));
+        }, ct, tinhLaiNgayCong: true);
 
     public Task<KetQuaPhieuOTDto> DoiSangNghiBuAsync(int id, string rowVersion, CancellationToken ct = default) =>
         ThucHienAsync(id, rowVersion, (p, bc, tt, _, _) =>
@@ -144,14 +157,21 @@ public sealed class DuyetPhieuOTService(
         return (t, den);
     }
 
-    /// <summary>Khung chung: nạp phiếu + ngữ cảnh quyền, kiểm rowVersion, khóa NV, chạy thao tác, lưu, trả DTO mới.</summary>
-    private Task<KetQuaPhieuOTDto> ThucHienAsync(int id, string rowVersion,
-        Func<PhieuOT, BoiCanhQuyenDon, DonThongTin, List<string>, CancellationToken, Task> thaoTac, CancellationToken ct) =>
-        db.TrongTransactionAsync(async c =>
+    /// <summary>
+    /// Khung chung: nạp phiếu + ngữ cảnh quyền, kiểm rowVersion, khóa NV, chạy thao tác, lưu, trả DTO mới.
+    /// <paramref name="tinhLaiNgayCong"/>: sau commit báo M5 tính lại ngày công ngày OT ± 1 (module-5/02 §4.6).
+    /// </summary>
+    private async Task<KetQuaPhieuOTDto> ThucHienAsync(int id, string rowVersion,
+        Func<PhieuOT, BoiCanhQuyenDon, DonThongTin, List<string>, CancellationToken, Task> thaoTac, CancellationToken ct,
+        bool tinhLaiNgayCong = false)
+    {
+        (int Nv, DateOnly Ngay) muc = default;
+        var kq = await db.TrongTransactionAsync(async c =>
         {
             var p = await db.PhieuOT.Include(x => x.PhanDoan).FirstOrDefaultAsync(x => x.Id == id, c)
                 ?? throw new LoiNghiepVuException(MaLoiNghiPhep.KhongTimThay, "Phiếu OT không tồn tại.");
             db.KiemTra(p, rowVersion);
+            muc = (p.NhanVienId, p.NgayOT);
             await soDu.KhoaNhanVienAsync(p.NhanVienId, c);
             var tt = chuyenDoi.ThongTin(p);
             var bc = await quyen.TaiAsync([tt], c);
@@ -160,6 +180,9 @@ public sealed class DuyetPhieuOTService(
             await db.LuuCoKiemTraAsync(c);
             return new KetQuaPhieuOTDto(await chuyenDoi.SangDtoAsync(p, c), canhBao.Distinct().ToList());
         }, ct);
+        if (tinhLaiNgayCong) await ngayCong.DanhDauAsync([muc.Nv], muc.Ngay, muc.Ngay, ct);
+        return kq;
+    }
 
     private async Task<KetQuaTinhPhieu> TinhLaiAsync(PhieuOT p, CancellationToken ct)
     {

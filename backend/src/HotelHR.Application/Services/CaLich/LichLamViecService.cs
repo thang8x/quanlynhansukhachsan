@@ -16,7 +16,8 @@ public interface ILichLamViecService
         CancellationToken ct = default);
 }
 
-public sealed class LichLamViecService(IAppDbContext db, PhamViLich phamVi, NapRangBuocLich nap, TimeProvider time)
+public sealed class LichLamViecService(IAppDbContext db, PhamViLich phamVi, NapRangBuocLich nap,
+    ChamCong.INgayCongService ngayCong, TimeProvider time)
     : ILichLamViecService
 {
     public const int SoOToiDa = 500;
@@ -118,6 +119,11 @@ public sealed class LichLamViecService(IAppDbContext db, PhamViLich phamVi, NapR
             kq.Add(new KetQuaOLichDto(x.NhanVienId, x.Ngay, loi is null, loi, vp));
         }
         await db.LuuCoKiemTraAsync(ct);
+        // 02 §4.6: sửa lịch ⇒ tính lại NV × ngày đổi (± 1 cho ca qua đêm).
+        var daLuu = kq.Where(k => k.ThanhCong).ToList();
+        if (daLuu.Count > 0)
+            await ngayCong.TinhLaiAsync([.. daLuu.Select(k => k.NhanVienId).Distinct()],
+                daLuu.Min(k => k.Ngay).AddDays(-1), daLuu.Max(k => k.Ngay).AddDays(1), ct);
         return kq;
     }
 
@@ -169,6 +175,7 @@ public sealed class LichLamViecService(IAppDbContext db, PhamViLich phamVi, NapR
         var bayGio = time.GetUtcNow().UtcDateTime;
         foreach (var l in nhap) (l.TrangThai, l.ThoiDiemCongBo) = (TrangThaiLich.DaCongBo, bayGio);
         await db.LuuCoKiemTraAsync(ct);
+        await ngayCong.TinhLaiAsync([.. nhap.Select(l => l.NhanVienId).Distinct()], tuNgay.AddDays(-1), denNgay.AddDays(1), ct);
         return new KetQuaCongBoDto(nhap.Count, canhBao);
     }
 }

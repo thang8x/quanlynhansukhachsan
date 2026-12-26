@@ -17,7 +17,8 @@ public interface INgayLeService
     Task<int> XoaAsync(int id, string rowVersion, CancellationToken ct = default);
 }
 
-public sealed class NgayLeService(IAppDbContext db) : INgayLeService
+/// <remarks>Thêm / sửa / xóa ⇒ báo M5 tính lại ngày công mọi NV của ngày đó (module-5/02 §4.6).</remarks>
+public sealed class NgayLeService(IAppDbContext db, INgayCongThayDoi ngayCong) : INgayLeService
 {
     public const int DoDaiTen = 200;
 
@@ -50,6 +51,7 @@ public sealed class NgayLeService(IAppDbContext db) : INgayLeService
         {
             throw LoiTrung();
         }
+        await ngayCong.DanhDauTatCaAsync(ngay, ct);
         return await KetQuaAsync(x, ct);
     }
 
@@ -63,6 +65,7 @@ public sealed class NgayLeService(IAppDbContext db) : INgayLeService
         x.Ten = KiemTra.BatBuoc(ten, "tên ngày lễ", DoDaiTen);
         x.Loai = loai;
         await db.LuuCoKiemTraAsync(ct);
+        await ngayCong.DanhDauTatCaAsync(x.Ngay, ct);
         return await KetQuaAsync(x, ct);
     }
 
@@ -76,6 +79,7 @@ public sealed class NgayLeService(IAppDbContext db) : INgayLeService
             throw new LoiNghiepVuException(MaLoiNghiPhep.NgayLeDaDuocDung, "Ngày lễ đã có phiếu OT tính hệ số lễ.");
         db.NgayLe.Remove(x); // xóa mềm (interceptor)
         await db.LuuCoKiemTraAsync(ct);
+        await ngayCong.DanhDauTatCaAsync(x.Ngay, ct);
         return x.Id;
     }
 

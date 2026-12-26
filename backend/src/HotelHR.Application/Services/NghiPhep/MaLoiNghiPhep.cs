@@ -95,4 +95,6 @@ public static class MaLoiNghiPhep
     public const string CanhBaoTonQuaHanChuaChot = "W7010";
     /// <summary>W7004 – chốt kỳ khi còn đơn thiếu giấy tờ (không chặn).</summary>
     public const string CanhBaoThieuGiayTo = "W7004";
+    /// <summary>W8056 – HR (DON.TAO toàn KS) lập phiếu OT quá hạn OT_PHIEU_SAU_SO_NGAY khi kỳ còn mở (module-5 Q-M5-32).</summary>
+    public const string CanhBaoOTQuaHanHR = "W8056";
 }

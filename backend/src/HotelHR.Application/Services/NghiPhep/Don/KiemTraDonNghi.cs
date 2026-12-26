@@ -81,6 +81,10 @@ public sealed class KiemTraDonNghi(
             if (kiemLyDo && string.IsNullOrWhiteSpace(lyDo))
                 throw new LoiNghiepVuException(MaLoiNghiPhep.LyDoBatBuoc, "Đơn hồi tố phải có lý do.");
             kq.CanhBao.Add(MaLoiNghiPhep.CanhBaoHoiTo);
+            // module-5 Q-M5-28: đơn cả ngày cho ngày đã có log đủ ⇒ W8042 (không chặn).
+            var caNgay = kq.Ngay.Where(x => x.Tinh && (x.Buoi ?? BuoiNghi.CaNgay) == BuoiNghi.CaNgay).Select(x => x.Ngay).ToList();
+            if (await ChamCong.MaCanhBaoNgayCong.CoNgayLogDuAsync(db, nv.Id, caNgay, ct))
+                kq.CanhBao.Add(ChamCong.MaCanhBaoNgayCong.NghiCoLogDu);
         }
         kq.CanDuyetCap2 = loai.NguongCap2Ngay is decimal nguong && kq.TongNgay > nguong;
     }

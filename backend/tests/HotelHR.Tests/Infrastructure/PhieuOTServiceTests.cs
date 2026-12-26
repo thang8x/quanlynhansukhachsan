@@ -163,4 +163,22 @@ public class PhieuOTServiceTests
         var kq = await host.TaoAsync([nv.NhanVienId], T3, G(16), G(18));
         Assert.Contains(MaLoiNghiPhep.CanhBaoOTTrungGioHanhChinh, kq.CanhBao);
     }
+
+    [Fact]
+    public async Task M5_W8056_hr_lap_phieu_qua_han_bat_buoc_ly_do_tbp_van_bi_chan()
+    {
+        var (host, nv, _, _) = await TaoAsync();
+        await using var _h = host;
+        var hr = await TaoVaiAsync(host, "Phạm Dung", "HCNS", "HCNS-CV", 2027, QuyenHr);
+        var quaHan = HomNay.AddDays(-4);
+        Assert.Equal(MaLoiNghiPhep.PhieuOTQuaHanLap, await LoiAsync(() => host.TaoMotAsync(nv.NhanVienId, quaHan, G(18), G(20))));
+
+        host.La(hr);
+        Assert.Equal(MaLoiNghiPhep.LyDoBatBuoc, await LoiAsync(() => host.TaoAsync([nv.NhanVienId], quaHan, G(18), G(20), lyDo: null)));
+        var xemTruoc = Assert.Single(await host.XemTruocAsync([nv.NhanVienId], quaHan, G(18), G(20)));
+        Assert.Contains(MaLoiNghiPhep.CanhBaoOTQuaHanHR, xemTruoc.CanhBao);
+        var kq = await host.TaoAsync([nv.NhanVienId], quaHan, G(18), G(20), lyDo: "Bổ sung tiệc cưới");
+        Assert.Contains(MaLoiNghiPhep.CanhBaoOTQuaHanHR, kq.CanhBao);
+        Assert.Single(kq.Phieu);
+    }
 }

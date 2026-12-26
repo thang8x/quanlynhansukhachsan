@@ -35,7 +35,7 @@ public sealed class PhieuOTService(
             var loi = new List<LoiNghiepVuException>();
             try
             {
-                kq = await KiemTraAsync(id, khoang, laLamLeTrongCa, ct);
+                kq = await KiemTraAsync(id, khoang, laLamLeTrongCa, null, kiemLyDo: false, ct);
             }
             catch (LoiNghiepVuException ex)
             {
@@ -60,7 +60,7 @@ public sealed class PhieuOTService(
             var loi = new List<(int Id, LoiNghiepVuException Ex)>();
             foreach (var id in ids)
             {
-                try { hopLe.Add((id, await KiemTraAsync(id, lenh.Khoang, lenh.LaLamLeTrongCa, c))); }
+                try { hopLe.Add((id, await KiemTraAsync(id, lenh.Khoang, lenh.LaLamLeTrongCa, lyDo, kiemLyDo: true, c))); }
                 catch (LoiNghiepVuException ex) { loi.Add((id, ex)); }
             }
             if (loi.Count > 0)
@@ -98,7 +98,9 @@ public sealed class PhieuOTService(
     }
 
     /// <summary>Kiểm một NV theo thứ tự 02 §5.4 bước 1 – lỗi đầu tiên ném ra; vượt trần ném kèm kết quả tính.</summary>
-    private async Task<KetQuaTinhPhieu> KiemTraAsync(int nhanVienId, KhoangOT khoang, bool laLamLeTrongCa, CancellationToken ct)
+    /// <param name="kiemLyDo">false khi xem trước: phiếu quá hạn của HR chỉ cảnh báo W8056, chưa đòi lý do.</param>
+    private async Task<KetQuaTinhPhieu> KiemTraAsync(int nhanVienId, KhoangOT khoang, bool laLamLeTrongCa, string? lyDo,
+        bool kiemLyDo, CancellationToken ct)
     {
         await DamBaoDuocLapAsync(nhanVienId, ct);
         var nv = await db.NhanVien.AsNoTracking().FirstOrDefaultAsync(n => n.Id == nhanVienId, ct)
@@ -108,8 +110,12 @@ public sealed class PhieuOTService(
         if (khoang.GioBatDau.Second != 0 || khoang.GioKetThuc.Second != 0)
             throw new LoiNghiepVuException(MaLoiNghiPhep.DuLieuKhongHopLe, "Giờ OT tính theo phút.");
         var sauSoNgay = await thamSo.LaySoNguyenAsync(MaThamSo.OtPhieuSauSoNgay, ct: ct);
-        if (khoang.NgayOT < time.HomNay().AddDays(-sauSoNgay))
+        // module-5 Q-M5-32: HR (DON.TAO toàn KS) được lập quá hạn khi kỳ mở – lý do bắt buộc, cảnh báo W8056.
+        var quaHan = khoang.NgayOT < time.HomNay().AddDays(-sauSoNgay);
+        if (quaHan && !user.CoQuyen(DanhSachQuyen.DonTao, PhamViDuLieu.ToanKhachSan))
             throw new LoiNghiepVuException(MaLoiNghiPhep.PhieuOTQuaHanLap, "Ngày OT quá hạn lập phiếu.");
+        if (quaHan && kiemLyDo && string.IsNullOrWhiteSpace(lyDo))
+            throw new LoiNghiepVuException(MaLoiNghiPhep.LyDoBatBuoc, "Phiếu OT quá hạn phải có lý do.");
         var (tu, den) = (khoang.Tu, khoang.Den);
         if (PhanDoanOT.SoGio(tu, den) < GioToiThieu || khoang.GioBatDau == khoang.GioKetThuc)
             throw new LoiNghiepVuException(MaLoiNghiPhep.KhoangOTKhongHopLe, "Khoảng OT không hợp lệ.");
@@ -120,6 +126,7 @@ public sealed class PhieuOTService(
         if (laLamLeTrongCa && (nv.NhomLaoDong != NhomLaoDong.XoayCa || kq.Doan.Any(d => d.LoaiNgay != LoaiOT.NgayLe)))
             throw new LoiNghiepVuException(MaLoiNghiPhep.DuLieuKhongHopLe,
                 "Làm lễ trong ca chỉ áp dụng NV Xoay ca, toàn bộ khoảng thuộc ngày lễ.");
+        if (quaHan) kq = kq with { CanhBao = [.. kq.CanhBao, MaLoiNghiPhep.CanhBaoOTQuaHanHR] };
         if (kq.Tran.MaLoi is string ma) throw new LoiTranException(ma, kq);
         return kq;
     }
