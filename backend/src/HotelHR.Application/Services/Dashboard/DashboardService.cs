@@ -139,6 +139,9 @@ public sealed class DashboardService(
             var (soPhieu, mucPhieu) = await donNghi.LayAsync(soMuc, ct, LoaiDon.DangKyOT);
             theoLoai.Add(new(LoaiYeuCauDuyet.TangCa, soPhieu));
             danhSach.AddRange(mucPhieu);
+            var (soDoiCa, mucDoiCa) = await donNghi.LayAsync(soMuc, ct, LoaiDon.DoiCa);
+            theoLoai.Add(new(LoaiYeuCauDuyet.DoiCa, soDoiCa));
+            danhSach.AddRange(mucDoiCa);
         }
 
         if (user.CoQuyen(DanhSachQuyen.QuyetDinhKy))

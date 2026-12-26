@@ -1,3 +1,4 @@
+import thongBaoCaLich from './thongBaoCaLich'
 import thongBaoDonTu from './thongBaoDonTu'
 
 export default {
@@ -284,4 +285,5 @@ export default {
   Q7010: 'Clôturer l’année {nam} pour {soNv} salariés ? Les soldes de cette année ne pourront plus être ajustés.',
   Q7011: 'Payer {soNgay} jours de report {nam} pour {soNv} salariés dans la période de paie {ky} ?',
   ...thongBaoDonTu,
+  ...thongBaoCaLich,
 }

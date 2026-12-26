@@ -81,4 +81,34 @@ public static class MaThamSo
     public const string BhNguongTamDungNgay = "BH_NGUONG_TAM_DUNG_NGAY";
     /// <summary>Lịch nghỉ phép: tỷ lệ NV bộ phận nghỉ cùng ngày để cảnh báo.</summary>
     public const string LichNghiCanhBaoTyLe = "LICH_NGHI_CANH_BAO_TY_LE";
+
+    // ── Ca & chấm công (module-5/03 §4) ──
+    /// <summary>Cửa sổ ghép log vào: số phút trước giờ bắt đầu ca.</summary>
+    public const string CcVaoTruocPhut = "CC_VAO_TRUOC_PHUT";
+    /// <summary>Cửa sổ ghép log vào: số phút sau giờ bắt đầu ca.</summary>
+    public const string CcVaoSauPhut = "CC_VAO_SAU_PHUT";
+    /// <summary>Cửa sổ ghép log ra: số phút trước giờ kết thúc ca.</summary>
+    public const string CcRaTruocPhut = "CC_RA_TRUOC_PHUT";
+    /// <summary>Cửa sổ ghép log ra: số phút sau giờ kết thúc ca.</summary>
+    public const string CcRaSauPhut = "CC_RA_SAU_PHUT";
+    /// <summary>Muộn / sớm vượt dung sai: tính toàn bộ số phút (true) hay chỉ phần vượt.</summary>
+    public const string CcTruToanBoKhiVuotDungSai = "CC_TRU_TOAN_BO_KHI_VUOT_DUNG_SAI";
+    /// <summary>Ngưỡng phút OT phát sinh tối thiểu để hiển thị.</summary>
+    public const string CcOtPhatSinhToiThieuPhut = "CC_OT_PHAT_SINH_TOI_THIEU_PHUT";
+    /// <summary>Hạn gửi giải trình chấm công (ngày).</summary>
+    public const string CcGiaiTrinhHanNgay = "CC_GIAI_TRINH_HAN_NGAY";
+    /// <summary>Số dòng tối đa một tệp import chấm công.</summary>
+    public const string CcImportToiDaDong = "CC_IMPORT_TOI_DA_DONG";
+    /// <summary>Khoảng ngày tối đa khi sinh / xem lưới lịch.</summary>
+    public const string LichSinhToiDaNgay = "LICH_SINH_TOI_DA_NGAY";
+    /// <summary>Số giờ nghỉ tối thiểu giữa hai ca liên tiếp.</summary>
+    public const string LichNghiGiuaCaToiThieuGio = "LICH_NGHI_GIUA_CA_TOI_THIEU_GIO";
+    /// <summary>Số giờ nghỉ liên tục tối thiểu trong tuần.</summary>
+    public const string LichNghiTuanToiThieuGio = "LICH_NGHI_TUAN_TOI_THIEU_GIO";
+    /// <summary>Mã ca hành chính dùng cho lịch nhóm BO.</summary>
+    public const string LichHcMaCa = "LICH_HC_MA_CA";
+    /// <summary>Ngày trong tháng job sinh lịch hành chính cho tháng sau.</summary>
+    public const string LichHcNgaySinh = "LICH_HC_NGAY_SINH";
+    /// <summary>Ngày trong tháng sau làm hạn TBP xác nhận bảng công.</summary>
+    public const string BangCongHanXacNhanNgay = "BANG_CONG_HAN_XAC_NHAN_NGAY";
 }

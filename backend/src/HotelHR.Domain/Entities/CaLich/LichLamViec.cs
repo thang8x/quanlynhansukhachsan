@@ -27,5 +27,14 @@ public class LichLamViec : BaseEntity
 
     public string? GhiChu { get; set; }
 
+    /// <summary>Nguồn tạo dòng lịch (module-5/03 §3.3).</summary>
+    public NguonLich Nguon { get; set; } = NguonLich.PhanTay;
+
+    /// <summary>Thời điểm công bố gần nhất (UTC).</summary>
+    public DateTime? ThoiDiemCongBo { get; set; }
+
+    /// <summary>Đã sửa / đổi ca sau khi công bố.</summary>
+    public bool DaThayDoiSauCongBo { get; set; }
+
     public NgayCong? NgayCong { get; set; }
 }

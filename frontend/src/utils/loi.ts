@@ -30,7 +30,7 @@ export function thongDiepTheoMa(
     return { maThongBao: 'E7021', noiDung: t('thongBao.E7021', { cho: chiTiet?.[0] ?? '?', xn: chiTiet?.[1] ?? '?' }) }
   const maThongBao = MA_THONG_BAO_THEO_LOI[ma]
   if (!maThongBao) return { noiDung: message || t('thongBao.E0002') }
-  return { maThongBao, noiDung: t(`thongBao.${maThongBao}` as never) }
+  return { maThongBao, noiDung: t(`thongBao.${maThongBao}` as never, { chiTiet: chiTiet?.join(', ') ?? '' }) }
 }
 
 /** Lỗi đã chuẩn hóa để UI chỉ cần đọc `ma` + `message`. */

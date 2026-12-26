@@ -8,7 +8,7 @@ export default {
   buoiNgan: { CA_NGAY: '', SANG: 'sáng', CHIEU: 'chiều' },
   hanhDong: {
     GUI: 'Gửi đơn', DUYET: 'Duyệt', TU_CHOI: 'Từ chối', HUY: 'Hủy', DOI_THOI_GIAN: 'Đổi thời gian', RUT_NGAN: 'Rút ngắn',
-    BO_SUNG_GIAY_TO: 'Bổ sung giấy tờ', XAC_NHAN_GIO: 'Xác nhận giờ',
+    BO_SUNG_GIAY_TO: 'Bổ sung giấy tờ', XAC_NHAN_GIO: 'Xác nhận giờ', DONG_Y: 'Người nhận đồng ý',
   },
   loaiNgay: { LAM_VIEC: 'Làm việc', NGHI_TUAN: 'Nghỉ tuần', LE: 'Ngày lễ', KHONG_THUOC_NHAN_SU: 'Ngoài thời gian làm việc' },
   donViSo: { ngay: '{n} ngày', gio: '{n} giờ' },
@@ -108,7 +108,7 @@ export default {
     chonDong: 'Chọn đơn của {nv}',
     chonTatCa: 'Chọn tất cả',
     cap: 'Cấp {n}',
-    tab: { nghiPhep: 'Nghỉ phép', tangCa: 'Tăng ca' },
+    tab: { nghiPhep: 'Nghỉ phép', tangCa: 'Tăng ca', doiCa: 'Đổi ca' },
   },
   lich: {
     tieuDe: 'Lịch nghỉ phép',

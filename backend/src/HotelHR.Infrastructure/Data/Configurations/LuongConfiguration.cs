@@ -25,6 +25,7 @@ internal sealed class XacNhanBangCongBoPhanConfiguration : IEntityTypeConfigurat
     public void Configure(EntityTypeBuilder<XacNhanBangCongBoPhan> b)
     {
         b.ToTable("XacNhanBangCongBoPhan");
+        b.Property(x => x.GhiChu).HasMaxLength(500);
         b.HasIndex(x => new { x.KyLuongId, x.BoPhanId }).IsUnique().HasFilter(ChuaXoa);
         b.HasOne(x => x.KyLuong).WithMany().HasForeignKey(x => x.KyLuongId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.BoPhan).WithMany().HasForeignKey(x => x.BoPhanId).OnDelete(DeleteBehavior.Restrict);
@@ -38,10 +39,13 @@ internal sealed class BangCongConfiguration : IEntityTypeConfiguration<BangCong>
     {
         b.ToTable("BangCong", t => t.HasCheckConstraint("CK_BangCong_SoKhongAm",
             "[CongChuan] >= 0 AND [CongThucTe] >= 0 AND [TongPhutDiMuon] >= 0 AND [TongPhutVeSom] >= 0 " +
-            "AND [GioOT150] >= 0 AND [GioOT200] >= 0 AND [GioOT300] >= 0 AND [GioOTDem] >= 0"));
+            "AND [GioOT150] >= 0 AND [GioOT200] >= 0 AND [GioOT300] >= 0 AND [GioOTDem] >= 0 " +
+            "AND [GioOTPhatSinhChuaPhieu] >= 0 AND [SoNgayThieuCham] >= 0"));
+        b.HasIndex(x => new { x.KyLuongId, x.BoPhanId });
         b.HasIndex(x => new { x.KyLuongId, x.NhanVienId }).IsUnique().HasFilter(ChuaXoa);
         b.HasOne(x => x.KyLuong).WithMany().HasForeignKey(x => x.KyLuongId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.NhanVien).WithMany().HasForeignKey(x => x.NhanVienId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne(x => x.BoPhan).WithMany().HasForeignKey(x => x.BoPhanId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

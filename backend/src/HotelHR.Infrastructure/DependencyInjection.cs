@@ -86,6 +86,8 @@ public static class DependencyInjection
         // Mẫu văn bản & in trình ký (3C)
         services.Configure<InVanBanOptions>(configuration.GetSection(InVanBanOptions.Section));
         services.Configure<HopDongOptions>(configuration.GetSection(HopDongOptions.Section));
+        services.Configure<HotelHR.Application.Services.CaLich.CaChamCongOptions>(
+            configuration.GetSection(HotelHR.Application.Services.CaLich.CaChamCongOptions.Section));
         services.Configure<HotelHR.Application.Services.NghiPhep.NghiPhepOptions>(
             configuration.GetSection(HotelHR.Application.Services.NghiPhep.NghiPhepOptions.Section));
         services.AddSingleton<ITronVanBan, TronVanBanOpenXml>();

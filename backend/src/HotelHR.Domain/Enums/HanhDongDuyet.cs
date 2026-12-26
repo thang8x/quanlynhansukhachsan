@@ -17,4 +17,6 @@ public enum HanhDongDuyet
     XacNhanGio = 8,
     /// <summary>Đổi hình thức bù của phiếu OT sang nghỉ bù (FR-NB-01, đợt 4E).</summary>
     DoiNghiBu = 9,
+    /// <summary>Người nhận đồng ý đơn đổi / nhường ca (module-5/02 §5).</summary>
+    DongY = 10,
 }

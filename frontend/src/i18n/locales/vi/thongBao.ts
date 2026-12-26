@@ -1,3 +1,4 @@
+import thongBaoCaLich from './thongBaoCaLich'
 import thongBaoDonTu from './thongBaoDonTu'
 
 /**
@@ -296,4 +297,5 @@ export default {
   Q7010: 'Chốt năm phép {nam} cho {soNv} nhân viên? Sau khi chốt không điều chỉnh số dư năm này được.',
   Q7011: 'Quy đổi {soNgay} ngày phép tồn năm {nam} của {soNv} nhân viên vào kỳ lương {ky}?',
   ...thongBaoDonTu,
+  ...thongBaoCaLich,
 }

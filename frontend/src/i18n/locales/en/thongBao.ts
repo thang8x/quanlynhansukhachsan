@@ -1,3 +1,4 @@
+import thongBaoCaLich from './thongBaoCaLich'
 import thongBaoDonTu from './thongBaoDonTu'
 
 export default {
@@ -284,4 +285,5 @@ export default {
   Q7010: 'Close leave year {nam} for {soNv} employees? Balances for this year cannot be adjusted afterwards.',
   Q7011: 'Pay out {soNgay} carry-over days of {nam} for {soNv} employees in payroll period {ky}?',
   ...thongBaoDonTu,
+  ...thongBaoCaLich,
 }

@@ -50,6 +50,21 @@ public interface IAppDbContext
     DbSet<LichSuInVanBan> LichSuInVanBan { get; }
     DbSet<NgayLe> NgayLe { get; }
     DbSet<KyLuong> KyLuong { get; }
+
+    // Ca & chấm công (Module 5)
+    DbSet<Ca> Ca { get; }
+    DbSet<CaDoanGio> CaDoanGio { get; }
+    DbSet<MauXoayVong> MauXoayVong { get; }
+    DbSet<MauXoayVongChiTiet> MauXoayVongChiTiet { get; }
+    DbSet<Kip> Kip { get; }
+    DbSet<DinhBien> DinhBien { get; }
+    DbSet<LichLamViec> LichLamViec { get; }
+    DbSet<LogChamCong> LogChamCong { get; }
+    DbSet<LichSuImportChamCong> LichSuImportChamCong { get; }
+    DbSet<NgayCong> NgayCong { get; }
+    DbSet<BangCong> BangCong { get; }
+    DbSet<XacNhanBangCongBoPhan> XacNhanBangCongBoPhan { get; }
+    DbSet<DonDoiCa> DonDoiCa { get; }
     DbSet<LoaiNghiPhep> LoaiNghiPhep { get; }
     DbSet<NgayNghiTuanKhaiBao> NgayNghiTuanKhaiBao { get; }
     DbSet<DonTu> DonTu { get; }

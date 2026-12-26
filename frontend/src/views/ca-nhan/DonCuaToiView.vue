@@ -11,6 +11,7 @@ import DrawerPhieuOT from '@/components/don-tu/tang-ca/DrawerPhieuOT.vue'
 import LichNghiPhep from '@/components/don-tu/lich-nghi/LichNghiPhep.vue'
 import BangButToan from '@/components/don-tu/so-du/BangButToan.vue'
 import BangNguonNghiBu from '@/components/don-tu/so-du/BangNguonNghiBu.vue'
+import DanhSachDoiCaCuaToi from '@/components/ca-lich/doi-ca/DanhSachDoiCaCuaToi.vue'
 import TheSoDu from '@/components/don-tu/so-du/TheSoDu.vue'
 import { KICH_THUOC_TRANG_DON, useDonCuaToi } from '@/composables/useDonNghi'
 import { KICH_THUOC_TRANG_OT, usePhieuOTCuaToi } from '@/composables/usePhieuOT'
@@ -23,9 +24,9 @@ import { chuanHoaLoi } from '@/utils/loi'
 
 /**
  * "Đơn của tôi" (module-4/05 §3.1): thẻ số dư trên cùng; tab *Đơn nghỉ* (4C), *Lịch* (4C – chỉ hàng của mình),
- * *Tăng ca* (4D), *Số dư & sổ bút toán* (4B). Tab giữ trong `?tab=`.
+ * *Tăng ca* (4D), *Đổi ca* (M5 – 5B), *Số dư & sổ bút toán* (4B). Tab giữ trong `?tab=`.
  */
-type Tab = 'nghi-phep' | 'tang-ca' | 'lich' | 'so-du'
+type Tab = 'nghi-phep' | 'tang-ca' | 'doi-ca' | 'lich' | 'so-du'
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
@@ -48,11 +49,12 @@ const namChon = computed({ get: () => nam.value, set: (v) => (nam.value = v ?? n
 const tabs = computed<TheTab[]>(() => [
   { key: 'nghi-phep', label: t('donTu.cuaToi.tabDon'), badge: don.tongSo.value || undefined },
   { key: 'tang-ca', label: t('tangCa.cuaToi.tab'), badge: phieu.tongSo.value || undefined },
+  { key: 'doi-ca', label: t('lich.doiCa.tab') },
   { key: 'lich', label: t('donTu.cuaToi.tabLich') },
   { key: 'so-du', label: t('soDu.cuaToi.tabSoDu') },
 ])
 const tab = computed<Tab>({
-  get: () => (['nghi-phep', 'tang-ca', 'lich', 'so-du'] as const).find((k) => k === route.query.tab) ?? 'nghi-phep',
+  get: () => (['nghi-phep', 'tang-ca', 'doi-ca', 'lich', 'so-du'] as const).find((k) => k === route.query.tab) ?? 'nghi-phep',
   set: (v) => { void router.replace({ query: { tab: v } }) },
 })
 </script>
@@ -110,6 +112,9 @@ const tab = computed<Tab>({
       </template>
       <template #panel-lich>
         <div class="pt-3"><LichNghiPhep chi-cua-toi /></div>
+      </template>
+      <template #panel-doi-ca>
+        <div class="pt-3"><DanhSachDoiCaCuaToi /></div>
       </template>
       <template #panel-so-du>
         <div class="flex flex-col gap-4 pt-3">

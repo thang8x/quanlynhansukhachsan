@@ -8,7 +8,7 @@ export default {
   buoiNgan: { CA_NGAY: '', SANG: 'am', CHIEU: 'pm' },
   hanhDong: {
     GUI: 'Submitted', DUYET: 'Approved', TU_CHOI: 'Rejected', HUY: 'Cancelled', DOI_THOI_GIAN: 'Rescheduled', RUT_NGAN: 'Shortened',
-    BO_SUNG_GIAY_TO: 'Document added', XAC_NHAN_GIO: 'Hours confirmed',
+    BO_SUNG_GIAY_TO: 'Document added', XAC_NHAN_GIO: 'Hours confirmed', DONG_Y: 'Colleague accepted',
   },
   loaiNgay: { LAM_VIEC: 'Working day', NGHI_TUAN: 'Weekly off', LE: 'Holiday', KHONG_THUOC_NHAN_SU: 'Outside employment' },
   donViSo: { ngay: '{n} days', gio: '{n} h' },
@@ -108,7 +108,7 @@ export default {
     chonDong: 'Select request of {nv}',
     chonTatCa: 'Select all',
     cap: 'Level {n}',
-    tab: { nghiPhep: 'Leave', tangCa: 'Overtime' },
+    tab: { nghiPhep: 'Leave', tangCa: 'Overtime', doiCa: 'Shift swaps' },
   },
   lich: {
     tieuDe: 'Leave calendar',

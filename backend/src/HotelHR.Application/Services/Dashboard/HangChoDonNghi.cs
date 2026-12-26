@@ -11,11 +11,16 @@ public sealed class HangChoDonNghi(IAppDbContext db, ICurrentUser user, IDonNghi
 {
     public bool CoQuyen => user.CoQuyen(DanhSachQuyen.DonDuyet) || user.CoQuyen(DanhSachQuyen.DonDuyetCap2);
 
-    /// <param name="loaiDon">NghiPhep (4C) hoặc DangKyOT (4D).</param>
+    /// <param name="loaiDon">NghiPhep (4C), DangKyOT (4D) hoặc DoiCa (M5 – 5B).</param>
     public async Task<(int SoLuong, IReadOnlyList<MucChoDuyet> Muc)> LayAsync(int soMuc, CancellationToken ct,
         LoaiDon loaiDon = LoaiDon.NghiPhep)
     {
-        var loaiYeuCau = loaiDon == LoaiDon.DangKyOT ? LoaiYeuCauDuyet.TangCa : LoaiYeuCauDuyet.NghiPhep;
+        var loaiYeuCau = loaiDon switch
+        {
+            LoaiDon.DangKyOT => LoaiYeuCauDuyet.TangCa,
+            LoaiDon.DoiCa => LoaiYeuCauDuyet.DoiCa,
+            _ => LoaiYeuCauDuyet.NghiPhep,
+        };
         var ds = await don.ChoDuyetAsync([loaiDon], null, ct);
         var dau = ds.Take(soMuc).ToList();
         var ids = dau.Select(x => x.NhanVienId).Distinct().ToList();

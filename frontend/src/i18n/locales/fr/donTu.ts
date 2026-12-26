@@ -8,7 +8,7 @@ export default {
   buoiNgan: { CA_NGAY: '', SANG: 'matin', CHIEU: 'après-midi' },
   hanhDong: {
     GUI: 'Envoyée', DUYET: 'Validée', TU_CHOI: 'Refusée', HUY: 'Annulée', DOI_THOI_GIAN: 'Dates modifiées', RUT_NGAN: 'Écourtée',
-    BO_SUNG_GIAY_TO: 'Justificatif ajouté', XAC_NHAN_GIO: 'Heures confirmées',
+    BO_SUNG_GIAY_TO: 'Justificatif ajouté', XAC_NHAN_GIO: 'Heures confirmées', DONG_Y: 'Collègue a accepté',
   },
   loaiNgay: { LAM_VIEC: 'Jour travaillé', NGHI_TUAN: 'Repos hebdo', LE: 'Jour férié', KHONG_THUOC_NHAN_SU: 'Hors contrat' },
   donViSo: { ngay: '{n} j', gio: '{n} h' },
@@ -108,7 +108,7 @@ export default {
     chonDong: 'Sélectionner la demande de {nv}',
     chonTatCa: 'Tout sélectionner',
     cap: 'Niveau {n}',
-    tab: { nghiPhep: 'Congés', tangCa: 'Heures sup.' },
+    tab: { nghiPhep: 'Congés', tangCa: 'Heures sup.', doiCa: 'Échanges de poste' },
   },
   lich: {
     tieuDe: 'Calendrier des congés',

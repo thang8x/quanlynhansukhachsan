@@ -28,7 +28,8 @@ public class MoHinhNghiPhepTests
             moi.Select(v => (v.Id, v.VaiTroId, v.QuyenId)));
         Assert.All(moi, v => Assert.Equal(PhamViDuLieu.ToanKhachSan, v.PhamVi));
 
-        var thamSo = await db.ThamSoHeThong.Where(t => t.Id >= 13).OrderBy(t => t.Id).ToListAsync();
+        // Dải Id 13–37 của M4 (M5 nối tiếp từ 38 – module-5/03 §4).
+        var thamSo = await db.ThamSoHeThong.Where(t => t.Id >= 13 && t.Id <= 37).OrderBy(t => t.Id).ToListAsync();
         Assert.Equal(25, thamSo.Count);
         Assert.Equal((MaThamSo.PhepThamNienSoNam, "5"), (thamSo[0].Ma, thamSo[0].GiaTri));
         Assert.Equal((MaThamSo.LichNghiCanhBaoTyLe, "0.3"), (thamSo[^1].Ma, thamSo[^1].GiaTri));

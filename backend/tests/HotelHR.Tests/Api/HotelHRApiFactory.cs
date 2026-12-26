@@ -37,6 +37,7 @@ public sealed class HotelHRApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("LuuTruTep:ThuMucGoc", ThuMucTep);
         builder.UseSetting("QuyetDinh:BatApDungTuDong", "false"); // test gọi thẳng service áp dụng đến hạn
         builder.UseSetting("HopDong:BatKichHoatTuDong", "false"); // test gọi thẳng service kích hoạt
+        builder.UseSetting("CaChamCong:BatJobTuDong", "false"); // test gọi thẳng CaChamCongHangNgayJob.ChayAsync
         builder.UseSetting("TuyenDung:BatAnDanhTuDong", "false"); // test gọi thẳng service ẩn danh đến hạn
         foreach (var (key, value) in TaiKhoanDemo.CauHinh()) builder.UseSetting(key, value);
 

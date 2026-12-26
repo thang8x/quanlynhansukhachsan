@@ -94,8 +94,11 @@ export const MENU: readonly NhomMenu[] = [
         ma: 'ca-nhan.hop-dong', ten: 'Hợp đồng của tôi', icon: FileSignature, routeName: 'ca-nhan.hop-dong', duongDan: '/ca-nhan/hop-dong',
         dieuKien: { quyen: ['HOP_DONG.XEM'], canNhanVien: true }, trangThai: 'san-sang', moTa: 'Hợp đồng lao động đã duyệt của bạn.',
       },
-      sapCo({ ma: 'ca-nhan.lich', ten: 'Lịch của tôi', icon: CalendarDays, routeName: 'ca-nhan.lich', duongDan: '/ca-nhan/lich',
-        dieuKien: { quyen: ['LICH.XEM'], canNhanVien: true }, moc: 'M5', loiTat: true, moTa: 'Lịch ca làm việc theo tuần/tháng.' }),
+      {
+        ma: 'ca-nhan.lich', ten: 'Lịch của tôi', icon: CalendarDays, routeName: 'ca-nhan.lich', duongDan: '/ca-nhan/lich',
+        dieuKien: { quyen: ['LICH.XEM'], canNhanVien: true }, trangThai: 'san-sang', loiTat: true, tuKhoa: ['doi ca', 'nhuong ca'],
+        moTa: 'Lịch ca làm việc theo tháng, đổi / nhường ca.',
+      },
       sapCo({ ma: 'ca-nhan.cham-cong', ten: 'Công của tôi', icon: Clock, routeName: 'ca-nhan.cham-cong', duongDan: '/ca-nhan/cham-cong',
         dieuKien: { quyen: ['CHAM_CONG.XEM'], canNhanVien: true }, moc: 'M5', moTa: 'Giờ vào/ra, công, tăng ca của bạn.' }),
       {
@@ -151,10 +154,16 @@ export const MENU: readonly NhomMenu[] = [
     ten: 'Ca & chấm công',
     viTri: 'tren',
     muc: [
-      sapCo({ ma: 'ca-lich.ca', ten: 'Ca & mẫu xoay vòng', icon: Repeat, routeName: 'ca-lich.ca', duongDan: '/ca-lich/ca',
-        dieuKien: { quyen: ['CA.XEM'], phamViToiThieu: 'BO_PHAN' }, moc: 'M5', moTa: 'Định nghĩa ca làm việc và mẫu xoay ca.' }),
-      sapCo({ ma: 'ca-lich.lich', ten: 'Lịch phân ca', icon: CalendarRange, routeName: 'ca-lich.lich', duongDan: '/ca-lich/lich',
-        dieuKien: { quyen: ['LICH.XEM'], phamViToiThieu: 'BO_PHAN' }, moc: 'M5', loiTat: true, tuKhoa: ['xep ca'], moTa: 'Xếp ca cho bộ phận theo tuần.' }),
+      {
+        ma: 'ca-lich.ca', ten: 'Ca & mẫu xoay vòng', icon: Repeat, routeName: 'ca-lich.ca', duongDan: '/ca-lich/ca',
+        dieuKien: { quyen: ['CA.XEM'], phamViToiThieu: 'BO_PHAN' }, trangThai: 'san-sang', tuKhoa: ['ca lam viec', 'xoay ca', 'kip'],
+        moTa: 'Định nghĩa ca làm việc, mẫu xoay ca, kíp và định biên.',
+      },
+      {
+        ma: 'ca-lich.lich', ten: 'Lịch phân ca', icon: CalendarRange, routeName: 'ca-lich.lich', duongDan: '/ca-lich/lich',
+        dieuKien: { quyen: ['LICH.XEM'], phamViToiThieu: 'BO_PHAN' }, trangThai: 'san-sang', loiTat: true, tuKhoa: ['xep ca', 'phan ca'],
+        moTa: 'Xếp ca cho bộ phận theo tháng, sinh theo mẫu, công bố.',
+      },
       sapCo({ ma: 'cham-cong.ngay', ten: 'Chấm công', icon: Fingerprint, routeName: 'cham-cong.ngay', duongDan: '/cham-cong',
         dieuKien: { quyen: ['CHAM_CONG.XEM'], phamViToiThieu: 'BO_PHAN' }, moc: 'M5', tuKhoa: ['van tay'], moTa: 'Dữ liệu vào/ra, đối soát với lịch ca.' }),
       sapCo({ ma: 'cham-cong.bang-cong', ten: 'Bảng công', icon: Sheet, routeName: 'cham-cong.bang-cong', duongDan: '/cham-cong/bang-cong',

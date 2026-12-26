@@ -7,6 +7,7 @@ using HotelHR.Application.Services.HopDongLaoDong;
 using HotelHR.Application.Services.HopDongLaoDong.InVanBan;
 using HotelHR.Application.Services.HopDongLaoDong.LuongApDung;
 using HotelHR.Application.Services.HopDongLaoDong.PhuLuc;
+using HotelHR.Application.Services.CaLich;
 using HotelHR.Application.Services.NghiPhep;
 using HotelHR.Application.Services.NghiPhep.CapPhep;
 using HotelHR.Application.Services.NghiPhep.ChotKy;
@@ -142,7 +143,25 @@ public static class DependencyInjection
         services.AddScoped<INguonTep, NguonTepMauKhoiDau>();
 
         // Nghỉ phép & OT – nền tảng (4A). M5 thay ILichLamViecNguon bằng cài đặt đọc lịch phân ca.
-        services.AddScoped<ILichLamViecNguon, LichQuyUocService>();
+        // M5 (5B, D-M5-02): nguồn lịch theo NV × ngày – bọc lịch quy ước M4.
+        services.AddScoped<LichQuyUocService>();
+        services.AddScoped<ILichLamViecNguon, LichPhanCaNguon>();
+        // Ca & chấm công – Module 5 (đợt 5A)
+        services.AddScoped<PhamViCaLich>();
+        services.AddScoped<ICaService, CaService>();
+        services.AddScoped<IMauXoayVongService, MauXoayVongService>();
+        services.AddScoped<IKipService, KipService>();
+        services.AddScoped<IDinhBienService, DinhBienService>();
+        // Lịch làm việc (5B)
+        services.AddScoped<PhamViLich>();
+        services.AddScoped<NapRangBuocLich>();
+        services.AddScoped<ILichLamViecTruyVanService, LichLamViecTruyVanService>();
+        services.AddScoped<ILichLamViecService, LichLamViecService>();
+        services.AddScoped<ILichHanhChinhService, LichHanhChinhService>();
+        // Đổi ca (5B) – service đọc dùng chung cho service ghi.
+        services.AddScoped<DoiCaTruyVanService>();
+        services.AddScoped<IDoiCaTruyVanService>(sp => sp.GetRequiredService<DoiCaTruyVanService>());
+        services.AddScoped<IDoiCaService, DoiCaService>();
         services.AddScoped<ILoaiNghiPhepService, LoaiNghiPhepService>();
         services.AddScoped<INgayLeService, NgayLeService>();
         services.AddScoped<IDinhMucPhepService, DinhMucPhepService>();

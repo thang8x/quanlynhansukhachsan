@@ -49,6 +49,21 @@ internal static class ThamSoMacDinh
         (MaThamSo.DonNghiToiDaNgay, "180", "Độ dài tối đa một đơn nghỉ (ngày lịch)"),
         (MaThamSo.BhNguongTamDungNgay, "14", "Số ngày nghỉ không lương / ốm trong tháng để báo tạm dừng BHXH"),
         (MaThamSo.LichNghiCanhBaoTyLe, "0.3", "Lịch nghỉ phép: tỷ lệ NV bộ phận nghỉ cùng ngày để cảnh báo"),
+        // Ca & chấm công (module-5/03 §4) – Id 38–51.
+        (MaThamSo.CcVaoTruocPhut, "120", "Cửa sổ ghép log vào: số phút trước giờ bắt đầu ca"),
+        (MaThamSo.CcVaoSauPhut, "240", "Cửa sổ ghép log vào: số phút sau giờ bắt đầu ca"),
+        (MaThamSo.CcRaTruocPhut, "240", "Cửa sổ ghép log ra: số phút trước giờ kết thúc ca"),
+        (MaThamSo.CcRaSauPhut, "360", "Cửa sổ ghép log ra: số phút sau giờ kết thúc ca"),
+        (MaThamSo.CcTruToanBoKhiVuotDungSai, "true", "Muộn / sớm vượt dung sai tính toàn bộ số phút (true/false)"),
+        (MaThamSo.CcOtPhatSinhToiThieuPhut, "15", "Ngưỡng phút OT phát sinh tối thiểu để hiển thị"),
+        (MaThamSo.CcGiaiTrinhHanNgay, "3", "Hạn gửi giải trình chấm công (ngày)"),
+        (MaThamSo.CcImportToiDaDong, "10000", "Số dòng tối đa một tệp import chấm công"),
+        (MaThamSo.LichSinhToiDaNgay, "62", "Khoảng ngày tối đa khi sinh / xem lưới lịch"),
+        (MaThamSo.LichNghiGiuaCaToiThieuGio, "12", "Số giờ nghỉ tối thiểu giữa hai ca liên tiếp"),
+        (MaThamSo.LichNghiTuanToiThieuGio, "24", "Số giờ nghỉ liên tục tối thiểu trong tuần"),
+        (MaThamSo.LichHcMaCa, "HC", "Mã ca hành chính dùng cho lịch nhóm BO"),
+        (MaThamSo.LichHcNgaySinh, "20", "Ngày trong tháng job sinh lịch hành chính cho tháng sau"),
+        (MaThamSo.BangCongHanXacNhanNgay, "2", "Ngày trong tháng sau làm hạn TBP xác nhận bảng công"),
     ];
 
     public static IEnumerable<ThamSoHeThong> TatCa() => DanhSach.Select((t, i) => new ThamSoHeThong

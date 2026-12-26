@@ -15,4 +15,6 @@ public class XacNhanBangCongBoPhan : BaseEntity
     public int NguoiXacNhanId { get; set; }
     /// <summary>Thời điểm xác nhận (UTC).</summary>
     public DateTime ThoiDiem { get; set; }
+
+    public string? GhiChu { get; set; }
 }

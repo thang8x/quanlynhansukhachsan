@@ -35,4 +35,15 @@ public class BangCong : BaseEntity
     public decimal GioOT200 { get; set; }
     public decimal GioOT300 { get; set; }
     public decimal GioOTDem { get; set; }
+
+    /// <summary>Giờ có mặt ngoài ca chưa có phiếu OT (chỉ hiển thị).</summary>
+    public decimal GioOTPhatSinhChuaPhieu { get; set; }
+
+    public int SoNgayThieuCham { get; set; }
+
+    /// <summary>Bộ phận tính bảng công (cuối kỳ).</summary>
+    public int? BoPhanId { get; set; }
+    public BoPhan? BoPhan { get; set; }
+
+    public DateTime? ThoiDiemTongHop { get; set; }
 }

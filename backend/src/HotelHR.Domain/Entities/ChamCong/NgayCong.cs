@@ -31,4 +31,16 @@ public class NgayCong : BaseEntity
     public TrangThaiNgayCong TrangThai { get; set; }
     public bool LaNhapTay { get; set; }
     public string? LyDoDieuChinh { get; set; }
+
+    /// <summary>Phần công do nghỉ có đơn / ngày lễ (module-5/02 §4.4).</summary>
+    public decimal SoCongNghi { get; set; }
+
+    /// <summary>Tổng giờ phân đoạn OT (M4) đã xác nhận trong cửa sổ ca.</summary>
+    public decimal GioOTCongNhan { get; set; }
+
+    /// <summary>Mã cảnh báo W8xxx, phân tách dấu phẩy.</summary>
+    public string? MaCanhBao { get; set; }
+
+    /// <summary>Thời điểm tính gần nhất (UTC).</summary>
+    public DateTime ThoiDiemTinh { get; set; }
 }

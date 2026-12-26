@@ -2,6 +2,7 @@ using HotelHR.Domain.Entities;
 using HotelHR.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using HotelHR.Infrastructure.Data.Seed;
 using static HotelHR.Infrastructure.Data.Configurations.CauHinhChung;
 
 namespace HotelHR.Infrastructure.Data.Configurations;
@@ -17,6 +18,7 @@ internal sealed class CaConfiguration : IEntityTypeConfiguration<Ca>
         b.Property(x => x.MauHienThi).HasMaxLength(7);
         b.HasIndex(x => x.Ma).IsUnique().HasFilter(ChuaXoa);
         b.HasOne(x => x.BoPhan).WithMany().HasForeignKey(x => x.BoPhanId).OnDelete(DeleteBehavior.Restrict);
+        b.HasData(CaMacDinh.Ca());
     }
 }
 
@@ -32,6 +34,7 @@ internal sealed class CaDoanGioConfiguration : IEntityTypeConfiguration<CaDoanGi
         });
         b.HasIndex(x => new { x.CaId, x.ThuTu }).IsUnique().HasFilter(ChuaXoa);
         b.HasOne(x => x.Ca).WithMany(x => x.DoanGio).HasForeignKey(x => x.CaId).OnDelete(DeleteBehavior.Cascade);
+        b.HasData(CaMacDinh.DoanGio());
     }
 }
 
@@ -103,6 +106,8 @@ internal sealed class LichLamViecConfiguration : IEntityTypeConfiguration<LichLa
         // Một nhân viên chỉ có một ca mỗi ngày – chặn trùng ca ở mức DB (PRD §5.4).
         b.HasIndex(x => new { x.NhanVienId, x.Ngay }).IsUnique().HasFilter(ChuaXoa);
         b.HasIndex(x => new { x.Ngay, x.BoPhanLamViecId });
+        b.HasIndex(x => new { x.KipId, x.Ngay });
+        b.Property(x => x.Nguon).HasDefaultValue(NguonLich.PhanTay).HasSentinel(NguonLich.PhanTay); // dữ liệu cũ = phân tay
 
         b.HasOne(x => x.NhanVien).WithMany().HasForeignKey(x => x.NhanVienId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.Ca).WithMany().HasForeignKey(x => x.CaId).OnDelete(DeleteBehavior.Restrict);
