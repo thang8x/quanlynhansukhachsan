@@ -2,8 +2,15 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, develop]
   pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   backend:
@@ -23,6 +30,11 @@ jobs:
         run: |
           dotnet tool restore
           dotnet ef migrations has-pending-model-changes -p src/HotelHR.Infrastructure -s src/HotelHR.Api
+      - name: Publish API và kiểm artifact không chứa cấu hình dev/E2E
+        run: |
+          dotnet publish src/HotelHR.Api -c Release --no-build -o ../out/api
+          test ! -e ../out/api/appsettings.Development.json
+          test ! -e ../out/api/appsettings.E2E.json
 
   frontend:
     runs-on: ubuntu-latest
@@ -42,4 +54,6 @@ jobs:
           npm run codegen
           git diff --exit-code -- src/graphql/generated
       - run: npm run build
+      - name: Có cấu hình Static Web Apps trong dist
+        run: test -f dist/staticwebapp.config.json
       - run: npm test

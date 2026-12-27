@@ -21,6 +21,10 @@
     <ProjectReference Include="..\HotelHR.Infrastructure\HotelHR.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Cấu hình dev/E2E (khóa ký, mật khẩu demo) không đi vào artifact Production (R3). -->
+    <Content Update="appsettings.Development.json;appsettings.E2E.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="HotelHR.Tests" />
   </ItemGroup>
 </Project>

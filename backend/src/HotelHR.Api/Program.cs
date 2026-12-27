@@ -7,6 +7,7 @@ using HotelHR.Application.Common;
 using HotelHR.Application.Services.Dashboard;
 using HotelHR.Infrastructure;
 using HotelHR.Infrastructure.Data;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
 using Serilog;
 
@@ -56,12 +57,18 @@ try
     var app = builder.Build();
 
     app.UseForwardedHeaders();
+    // SWA Linked Backend chỉ proxy /api/* (Phase 3 – Cách A): mọi endpoint dùng được cả có và không có tiền tố /api.
+    // Với minimal hosting phải gọi UseRouting() ngay sau UsePathBase để route khớp theo đường dẫn đã bỏ tiền tố.
+    app.UsePathBase("/api");
+    app.UseRouting();
     app.UseSerilogRequestLogging();
     app.UseCors();
     app.UseAuthentication();
     app.UseAuthorization();
 
-    app.MapHealthChecks("/health");
+    app.MapHealthChecks("/health"); // readiness: có kiểm tra kết nối SQL
+    // liveness cho Health Check của App Service: không chạm DB, tránh vòng restart khi SQL chập chờn (R6)
+    app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
     app.MapGraphQL();
     app.MapTepEndpoints();
 

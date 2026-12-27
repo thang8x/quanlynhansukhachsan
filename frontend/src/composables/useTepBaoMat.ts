@@ -1,5 +1,6 @@
 import { onScopeDispose, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
 import { useXacThucStore } from '@/stores/useXacThucStore'
+import { duongDanApi } from '@/utils/duongDanApi'
 import { LoiUngDung, MA_LOI_KET_NOI } from '@/utils/loi'
 
 /**
@@ -9,7 +10,7 @@ import { LoiUngDung, MA_LOI_KET_NOI } from '@/utils/loi'
 async function layTep(duongDan: string): Promise<Blob> {
   const xacThuc = useXacThucStore()
   const goi = () =>
-    fetch(duongDan, { headers: xacThuc.accessToken ? { Authorization: `Bearer ${xacThuc.accessToken}` } : {} })
+    fetch(duongDanApi(duongDan), { headers: xacThuc.accessToken ? { Authorization: `Bearer ${xacThuc.accessToken}` } : {} })
 
   let res: Response
   try {

@@ -30,4 +30,5 @@ Thumbs.db
 frontend/playwright-report/
 frontend/test-results/
 frontend/e2e/.auth/
-backend/src/HotelHR.Api/App_Data/tep-e2e/
+# Tệp người dùng tải lên khi chạy cục bộ (tep/) và E2E (tep-e2e/) – không đưa vào Git
+backend/src/HotelHR.Api/App_Data/
