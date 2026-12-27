@@ -29,6 +29,7 @@ export default {
       ten: 'Tên ca',
       boPhanId: 'Bộ phận áp dụng',
       laCaNghi: 'Ca nghỉ (OFF – không có giờ làm)',
+      laCaHanhChinh: 'Ca hành chính (cố định – không dùng trong mẫu xoay vòng)',
       soCongQuyDoi: 'Số công quy đổi',
       doan: 'Đoạn {n}',
       tu: 'Từ',
@@ -40,6 +41,7 @@ export default {
       mauHienThi: 'Màu hiển thị',
     },
     goiY: {
+      hanhChinh: 'Chỉ nhân viên khối hành chính nhận ca này; nhân viên xoay ca không được gán.',
       ma: 'Tối đa 10 ký tự: chữ in hoa, số, gạch dưới. Không đổi được sau khi tạo.',
       maBatBien: 'Mã ca không đổi được.',
       boPhan: 'Để trống nếu ca dùng chung cho mọi bộ phận.',

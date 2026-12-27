@@ -39,6 +39,8 @@ public sealed class DoiCaService(
         var nvB = await db.NhanVien.AsNoTracking().FirstOrDefaultAsync(n => n.Id == lenh.NhanVienNhanId, ct);
         if (nvB is null || nvB.Id == me || nvB.BoPhanId != nvA.BoPhanId || nvB.TrangThai == TrangThaiNhanVien.DaNghiViec)
             throw NguoiNhanKhongHopLe();
+        if (nvA.NhomLaoDong == NhomLaoDong.BO || nvB.NhomLaoDong == NhomLaoDong.BO)
+            throw new LoiNghiepVuException(MaLoiCaLich.DoiCaNhanVienBo, "Nhân viên khối hành chính không đổi / nhường ca.");
 
         LichLamViec? b = null;
         if (lenh.LichLamViecDoiId is int idB)

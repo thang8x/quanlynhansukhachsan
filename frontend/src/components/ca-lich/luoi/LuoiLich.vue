@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import OLich from './OLich.vue'
-import type { LuoiLichQuery } from '@/graphql/generated/graphql'
+import type { LuoiLichQuery, NhomLaoDong } from '@/graphql/generated/graphql'
 import { dinhDangNgay } from '@/utils/dinhDang'
 import {
-  caHienThi, diChuyen, huongTuPhim, khoaO, mucNangNhat, thuTrongTuan, vung, type BanNhap, type ViTri,
+  caHienThi, caHopNhom, diChuyen, huongTuPhim, khoaO, mucNangNhat, thuTrongTuan, vung, type BanNhap, type ViTri,
 } from '@/utils/luoiLich'
 
 /**
@@ -13,11 +13,11 @@ import {
  * Bàn phím: mũi tên di chuyển, Shift + mũi tên chọn vùng, gõ mã ca để gán, Delete / Backspace xóa ca.
  */
 type Luoi = NonNullable<LuoiLichQuery['lichLamViecBoPhan']>
-export interface CaLuoi { id: number; ma: string; ten: string; laCaNghi: boolean; mauHienThi?: string | null }
+export interface CaLuoi { id: number; ma: string; ten: string; laCaNghi: boolean; laCaHanhChinh?: boolean | null; mauHienThi?: string | null }
 export interface OCanGan { nhanVienId: number; ngay: string; caDaLuu: number | null }
 
 const props = defineProps<{ luoi: Luoi; ngay: readonly string[]; ca: readonly CaLuoi[]; banNhap: BanNhap; coTheSua: boolean }>()
-const emit = defineEmits<{ gan: [o: OCanGan[], caId: number | null]; chon: [soO: number] }>()
+const emit = defineEmits<{ gan: [o: OCanGan[], caId: number | null]; chon: [soO: number, nhom: NhomLaoDong[]] }>()
 const { t } = useI18n()
 
 const caTheoId = computed(() => new Map(props.ca.map((c) => [c.id, c])))
@@ -49,14 +49,28 @@ function chonO(v: ViTri, mo: boolean): void {
   if (mo) neo.value ??= viTri.value
   else neo.value = null
   viTri.value = v
-  emit('chon', dangChon.value.length)
+  baoChon()
+}
+
+function baoChon(): void {
+  const nhom = dangChon.value.map((v) => props.luoi.hang[v.hang]?.nhomLaoDong).filter((n): n is NhomLaoDong => !!n)
+  emit('chon', dangChon.value.length, nhom)
+}
+
+/** Bỏ qua ô mà ca không hợp nhóm lao động của hàng (RB-12) – BE vẫn chặn E8044. */
+function hopNhom(v: ViTri, caId: number | null): boolean {
+  const h = props.luoi.hang[v.hang]
+  const ca = caId === null ? null : caTheoId.value.get(caId)
+  const n = props.ngay[v.cot]
+  return !ca || !h || !n || caHopNhom(ca, h.nhomLaoDong, ngayLe.value.has(n))
 }
 
 function gan(caId: number | null): void {
-  const o = dangChon.value.filter(oSuaDuoc).map(oTai).filter((x): x is OCanGan => x !== null)
+  const o = dangChon.value.filter((v) => oSuaDuoc(v) && hopNhom(v, caId)).map(oTai).filter((x): x is OCanGan => x !== null)
   if (o.length) emit('gan', o, caId)
 }
 defineExpose({ gan })
+watch(() => props.luoi.hang, baoChon, { immediate: true })
 
 let bo = ''
 let hen: ReturnType<typeof setTimeout> | undefined
@@ -68,7 +82,7 @@ function phim(e: KeyboardEvent): void {
     return
   }
   if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); gan(null); return }
-  if (e.key === 'Escape') { neo.value = null; emit('chon', 1); return }
+  if (e.key === 'Escape') { neo.value = null; baoChon(); return }
   if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return
   bo = (bo + e.key).toUpperCase()
   clearTimeout(hen)
@@ -105,7 +119,7 @@ const dichViPham = (v: { maThongBao: string }) => t(`thongBao.${v.maThongBao}` a
         <div role="rowheader" class="sticky left-0 z-10 flex min-w-0 flex-col justify-center bg-card px-2 leading-tight">
           <span class="truncate text-fg">{{ h.hoTen }}</span>
           <span class="truncate text-[11px] text-fg-muted">
-            {{ h.maNhanVien }} · {{ h.maKip ? t('lich.kip', { ma: h.maKip }) : t('lich.khongKip') }}<template v-if="h.laDieuDong"> · {{ t('lich.dieuDong') }}</template>
+            {{ h.maNhanVien }} · {{ h.maKip ? t('lich.kip', { ma: h.maKip }) : t('lich.khongKip') }}<template v-if="h.laDieuDong"> · {{ t('lich.dieuDong') }}</template><template v-if="h.nhomLaoDong === 'BO'"> · {{ t('lich.khoiHanhChinh') }}</template>
           </span>
         </div>
         <div v-for="(o, j) in h.o" :key="o.ngay" :class="nenCot(o.ngay)" class="rounded-[4px]" @click="chonO({ hang: i, cot: j }, $event.shiftKey)">
@@ -118,7 +132,8 @@ const dichViPham = (v: { maThongBao: string }) => t(`thongBao.${v.maThongBao}` a
             :chon="viTri.hang === i && viTri.cot === j" :trong-vung="tapChon.has(`${i}|${j}`)"
             :khoa="o.trangThai === 'DA_KHOA' || kyChot.has(o.ngay)"
             :nhan="t('lich.o.moTa', { nv: h.hoTen, ngay: dinhDangNgay(o.ngay), ca: caTheoId.get(o.caId ?? -1)?.ma ?? t('lich.o.trong'), trangThai: nhanTrangThai(o.trangThai) })"
-            :goi-y="o.viPham.map(dichViPham).join('\n')"
+            :goi-y="[...(o.nguon === 'TU_DONG' ? [t('lich.tuDong.nguon')] : []), ...o.viPham.map(dichViPham)].join('\n')"
+            :tu-dong="o.nguon === 'TU_DONG' && !(khoaO(h.nhanVienId, o.ngay) in banNhap)"
           />
         </div>
       </template>

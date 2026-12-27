@@ -7,7 +7,7 @@ import { useThongBaoStore } from '@/stores/useThongBaoStore'
 import type { StatusVariant, TableColumn } from '@/types/ui'
 import { dinhDangNgay, dinhDangTien } from '@/utils/dinhDang'
 
-/** Dữ liệu minh họa cho thư viện giao diện (chỉ chạy ở môi trường dev). */
+/** Dữ liệu minh họa cho thư viện giao diện (chỉ chạy ở môi trường dev). Cột có `group` ⇒ hàng tiêu đề nhóm. */
 interface NhanVienMau {
   id: number
   maNhanVien: string
@@ -43,8 +43,8 @@ const cot: TableColumn<NhanVienMau>[] = [
   { key: 'maNhanVien', label: 'Mã NV', sortable: true, width: '110px' },
   { key: 'hoTen', label: 'Họ và tên', sortable: true },
   { key: 'boPhan', label: 'Bộ phận', sortable: true },
-  { key: 'ngayVaoLam', label: 'Ngày vào làm', sortable: true, format: (v) => dinhDangNgay(v as string) },
-  { key: 'luongCoBan', label: 'Lương cơ bản', sortable: true, align: 'right', format: (v) => dinhDangTien(v as number) },
+  { key: 'ngayVaoLam', label: 'Ngày vào làm', group: 'Công việc', sortable: true, format: (v) => dinhDangNgay(v as string) },
+  { key: 'luongCoBan', label: 'Lương cơ bản', group: 'Công việc', sortable: true, align: 'right', format: (v) => dinhDangTien(v as number) },
   { key: 'trangThai', label: 'Trạng thái' },
 ]
 

@@ -38,7 +38,7 @@ public sealed class LichLamViecTruyVanService(IAppDbContext db, ICurrentUser use
             qNv = qNv.Where(n => n.HoTen.Contains(tk) || n.MaNhanVien.Contains(tk));
         }
         var dsNv = await qNv.OrderBy(n => n.KipId == null).ThenBy(n => n.KipId).ThenBy(n => n.MaNhanVien)
-            .Select(n => new { n.Id, n.MaNhanVien, n.HoTen, n.KipId, n.BoPhanId }).ToListAsync(ct);
+            .Select(n => new { n.Id, n.MaNhanVien, n.HoTen, n.KipId, n.BoPhanId, n.NhomLaoDong }).ToListAsync(ct);
         var maKip = await db.Kip.AsNoTracking().Where(x => x.BoPhanId == boPhanId).ToDictionaryAsync(x => x.Id, x => x.Ma, ct);
 
         var ids = dsNv.Select(n => n.Id).ToList();
@@ -48,7 +48,7 @@ public sealed class LichLamViecTruyVanService(IAppDbContext db, ICurrentUser use
 
         var hang = dsNv.Select(n => new HangLichDto(n.Id, n.MaNhanVien, n.HoTen, n.KipId,
             n.KipId is int kp ? maKip.GetValueOrDefault(kp) : null, n.BoPhanId != boPhanId,
-            DungO(n.Id, tuNgay, denNgay, dong, duLieu, viPham))).ToList();
+            DungO(n.Id, tuNgay, denNgay, dong, duLieu, viPham), n.NhomLaoDong)).ToList();
 
         var ngayLe = await db.NgayLe.AsNoTracking().Where(x => x.Ngay >= tuNgay && x.Ngay <= denNgay)
             .OrderBy(x => x.Ngay).Select(x => new NgayLeTomTatDto(x.Ngay, x.Ten)).ToListAsync(ct);
@@ -130,8 +130,7 @@ public sealed class LichLamViecTruyVanService(IAppDbContext db, ICurrentUser use
         var kq = new List<DinhBienNgayDto>();
         for (var ngay = tu; ngay <= den; ngay = ngay.AddDays(1))
         {
-            var loai = DinhBienService.LoaiCuaNgay(ngay, d.NgayLe);
-            foreach (var ((bp, caId, _), toiThieu) in d.DinhBien.Where(x => x.Key.BoPhanId == boPhanId && x.Key.Loai == loai && x.Value > 0))
+            foreach (var (bp, caId, toiThieu) in d.DinhBien.TheoNgay(ngay, d.NgayLe, boPhanId))
             {
                 var co = d.Lich.Count(l => l.Key.Ngay == ngay && l.Value.CaId == caId
                     && (l.Value.BoPhanLamViecId ?? d.NhanVien.GetValueOrDefault(l.Key.NhanVienId)?.BoPhanId) == bp);

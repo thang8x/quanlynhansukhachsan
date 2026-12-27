@@ -17,6 +17,7 @@ public sealed class DashboardService(
     CanhBaoHetHan canhBao,
     ISoDuNghiTruyVanService soDu,
     HangChoDonNghi donNghi,
+    HangChoBangCong bangCong,
     TimeProvider time) : IDashboardService
 {
     private readonly DashboardOptions _options = options.Value;
@@ -124,7 +125,8 @@ public sealed class DashboardService(
             && !user.CoQuyen(DanhSachQuyen.TuyenDungQuanLy)
             && !user.CoQuyen(DanhSachQuyen.TuyenDungDuyet)
             && !user.CoQuyen(DanhSachQuyen.HopDongDuyet)
-            && !donNghi.CoQuyen)
+            && !donNghi.CoQuyen
+            && !bangCong.CoQuyen)
             return new HangChoDuyet(false, cheDo, 0, [], []);
 
         var soMuc = Math.Max(0, _options.SoMucToiDa);
@@ -145,6 +147,13 @@ public sealed class DashboardService(
             var (soGiaiTrinh, mucGiaiTrinh) = await donNghi.LayAsync(soMuc, ct, LoaiDon.GiaiTrinhChamCong);
             theoLoai.Add(new(LoaiYeuCauDuyet.GiaiTrinhChamCong, soGiaiTrinh));
             danhSach.AddRange(mucGiaiTrinh);
+        }
+
+        if (bangCong.CoQuyen)
+        {
+            var (soBangCong, mucBangCong) = await bangCong.LayAsync(soMuc, ct);
+            theoLoai.Add(new(LoaiYeuCauDuyet.BangCong, soBangCong));
+            danhSach.AddRange(mucBangCong);
         }
 
         if (user.CoQuyen(DanhSachQuyen.QuyetDinhKy))

@@ -1,4 +1,5 @@
 using HotelHR.Application.Common;
+using HotelHR.Application.Services.BangCongThang;
 using HotelHR.Application.Services.CaLich;
 using HotelHR.Application.Services.NghiPhep;
 using HotelHR.Domain.Entities;
@@ -17,7 +18,8 @@ public interface INgayCongService
         CancellationToken ct = default);
 }
 
-public sealed class NgayCongService(IAppDbContext db, NapNgayCong nap, TimeProvider time) : INgayCongService
+public sealed class NgayCongService(IAppDbContext db, NapNgayCong nap, IHuyXacNhanBangCong huyXacNhan, TimeProvider time)
+    : INgayCongService
 {
     public async Task<KetQuaTinhLaiDto> TinhLaiAsync(IReadOnlyCollection<int>? nhanVienIds, DateOnly tuNgay, DateOnly denNgay,
         CancellationToken ct = default)
@@ -30,6 +32,7 @@ public sealed class NgayCongService(IAppDbContext db, NapNgayCong nap, TimeProvi
         var bayGio = time.GetLocalNow().DateTime;
         var nowUtc = time.GetUtcNow().UtcDateTime;
         int ghi = 0, boQua = 0;
+        var doi = new HashSet<int>(); // NV có số liệu công đổi ⇒ hủy xác nhận bảng công (02 §7.2)
         foreach (var dong in d.Lich)
         {
             if (d.KyDaChot.ThuocKhoang(dong.Ngay)) { boQua++; continue; }
@@ -46,21 +49,28 @@ public sealed class NgayCongService(IAppDbContext db, NapNgayCong nap, TimeProvi
             if (kq is null)
             {
                 // Ca nghỉ không rơi vào ngày lễ ⇒ không có ngày công; "đang trong ca" ⇒ giữ nguyên.
-                if (cu is not null && ca.LaCaNghi) db.NgayCong.Remove(cu);
+                if (cu is not null && ca.LaCaNghi) { db.NgayCong.Remove(cu); doi.Add(dong.NhanVienId); }
                 continue;
             }
             var nc = cu ?? new NgayCong { LichLamViecId = dong.Id, NhanVienId = dong.NhanVienId, Ngay = dong.Ngay };
-            Ghi(nc, kq, log.Any(l => l.Nguon == NguonChamCong.NhapTay), nowUtc);
+            if (Ghi(nc, kq, log.Any(l => l.Nguon == NguonChamCong.NhapTay), nowUtc) || cu is null) doi.Add(dong.NhanVienId);
             if (cu is null) db.NgayCong.Add(nc);
             ghi++;
         }
-        foreach (var mc in d.MoCoi.Where(m => !d.KyDaChot.ThuocKhoang(m.Ngay))) db.NgayCong.Remove(mc);
+        foreach (var mc in d.MoCoi.Where(m => !d.KyDaChot.ThuocKhoang(m.Ngay))) { db.NgayCong.Remove(mc); doi.Add(mc.NhanVienId); }
         await db.SaveChangesAsync(ct);
+        await huyXacNhan.HuyAsync(doi, tuNgay, denNgay, ct);
         return new KetQuaTinhLaiDto(ghi, boQua);
     }
 
-    private void Ghi(NgayCong nc, KetQuaNgayCong kq, bool laNhapTay, DateTime nowUtc)
+    /// <returns>true nếu số liệu ảnh hưởng bảng công thay đổi.</returns>
+    private bool Ghi(NgayCong nc, KetQuaNgayCong kq, bool laNhapTay, DateTime nowUtc)
     {
+        var maCb = kq.CanhBao.Count == 0 ? null : string.Join(',', kq.CanhBao);
+        var doi = nc.SoCong != kq.SoCong || nc.SoCongNghi != kq.SoCongNghi || nc.TrangThai != kq.TrangThai
+            || nc.PhutDiMuon != kq.PhutDiMuon || nc.PhutVeSom != kq.PhutVeSom || nc.GioLamThucTe != kq.GioLamThucTe
+            || nc.GioDem != kq.GioDem || nc.GioOTPhatSinh != kq.GioOTPhatSinh || nc.GioOTCongNhan != kq.GioOTCongNhan
+            || nc.MaCanhBao != maCb;
         nc.GioVaoThucTe = kq.GioVao is { } v ? time.SangUtc(v) : null;
         nc.GioRaThucTe = kq.GioRa is { } r ? time.SangUtc(r) : null;
         nc.PhutDiMuon = kq.PhutDiMuon;
@@ -73,8 +83,9 @@ public sealed class NgayCongService(IAppDbContext db, NapNgayCong nap, TimeProvi
         nc.SoCongNghi = kq.SoCongNghi;
         nc.TrangThai = kq.TrangThai;
         nc.LaNhapTay = laNhapTay;
-        nc.MaCanhBao = kq.CanhBao.Count == 0 ? null : string.Join(',', kq.CanhBao);
+        nc.MaCanhBao = maCb;
         nc.ThoiDiemTinh = nowUtc;
+        return doi;
     }
 }
 

@@ -238,4 +238,23 @@ public class CaLichServiceTests
         Assert.Equal(KiemTra.MaLoi, await MaLoiAsync(() => VoiAsync<IDinhBienService, IReadOnlyList<DinhBienDto>>(host,
             d => d.LuuAsync(bp, [new(s.Id, LoaiNgay.NgayLe, 1), new(s.Id, LoaiNgay.NgayLe, 2)]))));
     }
+
+    [Fact]
+    public async Task TC_HC_05_mau_xoay_vong_khong_chua_ca_hanh_chinh()
+    {
+        await using var host = await SqliteTestHost.CreateAsync();
+        DangNhapHR(host);
+        var hc = await DocAsync(host, db => db.Ca.Where(c => c.LaCaHanhChinh).Select(c => c.Id).SingleAsync());
+        Assert.Equal(MaLoiCaLich.MauCoCaHanhChinh, await MaLoiAsync(() => VoiAsync<IMauXoayVongService, KetQuaMauXoayVongDto>(host,
+            m => m.TaoAsync("HCX", null, new ThongTinMauLenh("Có HC", 1, [new(1, hc)], null)))));
+        Assert.Equal(KiemTra.MaLoi, await MaLoiAsync(() => TaoCaAsync(host, "NX",
+            Ca(laCaNghi: true) with { LaCaHanhChinh = true })));
+        var ds = await VoiAsync<ICaService, IReadOnlyList<CaDto>>(host, c => c.DanhSachAsync(null, false));
+        Assert.True(Assert.Single(ds, c => c.Ma == "HC").LaCaHanhChinh);
+
+        var nv = await NhanVienMau.ThemAsync(host, "FO-LT", "LT-NV");
+        DangNhapTBP(host, nv.Id);
+        Assert.Equal(PhamViCaLich.KhongDuQuyen, await MaLoiAsync(() => TaoCaAsync(host, "HC2",
+            Ca(boPhanId: nv.BoPhanId) with { LaCaHanhChinh = true })));
+    }
 }

@@ -73,6 +73,8 @@ Phạm vi: T = toàn khách sạn, B = bộ phận, C = cá nhân.
 | FR-DC-02 | Người nhận đồng ý / từ chối; chỉ sau khi đồng ý đơn mới vào hộp duyệt TBP | BR-DC-01 |
 | FR-DC-03 | TBP duyệt (kiểm lại ràng buộc cho cả hai NV, cập nhật lịch) / từ chối; A hủy khi chưa duyệt | BR-DC-03, 04 |
 | FR-DC-04 | Đơn đổi ca hiện trong Đơn của tôi, hộp Duyệt đơn, hàng chờ Dashboard | – |
+| FR-LICH-09 | Ô lịch NV nhóm BO chỉ HC ⇄ OFF; NV xoay ca không nhận ca hành chính; ca hành chính không dùng trong mẫu xoay vòng (bổ sung 2026-12-26) | BR-HC-01…06 (Q-M5-36…38) |
+| FR-DC-05 | NV nhóm BO không gửi / nhận đổi, nhường ca | BR-HC-05 (Q-M5-37) |
 
 ### 3.3 Chấm công (5C)
 | Mã | Yêu cầu | BR |
@@ -134,6 +136,14 @@ Phạm vi: T = toàn khách sạn, B = bộ phận, C = cá nhân.
 | BR-GT-01…03 | Giải trình: trạng thái hợp lệ, hạn 3 ngày + trước chốt, 1 đơn chờ / ngày công, duyệt ⇒ log Giải trình |
 | BR-BC-01…04 | Tổng hợp, xác nhận (tự hủy khi dữ liệu đổi), chốt hợp nhất, mở khóa xóa xác nhận |
 | BR-NL-01 | Nguồn lịch theo NV × ngày, fallback quy ước; đơn / phiếu đã lưu không tính lại (Q-M5-01) |
+
+### 4.1 Bổ sung 2026-12-26 (Q-M5-36…46)
+
+| Mã | Quy tắc |
+|---|---|
+| BR-HC-01…06 | Ca hành chính là ca cố định của khối BO (`Ca.LaCaHanhChinh`); không vào mẫu xoay vòng (E8043); BO chỉ HC / OFF, xoay ca không nhận HC, BO ngày lễ chỉ OFF (E8044); BO không đổi ca (E8045); BO > 5 ngày HC / tuần ISO ⇒ W8043. Chi tiết [analyze/lich-hanh-chinh-ca-co-dinh-api-analysis.md](analyze/lich-hanh-chinh-ca-co-dinh-api-analysis.md) |
+| BR-MUA, BR-DX, BR-DM | Định biên theo mùa × loại ngày, đề xuất từ kế hoạch bán phòng và định mức năng suất (P80), hiệu chỉnh thống kê – đợt 5F, [analyze/dinh-bien-theo-mua-tu-dong-api-analysis.md](analyze/dinh-bien-theo-mua-tu-dong-api-analysis.md) |
+| BR-TD-01…06 | Phân ca tự động lập bản nháp, không phá ⛔, không ghi đè phân tay / đã công bố – đợt 5F, [analyze/phan-ca-tu-dong-api-analysis.md](analyze/phan-ca-tu-dong-api-analysis.md) |
 
 ## 5. Từ điển dữ liệu form
 

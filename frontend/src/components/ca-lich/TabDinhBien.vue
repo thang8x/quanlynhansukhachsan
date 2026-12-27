@@ -3,6 +3,8 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { WinButton, WinCard, WinComboBox, WinEmptyState, WinInfoBar, WinNumberBox, WinSkeleton } from '@/components/ui'
 import ChipCa from '@/components/ca-lich/ChipCa.vue'
+import KhoiDeXuatDinhBien from '@/components/ca-lich/dinh-bien-mua/KhoiDeXuatDinhBien.vue'
+import { useMuaKinhDoanh } from '@/composables/useDinhBienMua'
 import { useBoPhanCaLich, useDanhSachCa, useDinhBien, useGhiCaLich } from '@/composables/useCaLich'
 import { useQuyen } from '@/composables/useQuyen'
 import type { LoaiNgay } from '@/graphql/generated/graphql'
@@ -11,7 +13,8 @@ import { chuanHoaLoi } from '@/utils/loi'
 
 /**
  * Tab "Định biên" (FR-DB-01, module-5/05 §3.4): ma trận ca làm × loại ngày của một bộ phận; ô trống = không đặt.
- * "Lưu" gửi toàn bộ ma trận (`luuDinhBien` thay toàn bộ).
+ * "Lưu" gửi toàn bộ ma trận (`luuDinhBien` thay toàn bộ) của mùa đang chọn (0 = mặc định – BR-MUA-02).
+ * Khối đề xuất (5F.1) tính từ kế hoạch công suất × định mức.
  */
 const LOAI: readonly LoaiNgay[] = ['NGAY_THUONG', 'CUOI_TUAN', 'NGAY_LE']
 const { t } = useI18n()
@@ -27,7 +30,12 @@ watch([macDinh, luaChon], () => {
 
 const { danhSach: dsCa, loading: taiCa } = useDanhSachCa(boPhanId, false, true)
 const caLam = computed(() => dsCa.value.filter((c) => !c.laCaNghi && (c.boPhanId == null || c.boPhanId === boPhanId.value)))
-const { danhSach, loading, error } = useDinhBien(boPhanId)
+const { danhSach: dsMua } = useMuaKinhDoanh()
+const muaChon = ref(0)
+const muaId = computed(() => (muaChon.value ? muaChon.value : null))
+const luaChonMua = computed(() => [{ value: 0, label: t('dinhBienMua.dinhBien.macDinh') },
+  ...dsMua.value.map((m) => ({ value: m.id, label: m.ten, moTa: m.ma }))])
+const { danhSach, loading, error } = useDinhBien(boPhanId, muaId)
 const ghi = useGhiCaLich()
 
 const khoa = (caId: number, loai: LoaiNgay) => `${caId}-${loai}`
@@ -44,7 +52,7 @@ async function luu(): Promise<void> {
     return v === '' ? [] : [{ caId: c.id, loaiNgay: loai, soNguoiToiThieu: Number(v) }]
   }))
   try {
-    await ghi.luuDinhBienAsync(boPhanId.value, dong)
+    await ghi.luuDinhBienAsync(boPhanId.value, dong, muaId.value)
     thongBao.thanhCong(t('thongBao.N8007'))
   } catch (e) {
     thongBao.loi(chuanHoaLoi(e).message)
@@ -56,6 +64,7 @@ async function luu(): Promise<void> {
   <div class="flex flex-col gap-4">
     <div class="flex flex-wrap items-end gap-3">
       <WinComboBox v-model="boPhanId" :options="luaChon" :label="t('caLich.boPhan.nhan')" class="w-72" />
+      <WinComboBox v-model="muaChon" :options="luaChonMua" :label="t('dinhBienMua.dinhBien.mua')" class="w-64" />
       <p class="max-w-xl text-sm text-fg-muted">{{ t('caLich.dinhBien.tomTat') }}</p>
     </div>
     <WinInfoBar v-if="error" severity="error" :message="chuanHoaLoi(error).message" />
@@ -92,5 +101,6 @@ async function luu(): Promise<void> {
         {{ t('caLich.dinhBien.luu') }}
       </WinButton>
     </div>
+    <KhoiDeXuatDinhBien v-if="quanLy && boPhanId !== null" :bo-phan-id="boPhanId" :mua-kinh-doanh-id="muaId" />
   </div>
 </template>

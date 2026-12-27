@@ -58,6 +58,11 @@ public interface IAppDbContext
     DbSet<MauXoayVongChiTiet> MauXoayVongChiTiet { get; }
     DbSet<Kip> Kip { get; }
     DbSet<DinhBien> DinhBien { get; }
+    DbSet<MuaKinhDoanh> MuaKinhDoanh { get; }
+    DbSet<KeHoachCongSuat> KeHoachCongSuat { get; }
+    DbSet<DinhMucNangSuat> DinhMucNangSuat { get; }
+    DbSet<DinhMucNangSuatCa> DinhMucNangSuatCa { get; }
+    DbSet<LichSuApDungDinhBien> LichSuApDungDinhBien { get; }
     DbSet<LichLamViec> LichLamViec { get; }
     DbSet<LogChamCong> LogChamCong { get; }
     DbSet<LichSuImportChamCong> LichSuImportChamCong { get; }

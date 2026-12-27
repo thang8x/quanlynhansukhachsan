@@ -49,6 +49,7 @@ Bảng dùng lại của M4: `NgayLe`, `NgayNghiTuanKhaiBao`, `DonTu` (TPH), `Li
 - Đã có UQ `Ma`, CHECK `CK_Ca_SoKhongAm`, `CK_CaDoanGio_KhongRong`, UQ (CaId, ThuTu).
 - Ràng buộc chồng giờ / ≤ 24h / tối đa 2 đoạn: kiểm ở service (BR-CA-02/03).
 - Seed (§5): ca `HC`, `OFF`.
+- **Bổ sung 2026-12-26 (D-M5-16):** cột `LaCaHanhChinh bit NOT NULL DEFAULT 0`, seed ca `HC` = 1; CHECK `CK_Ca_HanhChinhKhongNghi` (không đồng thời ca nghỉ và ca hành chính). Migration add-only riêng trước 5D. Bảng của đợt 5F (mùa, kế hoạch công suất, định mức) xem [analyze/dinh-bien-theo-mua-tu-dong-api-analysis.md](analyze/dinh-bien-theo-mua-tu-dong-api-analysis.md) §6.
 
 ### 3.2 `MauXoayVong`, `MauXoayVongChiTiet`, `Kip`, `DinhBien` (có) – không đổi schema
 - Đủ cột cho BR-MX / BR-DB.

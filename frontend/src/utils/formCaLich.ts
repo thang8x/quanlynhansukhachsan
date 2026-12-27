@@ -33,7 +33,7 @@ const gioDay = (g: string) => (g.length === 5 ? `${g}:00` : g)
 
 // ── Ca ──
 export interface FormCa {
-  ma: string; ten: string; boPhanId: number | null; laCaNghi: boolean; soCongQuyDoi: string
+  ma: string; ten: string; boPhanId: number | null; laCaNghi: boolean; laCaHanhChinh: boolean; soCongQuyDoi: string
   doanGio: DoanGio[]; phutNghiGiuaCa: string; nghiGiuaCaTinhCong: boolean
   dungSaiDiMuonPhut: string; dungSaiVeSomPhut: string; mauHienThi: string
 }
@@ -41,12 +41,12 @@ export type TruongCa = 'ma' | 'ten' | 'soCongQuyDoi' | 'doanGio' | 'phutNghiGiua
   | 'dungSaiVeSomPhut' | 'mauHienThi'
 
 export const formCaRong = (boPhanId: number | null = null): FormCa => ({
-  ma: '', ten: '', boPhanId, laCaNghi: false, soCongQuyDoi: '1', doanGio: [{ gioBatDau: '06:00', gioKetThuc: '14:00' }],
+  ma: '', ten: '', boPhanId, laCaNghi: false, laCaHanhChinh: false, soCongQuyDoi: '1', doanGio: [{ gioBatDau: '06:00', gioKetThuc: '14:00' }],
   phutNghiGiuaCa: '0', nghiGiuaCaTinhCong: true, dungSaiDiMuonPhut: '5', dungSaiVeSomPhut: '5', mauHienThi: BANG_MAU_CA[0]!,
 })
 
 export const formTuCa = (x: CaFieldsFragment): FormCa => ({
-  ma: x.ma, ten: x.ten, boPhanId: x.boPhanId ?? null, laCaNghi: x.laCaNghi, soCongQuyDoi: soThanhChuoi(x.soCongQuyDoi),
+  ma: x.ma, ten: x.ten, boPhanId: x.boPhanId ?? null, laCaNghi: x.laCaNghi, laCaHanhChinh: x.laCaHanhChinh, soCongQuyDoi: soThanhChuoi(x.soCongQuyDoi),
   doanGio: x.doanGio.map((d) => ({ gioBatDau: gioNgan(d.gioBatDau), gioKetThuc: gioNgan(d.gioKetThuc) })),
   phutNghiGiuaCa: String(x.phutNghiGiuaCa), nghiGiuaCaTinhCong: x.nghiGiuaCaTinhCong,
   dungSaiDiMuonPhut: String(x.dungSaiDiMuonPhut), dungSaiVeSomPhut: String(x.dungSaiVeSomPhut), mauHienThi: x.mauHienThi ?? '',
@@ -77,6 +77,7 @@ export const inputCa = (f: FormCa): TaoCaInput => ({
   ten: f.ten.trim(),
   boPhanId: f.boPhanId,
   laCaNghi: f.laCaNghi,
+  laCaHanhChinh: !f.laCaNghi && f.laCaHanhChinh,
   soCongQuyDoi: docSoThapPhan(f.soCongQuyDoi) ?? 0,
   doanGio: f.laCaNghi ? [] : f.doanGio.map((d) => ({ gioBatDau: gioDay(d.gioBatDau), gioKetThuc: gioDay(d.gioKetThuc) })),
   phutNghiGiuaCa: f.laCaNghi ? 0 : Number(f.phutNghiGiuaCa),

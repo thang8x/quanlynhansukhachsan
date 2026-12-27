@@ -13,6 +13,7 @@ ROADMAP chia M5 thành 3 đợt (5A Ca & phân ca, 5B Chấm công, 5C Bảng c�
 | 5B | 5A | Lịch làm việc, ràng buộc, công bố, lịch HC, nguồn lịch M5, đổi ca | ≈ 7 ngày |
 | 5C | 5B | Import log, engine ngày công, nhập tay, giải trình, `IGioThucTeNguon`, bổ sung đơn nghỉ / phiếu OT (sửa M4) | ≈ 8 ngày |
 | 5D | 5C | Bảng công, đối soát, xác nhận, chốt hợp nhất, dashboard | ≈ 5 ngày |
+| 5F | – | Định biên theo mùa / tự động, phân ca tự động (D-M5-17, 18) – sau 5D | ≈ 9 ngày |
 | 5E | – | Dữ liệu mẫu (Lễ tân 3 ca 4 kíp, Bếp ca gãy), E2E, UAT | ≈ 3 ngày |
 
 **Tổng ≈ 27 ngày** (v2026-12-25: +2 ngày theo phân tích bổ sung Q-M5-28..35).
@@ -51,6 +52,12 @@ ROADMAP chia M5 thành 3 đợt (5A Ca & phân ca, 5B Chấm công, 5C Bảng c�
 | F5C.1 | Chấm công: bảng ngày tô màu, drawer chi tiết ngày công (log, ca, cảnh báo), nhập tay; trang Import (tải mẫu, kéo thả file, báo cáo dòng lỗi, lịch sử) | Vitest |
 | F5C.2 | Công của tôi (lịch tháng tô màu + bảng), form giải trình; tab Giải trình trong hộp Duyệt đơn; gợi ý giờ trong hộp xác nhận giờ OT (M4) | Vitest |
 
+### Sửa trước 5D – Ca hành chính cố định (≈ 1 ngày, D-M5-16)
+| Task | Nội dung | Kết quả |
+|---|---|---|
+| B5X.1 | `Ca.LaCaHanhChinh` (migration add-only + seed HC), RB-12 / 13, chặn mẫu (E8043), đổi ca BO (E8045), `HangLich.nhomLaoDong`, `Ca.laCaHanhChinh` | Test RB + hồi quy 5B |
+| F5X.1 | Bảng gán ca lọc theo nhóm hàng, trình soạn mẫu bỏ ca HC, form ca có cờ HC, ẩn đổi ca cho BO | Vitest |
+
 ### Đợt 5D – Bảng công & chốt (≈ 4 ngày)
 | Task | Nội dung | Kết quả |
 |---|---|---|
@@ -59,6 +66,14 @@ ROADMAP chia M5 thành 3 đợt (5A Ca & phân ca, 5B Chấm công, 5C Bảng c�
 | B5D.4 | Đối soát `DoiSoatBangCongService` ĐS-01..08 (02 §7.5): `doiSoatBangCong`, `xuatDoiSoatBangCong`; tích hợp vào `dieuKienChot` và giao dịch chốt (E8054, W8055); tab Đối soát (F5D.1) | Test từng mã ĐS, khớp `tongHopNghiVaOTThang` / `tongHopGioOT` |
 | B5D.3 | Hàng chờ `BangCong` (TBP: bộ phận chưa xác nhận; HR: kỳ chờ chốt); job bước 3 (nhắc hạn xác nhận) | – |
 | F5D.1 | Bảng công tháng (bộ phận / toàn KS, cột nhóm, ô cảnh báo), thanh trạng thái kỳ, xác nhận / chốt / mở khóa; màn "Chốt kỳ & tổng hợp" M4 thêm liên kết sang Bảng công (Q-M5-09) | Vitest |
+
+### Đợt 5F – Định biên theo mùa / tự động, phân ca tự động (≈ 9 ngày, D-M5-17, D-M5-18)
+| Task | Nội dung | Kết quả |
+|---|---|---|
+| B5F.1 | Mùa kinh doanh (E8060), kế hoạch công suất (nhập / import Excel K01–K04), định mức năng suất (E8061), `DinhBien.MuaKinhDoanhId` + `BangDinhBien` theo mùa (RB-09 đọc theo ngày); đề xuất định biên P80 + khả năng nhân sự (E8062, W8060), áp dụng (N8060, lịch sử), báo cáo hiệu chỉnh | Test thuần + service + GraphQL |
+| F5F.1 | Tab Mùa / Định mức, chọn mùa + khối đề xuất ở tab Định biên, trang Kế hoạch công suất (biểu đồ KH / TT, bảng tháng, import N8061) | Vitest |
+| B5F.2 | Bộ giải `PhanCaTuDong` (tham lam theo độ khó + hoán đổi cân bằng, lưới an toàn RB), `xemTruocPhanCaTuDong` / `phanCaTuDong` (ghi nháp `TuDong`, E8063) | Test TC-TD-01..08 (100 NV × 31 ngày < 5 s) |
+| F5F.2 | Hộp thoại Phân ca tự động trên Lịch phân ca (xem trước: tỷ lệ lấp, ô thiếu W8061, cân bằng NV; ghi N8062), dấu ✦ ô tự động | Vitest + E2E |
 
 ### Đợt 5E – Dữ liệu mẫu, E2E, UAT (≈ 3 ngày)
 | Task | Nội dung | Kết quả |

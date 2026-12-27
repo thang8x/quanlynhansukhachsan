@@ -23,6 +23,8 @@ public static class MaLoiCaLich
     public const string CaDangSuDung = "CA_DANG_SU_DUNG";
     /// <summary>E8010 – khoảng ngày quá dài.</summary>
     public const string KhoangNgayQuaDai = "KHOANG_NGAY_QUA_DAI";
+    /// <summary>E8063 – bộ phận không có NV xoay ca hoặc không có định biên cho phân ca tự động.</summary>
+    public const string KhongDuDuLieuPhanCaTuDong = "KHONG_DU_DU_LIEU_PHAN_CA_TU_DONG";
 
     /// <summary>E8011 – TBP sửa dòng lịch đã công bố của ngày đã qua.</summary>
     public const string KhongSuaLichDaQua = "KHONG_SUA_LICH_DA_QUA";
@@ -40,6 +42,10 @@ public static class MaLoiCaLich
     public const string DoiCaViPhamRangBuoc = "DOI_CA_VI_PHAM_RANG_BUOC";
     /// <summary>E8019 – TBP duyệt khi người nhận chưa đồng ý.</summary>
     public const string ChuaCoNguoiNhanDongY = "CHUA_CO_NGUOI_NHAN_DONG_Y";
+    /// <summary>E8043 – mẫu xoay vòng chứa ca hành chính (D-M5-16).</summary>
+    public const string MauCoCaHanhChinh = "MAU_CO_CA_HANH_CHINH";
+    /// <summary>E8045 – người gửi / nhận đổi ca thuộc nhóm BO (D-M5-16).</summary>
+    public const string DoiCaNhanVienBo = "DOI_CA_NHAN_VIEN_BO";
 
     /// <summary>W8001 – số công quy đổi lệch giờ chuẩn / 8 quá 0,1.</summary>
     public const string CanhBaoLechCongQuyDoi = "W8001";

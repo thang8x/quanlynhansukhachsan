@@ -30,7 +30,8 @@ public class RangBuocLichTests
         coHopDong ? [(Nv, new DateOnly(2024, 1, 1), (DateOnly?)null)] : [],
         chungChiHetHan is DateOnly h ? new Dictionary<int, DateOnly> { [Nv] = h } : [],
         new Dictionary<(int, int, int), decimal> { [(Nv, 2027, 1)] = gioOT },
-        dinhBien ?? [], new HashSet<DateOnly>(), kyChot ?? [], new ThamSoRangBuoc(12, 24, 40));
+        new BangDinhBien((dinhBien ?? []).ToDictionary(k => (k.Key.Item1, k.Key.Item2, k.Key.Item3, (int?)null), k => k.Value), []),
+        new HashSet<DateOnly>(), kyChot ?? [], new ThamSoRangBuoc(12, 24, 40));
 
     private static Dictionary<(int, DateOnly), OLichCo> Lich(params (int Lech, int Ca)[] o) =>
         o.ToDictionary(x => (Nv, T2.AddDays(x.Lech)), x => new OLichCo(x.Ca, null));

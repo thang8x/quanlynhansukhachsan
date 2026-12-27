@@ -14,6 +14,8 @@ public class Ca : BaseEntity
 
     /// <summary>Ca OFF (ngày nghỉ trong mẫu xoay vòng) – không có đoạn giờ.</summary>
     public bool LaCaNghi { get; set; }
+    /// <summary>Ca hành chính – ca cố định của khối BO, không dùng trong mẫu xoay vòng (D-M5-16).</summary>
+    public bool LaCaHanhChinh { get; set; }
     /// <summary>Số công quy đổi: 1.00 (ca 8h), 0.50 (ca 4h).</summary>
     public decimal SoCongQuyDoi { get; set; } = 1m;
     public int PhutNghiGiuaCa { get; set; }

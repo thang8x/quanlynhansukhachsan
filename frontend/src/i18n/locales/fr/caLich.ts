@@ -29,6 +29,7 @@ export default {
       ten: 'Nom du poste',
       boPhanId: 'Service',
       laCaNghi: 'Repos (OFF – sans heures de travail)',
+      laCaHanhChinh: 'Poste administratif (fixe – hors cycles de rotation)',
       soCongQuyDoi: 'Équivalent journée',
       doan: 'Plage {n}',
       tu: 'De',
@@ -40,6 +41,7 @@ export default {
       mauHienThi: 'Couleur d’affichage',
     },
     goiY: {
+      hanhChinh: 'Seul le personnel administratif prend ce poste ; le personnel posté ne peut pas y être affecté.',
       ma: '10 caractères max : majuscules, chiffres, tiret bas. Non modifiable après création.',
       maBatBien: 'Le code du poste n’est pas modifiable.',
       boPhan: 'Laisser vide pour partager le poste avec tous les services.',

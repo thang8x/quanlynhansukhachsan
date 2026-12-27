@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { WinButton, WinInfoBar, WinSkeleton } from '@/components/ui'
 import ChipCa from '@/components/ca-lich/ChipCa.vue'
 import TheDoiCaChoDongY from '@/components/ca-lich/doi-ca/TheDoiCaChoDongY.vue'
-import { useLichCuaToi } from '@/composables/useLichLamViec'
+import { useLaKhoiHanhChinh, useLichCuaToi } from '@/composables/useLichLamViec'
 import type { OLichFieldsFragment } from '@/graphql/generated/graphql'
 import { dinhDangNgay, sangLocalDate } from '@/utils/dinhDang'
 import { chuanHoaLoi } from '@/utils/loi'
@@ -30,7 +30,8 @@ const theoNgay = computed(() => new Map(danhSach.value.map((o) => [o.ngay, o])))
 const tuan = computed(() => tuanCuaThang(thang.value))
 const coCa = computed(() => danhSach.value.filter((o) => o.id !== null))
 
-const doiDuoc = (o: OLichFieldsFragment | undefined) => !!o?.id && o.trangThai === 'DA_CONG_BO' && o.ngay >= homNay && !o.laNgayLe
+const laBo = useLaKhoiHanhChinh()
+const doiDuoc = (o: OLichFieldsFragment | undefined) => !laBo.value && !!o?.id && o.trangThai === 'DA_CONG_BO' && o.ngay >= homNay && !o.laNgayLe
 function moDoi(o: OLichFieldsFragment | undefined): void {
   if (o && doiDuoc(o)) void router.push({ name: 'ca-nhan.lich.doi-ca', query: { lich: o.id, ngay: o.ngay } })
 }

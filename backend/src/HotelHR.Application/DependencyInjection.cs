@@ -7,8 +7,10 @@ using HotelHR.Application.Services.HopDongLaoDong;
 using HotelHR.Application.Services.HopDongLaoDong.InVanBan;
 using HotelHR.Application.Services.HopDongLaoDong.LuongApDung;
 using HotelHR.Application.Services.HopDongLaoDong.PhuLuc;
+using HotelHR.Application.Services.BangCongThang;
 using HotelHR.Application.Services.CaLich;
 using HotelHR.Application.Services.ChamCong;
+using HotelHR.Application.Services.DinhBienMua;
 using HotelHR.Application.Services.NghiPhep;
 using HotelHR.Application.Services.NghiPhep.CapPhep;
 using HotelHR.Application.Services.NghiPhep.ChotKy;
@@ -153,9 +155,15 @@ public static class DependencyInjection
         services.AddScoped<IMauXoayVongService, MauXoayVongService>();
         services.AddScoped<IKipService, KipService>();
         services.AddScoped<IDinhBienService, DinhBienService>();
+        services.AddScoped<IMuaKinhDoanhService, MuaKinhDoanhService>();
+        services.AddScoped<IKeHoachCongSuatService, KeHoachCongSuatService>();
+        services.AddScoped<IDinhMucNangSuatService, DinhMucNangSuatService>();
+        services.AddScoped<IDeXuatDinhBienService, DeXuatDinhBienService>();
+        services.AddScoped<IHieuChinhDinhMucService, HieuChinhDinhMucService>();
         // Lịch làm việc (5B)
         services.AddScoped<PhamViLich>();
         services.AddScoped<NapRangBuocLich>();
+        services.AddScoped<IPhanCaTuDongService, PhanCaTuDongService>();
         services.AddScoped<ILichLamViecTruyVanService, LichLamViecTruyVanService>();
         services.AddScoped<ILichLamViecService, LichLamViecService>();
         services.AddScoped<ILichHanhChinhService, LichHanhChinhService>();
@@ -176,6 +184,16 @@ public static class DependencyInjection
         services.AddScoped<GiaiTrinhTruyVanService>();
         services.AddScoped<IGiaiTrinhTruyVanService>(sp => sp.GetRequiredService<GiaiTrinhTruyVanService>());
         services.AddScoped<IGiaiTrinhService, GiaiTrinhService>();
+        // Module 5 – bảng công & chốt kỳ hợp nhất (5D)
+        services.AddScoped<NapBangCong>();
+        services.AddScoped<KyLuongBangCong>();
+        services.AddScoped<DoiSoatBangCong>();
+        services.AddScoped<BangCongService>();
+        services.AddScoped<IBangCongService>(sp => sp.GetRequiredService<BangCongService>());
+        services.AddScoped<IHuyXacNhanBangCong>(sp => sp.GetRequiredService<BangCongService>());
+        services.AddScoped<IBangCongTruyVanService, BangCongTruyVanService>();
+        services.AddScoped<IXuatBangCongService, XuatBangCongService>();
+        services.AddScoped<IChotKyService, ChotKyService>();
         services.AddScoped<ILoaiNghiPhepService, LoaiNghiPhepService>();
         services.AddScoped<INgayLeService, NgayLeService>();
         services.AddScoped<IDinhMucPhepService, DinhMucPhepService>();
@@ -207,6 +225,7 @@ public static class DependencyInjection
         services.AddScoped<IKyDonTuService, KyDonTuService>();
         services.AddScoped<ITongHopThangService, TongHopThangService>();
         services.AddScoped<HotelHR.Application.Services.Dashboard.HangChoDonNghi>();
+        services.AddScoped<HotelHR.Application.Services.Dashboard.HangChoBangCong>();
         services.AddScoped<INguonTep, NguonTepGiayToDon>();
         return services;
     }

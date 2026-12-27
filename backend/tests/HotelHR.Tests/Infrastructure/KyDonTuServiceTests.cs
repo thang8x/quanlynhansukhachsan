@@ -28,8 +28,12 @@ public class KyDonTuServiceTests
         return (host, nv, tbp, hr);
     }
 
-    private static Task<KetQuaChotKyDonTuDto> ChotAsync(SqliteTestHost host, int thang = 3) =>
-        host.GoiAsync<IKyDonTuService, KetQuaChotKyDonTuDto>(s => s.ChotAsync(2027, thang));
+    /// <summary>Từ 5D chốt kỳ đi qua chốt hợp nhất: xác nhận sẵn mọi bộ phận (điều kiện 4, module-5/02 §7.3).</summary>
+    private static async Task<KetQuaChotKyDonTuDto> ChotAsync(SqliteTestHost host, int thang = 3)
+    {
+        if (thang is >= 1 and <= 12) await BangCongMau.XacNhanTatCaAsync(host, 2027, thang);
+        return await host.GoiAsync<IKyDonTuService, KetQuaChotKyDonTuDto>(s => s.ChotAsync(2027, thang));
+    }
 
     private static async Task<LoiNghiepVuException> LoiAsync(Func<Task> thaoTac) =>
         await Assert.ThrowsAsync<LoiNghiepVuException>(thaoTac);
@@ -52,7 +56,8 @@ public class KyDonTuServiceTests
         Assert.Equal((TrangThaiKyLuong.Mo, 1, 1), (tt.TrangThai, tt.DonChoDuyet, tt.PhieuChuaXacNhan));
         var loi = await LoiAsync(() => ChotAsync(host));
         Assert.Equal((MaLoiNghiPhep.KyDonTuConViecDo, "1", "1"), (loi.Ma, loi.ChiTiet![0], loi.ChiTiet[1]));
-        Assert.False(await host.DocAsync(db => db.KyLuong.AnyAsync(k => k.Nam == 2027 && k.Thang == 3)));
+        // 5D: KyLuong có thể đã được tạo (đặt hạn xác nhận) – yêu cầu là kỳ không bị chốt.
+        Assert.False(await host.DocAsync(db => db.KyLuong.AnyAsync(k => k.Nam == 2027 && k.Thang == 3 && k.TrangThai != TrangThaiKyLuong.Mo)));
     }
 
     [Fact]

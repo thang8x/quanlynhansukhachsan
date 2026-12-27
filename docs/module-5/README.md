@@ -64,6 +64,9 @@ Module 5 vận hành **lịch ca 24/7** và tạo ra **bảng công tháng đã 
 | D-M5-13 | Làm ca ngày lễ: 1 công lễ + giờ OT lễ theo phiếu, công làm = 0 | Q-M5-26 ⚖️ |
 | D-M5-14 | **Đối soát công** ĐS-01..08 trước xác nhận / chốt; ĐS-01..03 (lịch ↔ ngày công, nghỉ ↔ đơn M4, OT ↔ phiếu M4) lệch thì chặn chốt (E8054) | Q-M5-34, Q-M5-35, 02 §7.5 |
 | D-M5-15 | Sửa **lỗi công theo nguồn**: giờ ⇒ giải trình / nhập tay; lý do vắng ⇒ đơn nghỉ hồi tố M4; lịch ⇒ sửa lịch; làm thêm ⇒ phiếu OT bổ sung M4 (HR lập quá hạn có lý do). Sau khi lương khóa ⇒ điều chỉnh kỳ sau (M6) | Q-M5-28..33, 02 §7.6, §12 |
+| D-M5-16 | **Ca hành chính cố định** (2026-12-26): BO chỉ HC ⇄ OFF, xoay ca không nhận HC, HC không vào mẫu, BO không đổi ca – RB-12 / 13, E8043–E8045, W8043. Sửa trước 5D | Q-M5-36…38, [analyze](analyze/lich-hanh-chinh-ca-co-dinh-api-analysis.md) |
+| D-M5-17 | **Định biên theo mùa và tự động** (đợt 5F): mùa × loại ngày; kế hoạch bán phòng nhập / import; đề xuất theo định mức năng suất, người duyệt áp dụng; hiệu chỉnh thống kê | Q-M5-39…43, [analyze](analyze/dinh-bien-theo-mua-tu-dong-api-analysis.md) |
+| D-M5-18 | **Phân ca tự động** (đợt 5F): bản nháp `NguonLich.TuDong`, song song với sinh theo mẫu | Q-M5-44…46, [analyze](analyze/phan-ca-tu-dong-api-analysis.md) |
 
 **Đánh số đợt**: ROADMAP chia M5 thành 3 đợt (5A ca & phân ca, 5B chấm công, 5C bảng công). Tài liệu này chia thành **5A–5E** cho vừa lát dọc như M4. Bảng đối chiếu ở phần đầu [06](06-ke-hoach-trien-khai.md). ROADMAP chỉ cập nhật sau khi duyệt G4.
 

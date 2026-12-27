@@ -49,6 +49,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<NgayLe> NgayLe => Set<NgayLe>();
     public DbSet<NgayNghiTuanKhaiBao> NgayNghiTuanKhaiBao => Set<NgayNghiTuanKhaiBao>();
     public DbSet<DinhBien> DinhBien => Set<DinhBien>();
+    public DbSet<MuaKinhDoanh> MuaKinhDoanh => Set<MuaKinhDoanh>();
+    public DbSet<KeHoachCongSuat> KeHoachCongSuat => Set<KeHoachCongSuat>();
+    public DbSet<DinhMucNangSuat> DinhMucNangSuat => Set<DinhMucNangSuat>();
+    public DbSet<DinhMucNangSuatCa> DinhMucNangSuatCa => Set<DinhMucNangSuatCa>();
+    public DbSet<LichSuApDungDinhBien> LichSuApDungDinhBien => Set<LichSuApDungDinhBien>();
     public DbSet<LichLamViec> LichLamViec => Set<LichLamViec>();
     public DbSet<LichSuImportChamCong> LichSuImportChamCong => Set<LichSuImportChamCong>();
     public DbSet<LogChamCong> LogChamCong => Set<LogChamCong>();

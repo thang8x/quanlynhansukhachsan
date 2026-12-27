@@ -111,4 +111,12 @@ public static class MaThamSo
     public const string LichHcNgaySinh = "LICH_HC_NGAY_SINH";
     /// <summary>Ngày trong tháng sau làm hạn TBP xác nhận bảng công.</summary>
     public const string BangCongHanXacNhanNgay = "BANG_CONG_HAN_XAC_NHAN_NGAY";
+    /// <summary>Phân vị dùng khi đề xuất định biên mùa (BR-DX-02).</summary>
+    public const string DinhBienPhanVi = "DINH_BIEN_PHAN_VI";
+    /// <summary>% thiếu khả năng nhân sự để cảnh báo W8060 (BR-DX-04).</summary>
+    public const string DinhBienNguongThieuNs = "DINH_BIEN_NGUONG_THIEU_NS";
+    /// <summary>Số tuần gần nhất dùng cho hiệu chỉnh định mức (BR-DM-01).</summary>
+    public const string HieuChinhSoTuan = "HIEU_CHINH_SO_TUAN";
+    /// <summary>Giới hạn thời gian chạy bộ phân ca tự động (giây).</summary>
+    public const string PhanCaTuDongGioiHanGiay = "PHAN_CA_TU_DONG_GIOI_HAN_GIAY";
 }

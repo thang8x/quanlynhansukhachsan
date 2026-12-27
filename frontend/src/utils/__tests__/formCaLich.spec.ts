@@ -35,12 +35,14 @@ describe('form ca', () => {
 
   it('formTuCa đổi LocalTime về HH:mm', () => {
     const ca = {
-      id: 1, ma: 'D', ten: 'Đêm', boPhanId: null, tenBoPhan: null, laCaNghi: false, soCongQuyDoi: 1, phutNghiGiuaCa: 0,
+      id: 1, ma: 'D', ten: 'Đêm', boPhanId: null, tenBoPhan: null, laCaNghi: false, laCaHanhChinh: true, soCongQuyDoi: 1, phutNghiGiuaCa: 0,
       nghiGiuaCaTinhCong: true, dungSaiDiMuonPhut: 5, dungSaiVeSomPhut: 5, mauHienThi: '#0067C0', dangHoatDong: true,
       doanGio: [{ thuTu: 1, gioBatDau: '22:00:00', gioKetThuc: '06:00:00', quaNuaDem: true }],
       gioChuan: 8, gioDemChuan: 8, daSuDung: false, rowVersion: 'AA==',
     } as CaFieldsFragment
     expect(formTuCa(ca).doanGio).toEqual([{ gioBatDau: '22:00', gioKetThuc: '06:00' }])
+    expect(formTuCa(ca).laCaHanhChinh).toBe(true)
+    expect(inputCa({ ...formTuCa(ca), laCaNghi: true }).laCaHanhChinh).toBe(false)
   })
 })
 

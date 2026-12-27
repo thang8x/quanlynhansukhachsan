@@ -10,6 +10,7 @@ export const CaFields = graphql(`
     boPhanId
     tenBoPhan
     laCaNghi
+    laCaHanhChinh
     soCongQuyDoi
     phutNghiGiuaCa
     nghiGiuaCaTinhCong
@@ -76,8 +77,8 @@ export const DanhSachKipQuery = graphql(`
 `)
 
 export const DanhSachDinhBienQuery = graphql(`
-  query DanhSachDinhBien($boPhanId: Int!) {
-    danhSachDinhBien(boPhanId: $boPhanId) { id loaiNgay soNguoiToiThieu ca { id ma ten laCaNghi mauHienThi } }
+  query DanhSachDinhBien($boPhanId: Int!, $muaKinhDoanhId: Int) {
+    danhSachDinhBien(boPhanId: $boPhanId, muaKinhDoanhId: $muaKinhDoanhId) { id loaiNgay soNguoiToiThieu ca { id ma ten laCaNghi mauHienThi } }
   }
 `)
 

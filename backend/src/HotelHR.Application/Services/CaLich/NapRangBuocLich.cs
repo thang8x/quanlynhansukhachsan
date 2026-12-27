@@ -27,7 +27,7 @@ public sealed class NapRangBuocLich(IAppDbContext db, IThamSoService thamSo)
 
         var nv = await db.NhanVien.AsNoTracking()
             .Where(n => chiDinh.Contains(n.Id) || bp.Contains(n.BoPhanId))
-            .Select(n => new NhanVienRangBuoc(n.Id, n.BoPhanId, n.NgayVaoLam, n.NgayNghiViec))
+            .Select(n => new NhanVienRangBuoc(n.Id, n.BoPhanId, n.NgayVaoLam, n.NgayNghiViec, n.NhomLaoDong))
             .ToDictionaryAsync(n => n.Id, ct);
         var ids = nv.Keys.ToList();
 
@@ -35,7 +35,7 @@ public sealed class NapRangBuocLich(IAppDbContext db, IThamSoService thamSo)
             .Where(l => l.Ngay >= tu && l.Ngay <= den && (ids.Contains(l.NhanVienId) || (l.BoPhanLamViecId != null && bp.Contains(l.BoPhanLamViecId.Value))))
             .Select(l => new { l.NhanVienId, l.Ngay, l.CaId, l.BoPhanLamViecId }).ToListAsync(ct);
         var ca = (await db.Ca.AsNoTracking().Include(c => c.DoanGio).ToListAsync(ct))
-            .ToDictionary(c => c.Id, c => new CaRangBuoc(c.Id, c.BoPhanId, c.LaCaNghi, CaDto.DuLieu(c)));
+            .ToDictionary(c => c.Id, c => new CaRangBuoc(c.Id, c.BoPhanId, c.LaCaNghi, CaDto.DuLieu(c), c.LaCaHanhChinh));
 
         var nghi = await db.DonNghiPhepNgay.AsNoTracking()
             .Where(x => ids.Contains(x.DonTu.NhanVienId) && x.DonTu.TrangThai == TrangThaiDon.DaDuyet && x.Ngay >= tu && x.Ngay <= den)
@@ -55,8 +55,7 @@ public sealed class NapRangBuocLich(IAppDbContext db, IThamSoService thamSo)
             .GroupBy(p => (p.NhanVienId, p.NgayLich.Year, p.NgayLich.Month))
             .ToDictionary(g => g.Key, g => (decimal)g.Sum(p => (p.DenLuc - p.TuLuc).TotalHours));
 
-        var dinhBien = await db.DinhBien.AsNoTracking().Where(x => bp.Contains(x.BoPhanId))
-            .Select(x => new { x.BoPhanId, x.CaId, x.LoaiNgay, x.SoNguoiToiThieu }).ToListAsync(ct);
+        var dinhBien = await NapDinhBienAsync(db, bp, ct);
         var ngayLe = (await db.NgayLe.AsNoTracking().Where(x => x.Ngay >= tu && x.Ngay <= den).Select(x => x.Ngay).ToListAsync(ct)).ToHashSet();
 
         return new DuLieuRangBuoc(
@@ -66,12 +65,23 @@ public sealed class NapRangBuocLich(IAppDbContext db, IThamSoService thamSo)
             [.. hopDong.Select(h => (h.NhanVienId, h.NgayHieuLuc, h.Den))],
             chungChi.ToDictionary(c => c.Key, c => c.HetHan),
             gioOT,
-            dinhBien.ToDictionary(x => (x.BoPhanId, x.CaId, x.LoaiNgay), x => x.SoNguoiToiThieu),
+            dinhBien,
             ngayLe,
             await db.KhoangDaChotAsync(tu, den, ct),
             new ThamSoRangBuoc(
                 await thamSo.LaySoThapPhanAsync(MaThamSo.LichNghiGiuaCaToiThieuGio, ct: ct),
                 await thamSo.LaySoThapPhanAsync(MaThamSo.LichNghiTuanToiThieuGio, ct: ct),
                 await thamSo.LaySoThapPhanAsync(MaThamSo.OtTranThang, ct: ct)));
+    }
+
+    /// <summary>Nạp định biên mặc định + theo mùa của các bộ phận và mùa đang hoạt động (BR-MUA-02).</summary>
+    public static async Task<BangDinhBien> NapDinhBienAsync(IAppDbContext db, IReadOnlyCollection<int> boPhanIds, CancellationToken ct)
+    {
+        var dong = await db.DinhBien.AsNoTracking().Where(x => boPhanIds.Contains(x.BoPhanId))
+            .Select(x => new { x.BoPhanId, x.CaId, x.LoaiNgay, x.MuaKinhDoanhId, x.SoNguoiToiThieu }).ToListAsync(ct);
+        if (dong.Count == 0) return BangDinhBien.Rong;
+        var mua = await db.MuaKinhDoanh.AsNoTracking().Where(m => m.DangHoatDong)
+            .Select(m => new MuaTra(m.Id, m.TuNgay, m.DenNgay, m.UuTien, m.LapHangNam)).ToListAsync(ct);
+        return new BangDinhBien(dong.ToDictionary(x => (x.BoPhanId, x.CaId, x.LoaiNgay, x.MuaKinhDoanhId), x => x.SoNguoiToiThieu), mua);
     }
 }

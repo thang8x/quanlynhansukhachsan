@@ -65,9 +65,10 @@ export function useKip(boPhanId: MaybeRefOrGetter<number | null> = null, canBoPh
   return { danhSach, loading, error, refetch }
 }
 
-export function useDinhBien(boPhanId: MaybeRefOrGetter<number | null>) {
+export function useDinhBien(boPhanId: MaybeRefOrGetter<number | null>, muaKinhDoanhId: MaybeRefOrGetter<number | null> = null) {
   const { result, loading, error, refetch } = useQuery(DanhSachDinhBienQuery,
-    () => ({ boPhanId: toValue(boPhanId) ?? 0 }), () => ({ enabled: toValue(boPhanId) !== null, fetchPolicy: 'cache-and-network' }))
+    () => ({ boPhanId: toValue(boPhanId) ?? 0, muaKinhDoanhId: toValue(muaKinhDoanhId) }),
+    () => ({ enabled: toValue(boPhanId) !== null, fetchPolicy: 'cache-and-network' }))
   const danhSach = computed(() => result.value?.danhSachDinhBien ?? [])
   return { danhSach, loading, error, refetch }
 }
@@ -113,8 +114,8 @@ export function useGhiCaLich() {
     capNhatKipAsync: async (input: CapNhatKipInput) => moPayload((await suaKip.mutate({ input }))?.data?.capNhatKip),
     ganKipNhanVienAsync: async (kipId: number, nhanVienIds: number[]) =>
       moPayload((await ganKip.mutate({ input: { kipId, nhanVienIds } }))?.data?.ganKipNhanVien),
-    luuDinhBienAsync: async (boPhanId: number, dong: DongDinhBienInput[]) =>
-      moPayload((await dinhBien.mutate({ input: { boPhanId, dong } }))?.data?.luuDinhBien),
+    luuDinhBienAsync: async (boPhanId: number, dong: DongDinhBienInput[], muaKinhDoanhId: number | null = null) =>
+      moPayload((await dinhBien.mutate({ input: { boPhanId, dong, muaKinhDoanhId } }))?.data?.luuDinhBien),
   }
 }
 

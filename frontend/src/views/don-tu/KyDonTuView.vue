@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
-import { FileSpreadsheet } from 'lucide-vue-next'
+import { FileSpreadsheet, Sheet } from 'lucide-vue-next'
 import { WinButton, WinComboBox, WinCursorPager, WinDialog, WinInfoBar, WinTextArea } from '@/components/ui'
 import BangTongHopThang from '@/components/don-tu/ky/BangTongHopThang.vue'
 import ThanhKyDonTu from '@/components/don-tu/ky/ThanhKyDonTu.vue'
@@ -95,7 +95,16 @@ async function xuat(): Promise<void> {
       :ky="ky" :trang-thai="tt.trangThai.value" :loading="tt.loading.value"
       :co-quyen-chot="coQuyen('BANG_CONG.CHOT', 'TOAN_KHACH_SAN')" :co-quyen-mo-khoa="coQuyen('BANG_CONG.MO_KHOA', 'TOAN_KHACH_SAN')"
       @doi-ky="doiKy" @chot="moChot = true" @mo-khoa="batDauMoKhoa"
-    />
+    >
+      <template #hanh-dong>
+        <WinButton
+          v-if="coQuyen('BANG_CONG.XEM')" :icon="Sheet"
+          @click="router.push({ name: 'cham-cong.bang-cong', query: { nam: String(ky.nam), thang: String(ky.thang) } })"
+        >
+          {{ t('bangCong.tieuDe') }}
+        </WinButton>
+      </template>
+    </ThanhKyDonTu>
 
     <WinInfoBar v-if="tt.trangThai.value?.trangThai === 'MO'" severity="info" :message="t('kyDonTu.tamTinh')" />
     <WinInfoBar v-if="th.error.value" severity="error" :message="chuanHoaLoi(th.error.value).message" />

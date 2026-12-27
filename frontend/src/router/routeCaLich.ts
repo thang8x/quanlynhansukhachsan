@@ -33,6 +33,11 @@ export function routeCaLich(metaTuMenu: (routeName: string) => RouteMeta): Route
       path: 'ca-nhan/lich/doi-ca/tao', name: 'ca-nhan.lich.doi-ca', component: () => import('@/views/ca-nhan/FormDoiCaView.vue'),
       meta: { tieuDe: 'Đổi ca', dieuKien: { quyen: ['DON.TAO'], canNhanVien: true }, anTieuDe: true },
     },
+    // Đợt 5F.1 – kế hoạch công suất (M5-AN-05)
+    {
+      path: `${GOC}/ke-hoach-cong-suat`, name: 'ca-lich.ke-hoach-cong-suat',
+      component: () => import('@/views/ca-lich/KeHoachCongSuatView.vue'), meta: { ...metaTuMenu('ca-lich.ke-hoach-cong-suat'), anTieuDe: true },
+    },
     // Đợt 5B – lưới lịch (05 §3.5)
     {
       path: `${GOC}/lich`, name: 'ca-lich.lich',
@@ -46,6 +51,11 @@ export function routeCaLich(metaTuMenu: (routeName: string) => RouteMeta): Route
     {
       path: 'cham-cong/import', name: 'cham-cong.import', component: () => import('@/views/cham-cong/ImportChamCongView.vue'),
       meta: { tieuDe: 'Import chấm công', dieuKien: { quyen: ['CHAM_CONG.IMPORT'] }, anTieuDe: true },
+    },
+    // Đợt 5D – bảng công tháng (05 §3.10)
+    {
+      path: 'cham-cong/bang-cong', name: 'cham-cong.bang-cong',
+      component: () => import('@/views/cham-cong/BangCongThangView.vue'), meta: { ...metaTuMenu('cham-cong.bang-cong'), anTieuDe: true },
     },
     {
       path: 'ca-nhan/cham-cong', name: 'ca-nhan.cham-cong',

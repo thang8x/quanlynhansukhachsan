@@ -7,10 +7,12 @@ import TabCa from '@/components/ca-lich/TabCa.vue'
 import TabDinhBien from '@/components/ca-lich/TabDinhBien.vue'
 import TabKip from '@/components/ca-lich/TabKip.vue'
 import TabMauXoayVong from '@/components/ca-lich/TabMauXoayVong.vue'
+import TabDinhMuc from '@/components/ca-lich/dinh-bien-mua/TabDinhMuc.vue'
+import TabMuaKinhDoanh from '@/components/ca-lich/dinh-bien-mua/TabMuaKinhDoanh.vue'
 import type { TheTab } from '@/types/ui'
 
 /**
- * Màn "Ca & mẫu xoay vòng" (F5A.1 – module-5/05 §3.1–§3.4): 4 tab, cần `CA.XEM` (route guard); thao tác ghi cần
+ * Màn "Ca & mẫu xoay vòng" (F5A.1 – module-5/05 §3.1–§3.4): 6 tab (5F.1 thêm Mùa kinh doanh, Định mức năng suất), cần `CA.XEM` (route guard); thao tác ghi cần
  * `CA.QUAN_LY`. Tab đang mở giữ trong `?tab=` để quay lại từ trang form đúng chỗ.
  */
 const { t } = useI18n()
@@ -22,6 +24,8 @@ const tabs = computed<TheTab[]>(() => [
   { key: 'mau', label: t('caLich.tab.mau') },
   { key: 'kip', label: t('caLich.tab.kip') },
   { key: 'dinh-bien', label: t('caLich.tab.dinhBien') },
+  { key: 'mua', label: t('dinhBienMua.tab.mua') },
+  { key: 'dinh-muc', label: t('dinhBienMua.tab.dinhMuc') },
 ])
 
 const tab = computed({
@@ -44,6 +48,8 @@ const tab = computed({
       <template #panel-mau><TabMauXoayVong /></template>
       <template #panel-kip><TabKip /></template>
       <template #panel-dinh-bien><TabDinhBien /></template>
+      <template #panel-mua><TabMuaKinhDoanh /></template>
+      <template #panel-dinh-muc><TabDinhMuc /></template>
     </WinTabs>
   </div>
 </template>

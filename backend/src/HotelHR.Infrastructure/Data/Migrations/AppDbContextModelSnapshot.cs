@@ -1317,6 +1317,9 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.Property<int>("DungSaiVeSomPhut")
                         .HasColumnType("int");
 
+                    b.Property<bool>("LaCaHanhChinh")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("LaCaNghi")
                         .HasColumnType("bit");
 
@@ -1374,6 +1377,8 @@ namespace HotelHR.Infrastructure.Data.Migrations
 
                     b.ToTable("Ca", null, t =>
                         {
+                            t.HasCheckConstraint("CK_Ca_HanhChinhKhongNghi", "NOT ([LaCaNghi] = 1 AND [LaCaHanhChinh] = 1)");
+
                             t.HasCheckConstraint("CK_Ca_SoKhongAm", "[SoCongQuyDoi] >= 0 AND [PhutNghiGiuaCa] >= 0 AND [DungSaiDiMuonPhut] >= 0 AND [DungSaiVeSomPhut] >= 0");
                         });
 
@@ -1385,6 +1390,7 @@ namespace HotelHR.Infrastructure.Data.Migrations
                             DangHoatDong = true,
                             DungSaiDiMuonPhut = 5,
                             DungSaiVeSomPhut = 5,
+                            LaCaHanhChinh = true,
                             LaCaNghi = false,
                             Ma = "HC",
                             MauHienThi = "#0067C0",
@@ -1403,6 +1409,7 @@ namespace HotelHR.Infrastructure.Data.Migrations
                             DangHoatDong = true,
                             DungSaiDiMuonPhut = 0,
                             DungSaiVeSomPhut = 0,
+                            LaCaHanhChinh = false,
                             LaCaNghi = true,
                             Ma = "OFF",
                             MauHienThi = "#8A8886",
@@ -4752,6 +4759,9 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.Property<int>("LoaiNgay")
                         .HasColumnType("int");
 
+                    b.Property<int?>("MuaKinhDoanhId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("NgayCapNhat")
                         .HasColumnType("datetime2");
 
@@ -4779,13 +4789,133 @@ namespace HotelHR.Infrastructure.Data.Migrations
 
                     b.HasIndex("CaId");
 
-                    b.HasIndex("BoPhanId", "CaId", "LoaiNgay")
+                    b.HasIndex("MuaKinhDoanhId");
+
+                    b.HasIndex("BoPhanId", "CaId", "LoaiNgay", "MuaKinhDoanhId")
                         .IsUnique()
                         .HasFilter("[DaXoa] = 0");
 
                     b.ToTable("DinhBien", null, t =>
                         {
                             t.HasCheckConstraint("CK_DinhBien_SoNguoi", "[SoNguoiToiThieu] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("HotelHR.Domain.Entities.DinhMucNangSuat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BoPhanId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ChiSoDan")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("DaXoa")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("GhiChu")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateOnly>("HieuLucTu")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("NangSuatMoiNguoiCa")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("decimal(9,2)");
+
+                    b.Property<DateTime?>("NgayCapNhat")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("NgayTao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NguoiCapNhat")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NguoiTao")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BoPhanId", "HieuLucTu")
+                        .IsUnique()
+                        .HasFilter("[DaXoa] = 0");
+
+                    b.ToTable("DinhMucNangSuat", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_DinhMucNangSuat_NangSuat", "[NangSuatMoiNguoiCa] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("HotelHR.Domain.Entities.DinhMucNangSuatCa", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CaId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("DaXoa")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("DinhMucNangSuatId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("NgayCapNhat")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("NgayTao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NguoiCapNhat")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NguoiTao")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("SanToiThieu")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TyLePhanBo")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CaId");
+
+                    b.HasIndex("DinhMucNangSuatId", "CaId")
+                        .IsUnique()
+                        .HasFilter("[DaXoa] = 0");
+
+                    b.ToTable("DinhMucNangSuatCa", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_DinhMucNangSuatCa_GiaTri", "[TyLePhanBo] >= 0 AND [TyLePhanBo] <= 100 AND [SanToiThieu] >= 0");
                         });
                 });
 
@@ -5877,6 +6007,72 @@ namespace HotelHR.Infrastructure.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("HotelHR.Domain.Entities.KeHoachCongSuat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("DaXoa")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("LaThucTe")
+                        .HasColumnType("bit");
+
+                    b.Property<DateOnly>("Ngay")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("NgayCapNhat")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("NgayTao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NguoiCapNhat")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NguoiTao")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("Nguon")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int?>("SoKhach")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SoPhongBan")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SoPhongTra")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SoSuatAn")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Ngay", "LaThucTe")
+                        .IsUnique()
+                        .HasFilter("[DaXoa] = 0");
+
+                    b.ToTable("KeHoachCongSuat", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_KeHoachCongSuat_SoKhongAm", "[SoPhongBan] >= 0 AND ([SoPhongTra] IS NULL OR [SoPhongTra] >= 0) AND ([SoKhach] IS NULL OR [SoKhach] >= 0) AND ([SoSuatAn] IS NULL OR [SoSuatAn] >= 0)");
+                        });
+                });
+
             modelBuilder.Entity("HotelHR.Domain.Entities.KhoanLuong", b =>
                 {
                     b.Property<int>("Id")
@@ -6419,6 +6615,64 @@ namespace HotelHR.Infrastructure.Data.Migrations
                         .HasFilter("[DaXoa] = 0");
 
                     b.ToTable("LichLamViec", (string)null);
+                });
+
+            modelBuilder.Entity("HotelHR.Domain.Entities.LichSuApDungDinhBien", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BoPhanId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("DaXoa")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("MuaKinhDoanhId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("NgayCapNhat")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("NgayTao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NguoiApDungId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("NguoiCapNhat")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NguoiTao")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NoiDungJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime>("ThoiDiem")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MuaKinhDoanhId");
+
+                    b.HasIndex("BoPhanId", "ThoiDiem");
+
+                    b.ToTable("LichSuApDungDinhBien", (string)null);
                 });
 
             modelBuilder.Entity("HotelHR.Domain.Entities.LichSuCongTac", b =>
@@ -8089,6 +8343,78 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.ToTable("MauXoayVongChiTiet", null, t =>
                         {
                             t.HasCheckConstraint("CK_MauXoayVongChiTiet_NgayThu", "[NgayThu] >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("HotelHR.Domain.Entities.MuaKinhDoanh", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("DaXoa")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("DangHoatDong")
+                        .HasColumnType("bit");
+
+                    b.Property<DateOnly>("DenNgay")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("LapHangNam")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Ma")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("MauHienThi")
+                        .HasMaxLength(7)
+                        .HasColumnType("nvarchar(7)");
+
+                    b.Property<DateTime?>("NgayCapNhat")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("NgayTao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NguoiCapNhat")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NguoiTao")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Ten")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateOnly>("TuNgay")
+                        .HasColumnType("date");
+
+                    b.Property<int>("UuTien")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Ma")
+                        .IsUnique()
+                        .HasFilter("[DaXoa] = 0");
+
+                    b.ToTable("MuaKinhDoanh", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_MuaKinhDoanh_Khoang", "[LapHangNam] = 1 OR [TuNgay] <= [DenNgay]");
                         });
                 });
 
@@ -10924,6 +11250,54 @@ namespace HotelHR.Infrastructure.Data.Migrations
                             GiaTri = "2",
                             Ma = "BANG_CONG_HAN_XAC_NHAN_NGAY",
                             MoTa = "Ngày trong tháng sau làm hạn TBP xác nhận bảng công",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 52,
+                            DaXoa = false,
+                            GiaTri = "80",
+                            Ma = "DINH_BIEN_PHAN_VI",
+                            MoTa = "Phân vị dùng khi đề xuất định biên mùa (%)",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 53,
+                            DaXoa = false,
+                            GiaTri = "10",
+                            Ma = "DINH_BIEN_NGUONG_THIEU_NS",
+                            MoTa = "Tỉ lệ thiếu khả năng nhân sự để cảnh báo (%)",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 54,
+                            DaXoa = false,
+                            GiaTri = "8",
+                            Ma = "HIEU_CHINH_SO_TUAN",
+                            MoTa = "Số tuần gần nhất dùng hiệu chỉnh định mức năng suất",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 55,
+                            DaXoa = false,
+                            GiaTri = "5",
+                            Ma = "PHAN_CA_TU_DONG_GIOI_HAN_GIAY",
+                            MoTa = "Giới hạn thời gian chạy phân ca tự động (giây)",
                             NgayHieuLuc = new DateOnly(2026, 1, 1),
                             NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
                             NguoiTao = "seed",
@@ -14629,9 +15003,46 @@ namespace HotelHR.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("HotelHR.Domain.Entities.MuaKinhDoanh", "MuaKinhDoanh")
+                        .WithMany()
+                        .HasForeignKey("MuaKinhDoanhId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("BoPhan");
 
                     b.Navigation("Ca");
+
+                    b.Navigation("MuaKinhDoanh");
+                });
+
+            modelBuilder.Entity("HotelHR.Domain.Entities.DinhMucNangSuat", b =>
+                {
+                    b.HasOne("HotelHR.Domain.Entities.BoPhan", "BoPhan")
+                        .WithMany()
+                        .HasForeignKey("BoPhanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("BoPhan");
+                });
+
+            modelBuilder.Entity("HotelHR.Domain.Entities.DinhMucNangSuatCa", b =>
+                {
+                    b.HasOne("HotelHR.Domain.Entities.Ca", "Ca")
+                        .WithMany()
+                        .HasForeignKey("CaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HotelHR.Domain.Entities.DinhMucNangSuat", "DinhMucNangSuat")
+                        .WithMany("Ca")
+                        .HasForeignKey("DinhMucNangSuatId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Ca");
+
+                    b.Navigation("DinhMucNangSuat");
                 });
 
             modelBuilder.Entity("HotelHR.Domain.Entities.DonNghiPhepNgay", b =>
@@ -15029,6 +15440,24 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.Navigation("Kip");
 
                     b.Navigation("NhanVien");
+                });
+
+            modelBuilder.Entity("HotelHR.Domain.Entities.LichSuApDungDinhBien", b =>
+                {
+                    b.HasOne("HotelHR.Domain.Entities.BoPhan", "BoPhan")
+                        .WithMany()
+                        .HasForeignKey("BoPhanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HotelHR.Domain.Entities.MuaKinhDoanh", "MuaKinhDoanh")
+                        .WithMany()
+                        .HasForeignKey("MuaKinhDoanhId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("BoPhan");
+
+                    b.Navigation("MuaKinhDoanh");
                 });
 
             modelBuilder.Entity("HotelHR.Domain.Entities.LichSuCongTac", b =>
@@ -15921,6 +16350,11 @@ namespace HotelHR.Infrastructure.Data.Migrations
             modelBuilder.Entity("HotelHR.Domain.Entities.Ca", b =>
                 {
                     b.Navigation("DoanGio");
+                });
+
+            modelBuilder.Entity("HotelHR.Domain.Entities.DinhMucNangSuat", b =>
+                {
+                    b.Navigation("Ca");
                 });
 
             modelBuilder.Entity("HotelHR.Domain.Entities.DonTu", b =>

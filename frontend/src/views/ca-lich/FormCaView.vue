@@ -109,6 +109,8 @@ async function luu(): Promise<void> {
           />
           <div class="flex flex-col gap-2 sm:col-span-2">
             <WinCheckbox v-model="form.laCaNghi" :label="ten('laCaNghi')" />
+            <WinCheckbox v-if="toanKs && !form.laCaNghi" v-model="form.laCaHanhChinh" :label="ten('laCaHanhChinh')" />
+            <p v-if="toanKs && !form.laCaNghi && form.laCaHanhChinh" class="text-xs text-fg-muted">{{ t('caLich.ca.goiY.hanhChinh') }}</p>
           </div>
           <fieldset class="flex flex-col gap-2 sm:col-span-2">
             <legend class="mb-1 text-sm font-semibold text-fg">{{ ten('mauHienThi') }}</legend>

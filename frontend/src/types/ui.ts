@@ -23,6 +23,8 @@ export interface TableColumn<T> {
   align?: 'left' | 'center' | 'right'
   /** Độ rộng CSS, VD `'160px'`. */
   width?: string
+  /** Nhãn nhóm cột: các cột liền nhau cùng nhóm có chung một tiêu đề nhóm phía trên. */
+  group?: string
 }
 
 export type StatusVariant = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'info' | 'brass'

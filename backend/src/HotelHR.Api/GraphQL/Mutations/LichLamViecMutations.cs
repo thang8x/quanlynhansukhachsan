@@ -17,6 +17,14 @@ public static class LichLamViecMutations
         CancellationToken ct)
         => s.SinhTheoMauAsync(new SinhLichLenh(boPhanId, kipIds, tuNgay, denNgay, ghiDeNhap), ct);
 
+    /// <summary>Phân ca tự động – chạy lại bộ giải và ghi bản nháp <c>TuDong</c> (API-TD-02); công bố vẫn qua <c>congBoLich</c>.</summary>
+    [Authorize(Policy = DanhSachQuyen.LichQuanLy)]
+    [Error<LoiNghiepVu>]
+    [UseMutationConvention(PayloadFieldName = "ketQua")]
+    public static Task<KetQuaPhanCaTuDongDto> PhanCaTuDongAsync(int boPhanId, DateOnly tuNgay, DateOnly denNgay,
+        IPhanCaTuDongService s, CancellationToken ct, bool dungKipLamNen = true, bool ghiDeNhapTuDong = true)
+        => s.GhiAsync(new PhanCaTuDongLenh(boPhanId, tuNgay, denNgay, dungKipLamNen, ghiDeNhapTuDong), ct);
+
     /// <summary>Lịch hành chính cho NV nhóm BO (chỉ phạm vi toàn KS); trả số dòng đã sinh.</summary>
     [Authorize(Policy = DanhSachQuyen.LichQuanLy)]
     [Error<LoiNghiepVu>]

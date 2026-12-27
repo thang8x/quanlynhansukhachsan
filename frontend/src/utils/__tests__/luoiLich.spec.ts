@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  caHienThi, danhSachNgay, diChuyen, ganBanNhap, huongTuPhim, khoaO, khoangThang, mucNangNhat, sangInput, thangKe, thuTrongTuan, tuanCuaThang,
+  caChoNhom, caHienThi, caHopNhom, danhSachNgay, diChuyen, ganBanNhap, huongTuPhim, khoaO, khoangThang, mucNangNhat, sangInput, thangKe, thuTrongTuan, tuanCuaThang,
   vung,
 } from '@/utils/luoiLich'
 
@@ -54,5 +54,30 @@ describe('lưới tháng', () => {
     expect(tuan).toHaveLength(5)
     expect(tuan[0]).toEqual([null, null, null, null, '2027-01-01', '2027-01-02', '2027-01-03'])
     expect(tuan[4]![6]).toBe('2027-01-31')
+  })
+})
+
+describe('caHopNhom / caChoNhom (RB-12, D-M5-16)', () => {
+  const hc = { id: 1, laCaNghi: false, laCaHanhChinh: true }
+  const off = { id: 2, laCaNghi: true, laCaHanhChinh: false }
+  const sang = { id: 3, laCaNghi: false, laCaHanhChinh: false }
+
+  it('BO chỉ HC hoặc OFF, ngày lễ chỉ OFF', () => {
+    expect(caHopNhom(hc, 'BO')).toBe(true)
+    expect(caHopNhom(off, 'BO')).toBe(true)
+    expect(caHopNhom(sang, 'BO')).toBe(false)
+    expect(caHopNhom(hc, 'BO', true)).toBe(false)
+  })
+
+  it('xoay ca không nhận HC', () => {
+    expect(caHopNhom(hc, 'XOAY_CA')).toBe(false)
+    expect(caHopNhom(sang, 'XOAY_CA')).toBe(true)
+  })
+
+  it('vùng chọn lẫn hai nhóm chỉ còn ca nghỉ; vùng rỗng giữ nguyên', () => {
+    const ds = [hc, off, sang]
+    expect(caChoNhom(ds, ['BO', 'XOAY_CA']).map((c) => c.id)).toEqual([2])
+    expect(caChoNhom(ds, ['BO']).map((c) => c.id)).toEqual([1, 2])
+    expect(caChoNhom(ds, []).map((c) => c.id)).toEqual([1, 2, 3])
   })
 })

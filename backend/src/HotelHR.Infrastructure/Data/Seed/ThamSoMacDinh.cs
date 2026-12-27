@@ -64,6 +64,11 @@ internal static class ThamSoMacDinh
         (MaThamSo.LichHcMaCa, "HC", "Mã ca hành chính dùng cho lịch nhóm BO"),
         (MaThamSo.LichHcNgaySinh, "20", "Ngày trong tháng job sinh lịch hành chính cho tháng sau"),
         (MaThamSo.BangCongHanXacNhanNgay, "2", "Ngày trong tháng sau làm hạn TBP xác nhận bảng công"),
+        // Đợt 5F – định biên theo mùa / tự động, phân ca tự động (M5-AN-05 §6, M5-AN-06 §5) – Id 52–55.
+        (MaThamSo.DinhBienPhanVi, "80", "Phân vị dùng khi đề xuất định biên mùa (%)"),
+        (MaThamSo.DinhBienNguongThieuNs, "10", "Tỉ lệ thiếu khả năng nhân sự để cảnh báo (%)"),
+        (MaThamSo.HieuChinhSoTuan, "8", "Số tuần gần nhất dùng hiệu chỉnh định mức năng suất"),
+        (MaThamSo.PhanCaTuDongGioiHanGiay, "5", "Giới hạn thời gian chạy phân ca tự động (giây)"),
     ];
 
     public static IEnumerable<ThamSoHeThong> TatCa() => DanhSach.Select((t, i) => new ThamSoHeThong

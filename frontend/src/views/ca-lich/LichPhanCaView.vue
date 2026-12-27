@@ -2,14 +2,16 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
-import { Building2, ChevronLeft, ChevronRight, Send, Sparkles } from 'lucide-vue-next'
+import { Building2, ChevronLeft, ChevronRight, Send, Sparkles, WandSparkles } from 'lucide-vue-next'
 import {
   WinBadge, WinButton, WinComboBox, WinDialog, WinEmptyState, WinInfoBar, WinModal, WinSkeleton, WinTextArea, WinTextBox,
 } from '@/components/ui'
 import BangGanCa from '@/components/ca-lich/luoi/BangGanCa.vue'
 import HopThoaiCongBoLich from '@/components/ca-lich/luoi/HopThoaiCongBoLich.vue'
+import HopThoaiPhanCaTuDong from '@/components/ca-lich/luoi/HopThoaiPhanCaTuDong.vue'
 import HopThoaiSinhLich from '@/components/ca-lich/luoi/HopThoaiSinhLich.vue'
 import LuoiLich, { type OCanGan } from '@/components/ca-lich/luoi/LuoiLich.vue'
+import type { NhomLaoDong } from '@/graphql/generated/graphql'
 import { useBoPhanCaLich, useDanhSachCa, useKip } from '@/composables/useCaLich'
 import { useGiaTriTre } from '@/composables/useGiaTriTre'
 import { useHoiKhiRoiTrang } from '@/composables/useHoiKhiRoiTrang'
@@ -17,7 +19,7 @@ import { useGhiLich, useLuoiLich } from '@/composables/useLichLamViec'
 import { useQuyen } from '@/composables/useQuyen'
 import { useThongBaoStore } from '@/stores/useThongBaoStore'
 import { chuanHoaLoi } from '@/utils/loi'
-import { danhSachNgay, ganBanNhap, khoangThang, khoaO, sangInput, thangKe, type BanNhap } from '@/utils/luoiLich'
+import { caChoNhom, danhSachNgay, ganBanNhap, khoangThang, khoaO, sangInput, thangKe, type BanNhap } from '@/utils/luoiLich'
 
 /**
  * Lưới lịch phân ca (F5B.1 – module-5/05 §3.5): bộ phận × tháng, sửa tại chỗ qua bản nháp phía FE rồi lưu theo lô
@@ -62,6 +64,12 @@ watch([boPhanId, thang], () => { banNhap.value = {} })
 const { moRoiTrang, roiTrang } = useHoiKhiRoiTrang(() => soDoi.value > 0)
 const luoiRef = ref<InstanceType<typeof LuoiLich> | null>(null)
 const soOChon = ref(1)
+const nhomChon = ref<NhomLaoDong[]>([])
+const caGan = computed(() => caChoNhom(dsCa.value, nhomChon.value))
+function khiChon(so: number, nhom: NhomLaoDong[]): void {
+  soOChon.value = so
+  nhomChon.value = nhom
+}
 
 function ganO(o: OCanGan[], caId: number | null): void {
   banNhap.value = ganBanNhap(banNhap.value, o, caId)
@@ -87,6 +95,7 @@ async function luu(lyDoGui: string | null = null): Promise<void> {
 }
 
 const moSinh = ref(false)
+const moTuDong = ref(false)
 const moCongBo = ref(false)
 const moSinhHc = ref(false)
 async function sinhHc(): Promise<void> {
@@ -114,6 +123,7 @@ const nhanThang = computed(() => {
       </div>
       <WinButton v-if="laHr" :icon="Building2" @click="moSinhHc = true">{{ t('lich.nut.sinhHc') }}</WinButton>
       <WinButton v-if="coTheSua" :icon="Sparkles" :disabled="!dsKip.length" @click="moSinh = true">{{ t('lich.nut.sinh') }}</WinButton>
+      <WinButton v-if="coTheSua" :icon="WandSparkles" @click="moTuDong = true">{{ t('lich.tuDong.nut') }}</WinButton>
       <WinButton v-if="coTheSua" variant="accent" :icon="Send" :disabled="!luoi?.soNhap || soDoi > 0" @click="moCongBo = true">
         {{ t('lich.nut.congBo') }}
       </WinButton>
@@ -140,11 +150,11 @@ const nhanThang = computed(() => {
     <WinSkeleton v-else-if="loading && !luoi" :lines="8" />
     <template v-else-if="luoi">
       <WinInfoBar v-if="!coTheSua" severity="info" :message="t('lich.chiDoc')" />
-      <BangGanCa v-else :ca="dsCa" :so-o="soOChon" :tat="ghi.dangLuu.value" @gan="luoiRef?.gan($event)" />
+      <BangGanCa v-else :ca="caGan" :so-o="soOChon" :tat="ghi.dangLuu.value" @gan="luoiRef?.gan($event)" />
       <WinEmptyState v-if="!luoi.hang.length" :title="t('lich.rong')" />
       <LuoiLich
         v-else ref="luoiRef" :luoi="luoi" :ngay="ngay" :ca="dsCaTat" :ban-nhap="banNhap" :co-the-sua="coTheSua"
-        @gan="ganO" @chon="soOChon = $event"
+        @gan="ganO" @chon="khiChon"
       />
     </template>
 
@@ -158,6 +168,10 @@ const nhanThang = computed(() => {
     </div>
 
     <HopThoaiSinhLich v-if="boPhanId" v-model:open="moSinh" :bo-phan-id="boPhanId" :tu-ngay="khoang.tu" :den-ngay="khoang.den" :kip="dsKip" />
+    <HopThoaiPhanCaTuDong
+      v-if="boPhanId" v-model:open="moTuDong" :bo-phan-id="boPhanId" :tu-ngay="khoang.tu" :den-ngay="khoang.den"
+      :nhan-vien="luoi?.hang ?? []" :ca="dsCa"
+    />
     <HopThoaiCongBoLich v-if="boPhanId" v-model:open="moCongBo" :bo-phan-id="boPhanId" :tu-ngay="khoang.tu" :den-ngay="khoang.den" />
     <WinDialog
       v-model:open="moSinhHc" :title="t('lich.sinhHc.tieuDe')" :message="t('lich.sinhHc.moTa')" :confirm-text="t('lich.sinhHc.xacNhan')"

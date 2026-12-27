@@ -13,7 +13,7 @@ internal static class CaMacDinh
         // HC 08:00–17:00, nghỉ trưa 60' không tính công ⇒ 8 giờ chuẩn (⚖️ Q-M5-15).
         new()
         {
-            Id = IdHanhChinh, Ma = "HC", Ten = "Hành chính", SoCongQuyDoi = 1m, PhutNghiGiuaCa = 60,
+            Id = IdHanhChinh, Ma = "HC", Ten = "Hành chính", LaCaHanhChinh = true, SoCongQuyDoi = 1m, PhutNghiGiuaCa = 60,
             NghiGiuaCaTinhCong = false, DungSaiDiMuonPhut = 5, DungSaiVeSomPhut = 5, MauHienThi = "#0067C0",
             DangHoatDong = true, NgayTao = VaiTroMacDinh.NgaySeed, NguoiTao = "seed",
         },

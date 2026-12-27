@@ -175,7 +175,7 @@ Nghỉ phép, nghỉ bù & tăng ca tách khỏi mốc Ca & Chấm công và là
 
 ## M5 – Ca xoay vòng & Chấm công
 **Mục tiêu**: Vận hành lịch 24/7 và có **bảng công tháng đã chốt** làm đầu vào cho lương. Thay lịch quy ước của M4 bằng lịch phân ca thật và đối chiếu giờ OT với giờ quét.
-**Thiết kế chi tiết**: [docs/module-5/](module-5/README.md) – **đã duyệt G1 → G4** (2026-12-25; Q-M5-01..27 theo đề xuất BA, ⚖️ Q-M5-15 / Q-M5-26 chờ pháp chế trước UAT). **Chưa triển khai.** Kế hoạch: [06](module-5/06-ke-hoach-trien-khai.md), tiến độ: [TIEN_DO](module-5/TIEN_DO.md).
+**Thiết kế chi tiết**: [docs/module-5/](module-5/README.md) – **đã duyệt G1 → G4** (2026-12-25; Q-M5-01..27 theo đề xuất BA, ⚖️ Q-M5-15 / Q-M5-26 chờ pháp chế trước UAT). **Đang triển khai** (5A–5D ✅; 5F ✅, 5E ✅ một phần). Kế hoạch: [06](module-5/06-ke-hoach-trien-khai.md), tiến độ: [TIEN_DO](module-5/TIEN_DO.md).
 **Phụ thuộc M4**: dùng `NgayLe`, `ILichLamViecNguon`, quỹ phép / đơn nghỉ / phiếu OT đã duyệt; chốt bảng công dùng chung cờ chốt kỳ của M4 (một thao tác chốt, `chotKyDonTu` giữ chữ ký).
 **Dữ liệu**: dùng lại bảng M5 có sẵn trong migration khởi tạo; một migration add-only `MoRongCaChamCong` ở 5A. Không thêm quyền mới. Mã thông báo dải 8xxx.
 
@@ -183,9 +183,11 @@ Nghỉ phép, nghỉ bù & tăng ca tách khỏi mốc Ca & Chấm công và là
 |---|---|---|---|---|
 | 5A | Ca & danh mục | M4 | ≈ 4 ngày | ✅ G5 / G6 2026-12-25 |
 | 5B | Lịch làm việc & đổi ca | 5A | ≈ 7 ngày | ✅ G5 / G6 2026-12-26 |
-| 5C | Chấm công | 5B | ≈ 7 ngày | ⏳ Code xong 2026-12-26, chờ G5 / G6 |
-| 5D | Bảng công & chốt | 5C | ≈ 4 ngày | ⬜ |
-| 5E | Dữ liệu mẫu, E2E-51..60, UAT | 5D | ≈ 3 ngày | ⬜ |
+| 5C | Chấm công | 5B | ≈ 7 ngày | ✅ G5 / G6 2026-12-26 |
+| 5X | Sửa BO/HC: NV BO chỉ HC ⇄ OFF, xoay ca không gán HC, ca HC không vào mẫu (D-M5-16) | 5C | ≈ 1 ngày | ✅ G5 / G6 2026-12-26 |
+| 5D | Bảng công & chốt | 5C | ≈ 4 ngày | ✅ G5 / G6 2026-12-26 |
+| 5F | Định biên theo mùa / tự động, phân ca tự động | 5D | ≈ 9–10 ngày | ✅ G5 / G6 2026-12-27 |
+| 5E | Dữ liệu mẫu, E2E-51..61, UAT | 5D | ≈ 3 ngày | ✅ G5 / G6 2026-12-27 (một phần: chưa log mẫu, E2E-53..59 / 61) |
 
 ### Đợt 5A – Ca & danh mục
 | Lát cắt dọc | DB | GraphQL | UI |
@@ -214,6 +216,7 @@ Nghỉ phép, nghỉ bù & tăng ca tách khỏi mốc Ca & Chấm công và là
 | Lát cắt dọc | DB | GraphQL | UI |
 |---|---|---|---|
 | Bảng công & chốt | `KyLuong`, `BangCong`, `XacNhanBangCongBoPhan` | `bangCongThang` (gộp nghỉ / OT từ M4), `trangThaiBangCong`, `xuatBangCongThang`, `tongHopBangCong`, `xacNhanBangCongBoPhan`, `chotBangCong`, `moKhoaBangCong` (kỳ lương tạo khi cần như M4 – không có `taoKyLuong`) | Bảng công tháng, khối điều kiện chốt, xác nhận / chốt / mở khóa |
+| Đối soát | – | `doiSoatBangCong` (ĐS-01..08), `xuatDoiSoatBangCong` | Tab Đối soát |
 | Dashboard | – | Bổ sung `hangChoDuyet`: đổi ca, giải trình, bảng công chờ xác nhận | Khối Hàng chờ duyệt |
 
 ### Đợt 5E – Dữ liệu mẫu & kiểm thử

@@ -34,8 +34,8 @@ public static class CaLichQueries
 
     [Authorize(Policy = DanhSachQuyen.CaXem)]
     public static Task<IReadOnlyList<DinhBienDto>> GetDanhSachDinhBienAsync(
-        int boPhanId, IDinhBienService s, CancellationToken ct)
-        => s.DanhSachAsync(boPhanId, ct);
+        int boPhanId, int? muaKinhDoanhId, IDinhBienService s, CancellationToken ct)
+        => s.DanhSachAsync(boPhanId, muaKinhDoanhId, ct);
 
     /// <summary>Ngày × ca thiếu định biên theo lịch (≤ <c>LICH_SINH_TOI_DA_NGAY</c> ngày).</summary>
     [Authorize(Policy = DanhSachQuyen.LichXem)]

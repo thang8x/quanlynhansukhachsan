@@ -11,8 +11,12 @@ internal sealed class CaConfiguration : IEntityTypeConfiguration<Ca>
 {
     public void Configure(EntityTypeBuilder<Ca> b)
     {
-        b.ToTable("Ca", t => t.HasCheckConstraint("CK_Ca_SoKhongAm",
-            "[SoCongQuyDoi] >= 0 AND [PhutNghiGiuaCa] >= 0 AND [DungSaiDiMuonPhut] >= 0 AND [DungSaiVeSomPhut] >= 0"));
+        b.ToTable("Ca", t =>
+        {
+            t.HasCheckConstraint("CK_Ca_SoKhongAm",
+                "[SoCongQuyDoi] >= 0 AND [PhutNghiGiuaCa] >= 0 AND [DungSaiDiMuonPhut] >= 0 AND [DungSaiVeSomPhut] >= 0");
+            t.HasCheckConstraint("CK_Ca_HanhChinhKhongNghi", "NOT ([LaCaNghi] = 1 AND [LaCaHanhChinh] = 1)");
+        });
         b.Property(x => x.Ma).HasMaxLength(10).IsRequired();
         b.Property(x => x.Ten).HasMaxLength(100).IsRequired();
         b.Property(x => x.MauHienThi).HasMaxLength(7);
@@ -91,9 +95,11 @@ internal sealed class DinhBienConfiguration : IEntityTypeConfiguration<DinhBien>
     public void Configure(EntityTypeBuilder<DinhBien> b)
     {
         b.ToTable("DinhBien", t => t.HasCheckConstraint("CK_DinhBien_SoNguoi", "[SoNguoiToiThieu] >= 0"));
-        b.HasIndex(x => new { x.BoPhanId, x.CaId, x.LoaiNgay }).IsUnique().HasFilter(ChuaXoa);
+        // 5F (BR-MUA-02): thêm chiều mùa; MuaKinhDoanhId null = định biên mặc định (dữ liệu cũ giữ nguyên).
+        b.HasIndex(x => new { x.BoPhanId, x.CaId, x.LoaiNgay, x.MuaKinhDoanhId }).IsUnique().HasFilter(ChuaXoa);
         b.HasOne(x => x.BoPhan).WithMany().HasForeignKey(x => x.BoPhanId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.Ca).WithMany().HasForeignKey(x => x.CaId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne(x => x.MuaKinhDoanh).WithMany().HasForeignKey(x => x.MuaKinhDoanhId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 

@@ -18,6 +18,7 @@ import {
   Network,
   Receipt,
   Repeat,
+  TrendingUp,
   Sheet,
   Timer,
   ShieldCheck,
@@ -163,6 +164,11 @@ export const MENU: readonly NhomMenu[] = [
         moTa: 'Định nghĩa ca làm việc, mẫu xoay ca, kíp và định biên.',
       },
       {
+        ma: 'ca-lich.ke-hoach-cong-suat', ten: 'Kế hoạch công suất', icon: TrendingUp, routeName: 'ca-lich.ke-hoach-cong-suat',
+        duongDan: '/ca-lich/ke-hoach-cong-suat', dieuKien: { quyen: ['CA.XEM'], phamViToiThieu: 'BO_PHAN' }, trangThai: 'san-sang',
+        tuKhoa: ['cong suat', 'phong ban', 'dinh bien mua'], moTa: 'Kế hoạch và thực tế phòng bán theo ngày cho định biên đề xuất.',
+      },
+      {
         ma: 'ca-lich.lich', ten: 'Lịch phân ca', icon: CalendarRange, routeName: 'ca-lich.lich', duongDan: '/ca-lich/lich',
         dieuKien: { quyen: ['LICH.XEM'], phamViToiThieu: 'BO_PHAN' }, trangThai: 'san-sang', loiTat: true, tuKhoa: ['xep ca', 'phan ca'],
         moTa: 'Xếp ca cho bộ phận theo tháng, sinh theo mẫu, công bố.',
@@ -172,8 +178,11 @@ export const MENU: readonly NhomMenu[] = [
         dieuKien: { quyen: ['CHAM_CONG.XEM'], phamViToiThieu: 'BO_PHAN' }, trangThai: 'san-sang', tuKhoa: ['van tay', 'import'],
         moTa: 'Dữ liệu vào/ra, đối soát với lịch ca.',
       },
-      sapCo({ ma: 'cham-cong.bang-cong', ten: 'Bảng công', icon: Sheet, routeName: 'cham-cong.bang-cong', duongDan: '/cham-cong/bang-cong',
-        dieuKien: { quyen: ['BANG_CONG.XEM'] }, moc: 'M5', moTa: 'Tổng hợp, xác nhận và chốt công tháng.' }),
+      {
+        ma: 'cham-cong.bang-cong', ten: 'Bảng công', icon: Sheet, routeName: 'cham-cong.bang-cong', duongDan: '/cham-cong/bang-cong',
+        dieuKien: { quyen: ['BANG_CONG.XEM'], phamViToiThieu: 'BO_PHAN' }, trangThai: 'san-sang', tuKhoa: ['bang cong', 'chot cong', 'doi soat'],
+        moTa: 'Tổng hợp, xác nhận và chốt công tháng.',
+      },
     ],
   },
   {

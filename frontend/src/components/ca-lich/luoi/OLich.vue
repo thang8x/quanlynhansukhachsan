@@ -4,7 +4,7 @@ import type { MucRangBuoc, TrangThaiLich } from '@/graphql/generated/graphql'
 
 /**
  * Một ô NV × ngày của lưới lịch (module-5/05 §3.5) – nhẹ, không dùng Win* bên trong để lưới 50 × 62 ô vẫn mượt.
- * Viền đứt = nháp, viền liền = đã công bố, mờ + chấm = đã khóa; chấm cam = sửa sau công bố; ⛔ nền đỏ, ⚠️ góc vàng.
+ * Viền đứt = nháp, ✦ góc trái dưới = phân ca tự động, viền liền = đã công bố, mờ + chấm = đã khóa; chấm cam = sửa sau công bố; ⛔ nền đỏ, ⚠️ góc vàng.
  */
 const props = defineProps<{
   ma: string | null
@@ -21,6 +21,8 @@ const props = defineProps<{
   khoa: boolean
   nhan: string
   goiY: string
+  /** Ô do phân ca tự động sinh (NguonLich.TU_DONG – 5F.2). */
+  tuDong?: boolean
 }>()
 
 const nen = computed(() => (props.ma && !props.laCaNghi && !props.muc ? `color-mix(in srgb, ${props.mau || 'var(--color-accent)'} 18%, transparent)` : undefined))
@@ -42,6 +44,7 @@ const nen = computed(() => (props.ma && !props.laCaNghi && !props.muc ? `color-m
     <span v-if="nghi" class="absolute bottom-0 right-0.5 text-[9px] font-bold text-info-fg" aria-hidden="true">P</span>
     <span v-if="daSua" class="absolute left-0.5 top-0.5 size-1.5 rounded-full bg-brass" aria-hidden="true" />
     <span v-if="muc === 'CANH_BAO'" class="goc-canh-bao absolute right-0 top-0" aria-hidden="true" />
+    <span v-if="tuDong && trangThai !== 'DA_KHOA'" class="absolute bottom-0 left-0.5 text-[8px] leading-none text-accent" aria-hidden="true">✦</span>
     <span v-if="trangThai === 'DA_KHOA'" class="absolute bottom-0 left-0.5 text-[8px] text-fg-subtle" aria-hidden="true">●</span>
   </div>
 </template>

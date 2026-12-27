@@ -10,8 +10,11 @@ import {
   DuyetDoiCaMutation,
   HuyDoiCaMutation,
   LichCuaToiQuery,
+  NhomLaoDongCuaToiQuery,
   LuoiLichQuery,
   PhanCaNhanVienMutation,
+  PhanCaTuDongMutation,
+  XemTruocPhanCaTuDongQuery,
   SinhLichHanhChinhMutation,
   SinhLichTheoMauMutation,
   TuChoiDoiCaMutation,
@@ -24,6 +27,7 @@ import type {
   DonDoiCaFieldsFragment,
   OLichFieldsFragment,
   OLichInput,
+  PhanCaTuDongInput,
   SinhLichInput,
   SinhLichTheoMauInput,
 } from '@/graphql/generated/graphql'
@@ -55,6 +59,17 @@ export function useXemTruocSinhLich(input: MaybeRefOrGetter<SinhLichInput | null
   const ketQua = computed(() => result.value?.xemTruocSinhLich ?? null)
   return { ketQua, loading, error }
 }
+/** Xem trước phân ca tự động (5F.2) – chỉ chạy khi `input` khác null (người dùng bấm “Tính đề xuất”). */
+export function useXemTruocPhanCaTuDong(input: MaybeRefOrGetter<PhanCaTuDongInput | null>) {
+  const { result, loading, error } = useQuery(XemTruocPhanCaTuDongQuery, () => {
+    const i = toValue(input) ?? DUMMY_TD
+    return { boPhanId: i.boPhanId, tuNgay: i.tuNgay, denNgay: i.denNgay, dungKipLamNen: i.dungKipLamNen ?? true, ghiDeNhapTuDong: i.ghiDeNhapTuDong ?? true }
+  }, () => ({ enabled: toValue(input) !== null, fetchPolicy: 'network-only' as const }))
+  const ketQua = computed(() => result.value?.xemTruocPhanCaTuDong ?? null)
+  return { ketQua, loading, error }
+}
+const DUMMY_TD: PhanCaTuDongInput = { boPhanId: 0, tuNgay: '2000-01-01', denNgay: '2000-01-01' }
+
 const DUMMY: SinhLichInput = { boPhanId: 0, tuNgay: '2000-01-01', denNgay: '2000-01-01', ghiDeNhap: false }
 
 export function useLichCuaToi(tuNgay: MaybeRefOrGetter<string>, denNgay: MaybeRefOrGetter<string>) {
@@ -62,6 +77,12 @@ export function useLichCuaToi(tuNgay: MaybeRefOrGetter<string>, denNgay: MaybeRe
     () => ({ tuNgay: toValue(tuNgay), denNgay: toValue(denNgay) }), { fetchPolicy: 'cache-and-network' })
   const danhSach = computed<OLichFieldsFragment[]>(() => result.value?.lichCuaToi ?? [])
   return { danhSach, loading, error, refetch }
+}
+
+/** `laBo` = NV khối hành chính – không có thao tác đổi / nhường ca (E8045). */
+export function useLaKhoiHanhChinh() {
+  const { result } = useQuery(NhomLaoDongCuaToiQuery, null, { fetchPolicy: 'cache-first' })
+  return computed(() => result.value?.hoSoCuaToi?.nhomLaoDong === 'BO')
 }
 
 export function useDoiCaChoToiDongY() {
@@ -95,7 +116,8 @@ export function useGhiLich() {
   const sinhHc = useMutation(SinhLichHanhChinhMutation, NAP_LUOI)
   const phan = useMutation(PhanCaNhanVienMutation, NAP_LUOI)
   const congBo = useMutation(CongBoLichMutation, NAP_LUOI)
-  const dangLuu = computed(() => [sinh, sinhHc, phan, congBo].some((m) => m.loading.value))
+  const tuDong = useMutation(PhanCaTuDongMutation, NAP_LUOI)
+  const dangLuu = computed(() => [sinh, sinhHc, phan, congBo, tuDong].some((m) => m.loading.value))
   return {
     dangLuu,
     sinhTheoMauAsync: async (input: SinhLichTheoMauInput) => moPayload((await sinh.mutate({ input }))?.data?.sinhLichTheoMau),
@@ -105,6 +127,7 @@ export function useGhiLich() {
       moPayload((await phan.mutate({ input: { o, lyDo } }))?.data?.phanCaNhanVien),
     congBoAsync: async (boPhanId: number, tuNgay: string, denNgay: string, xacNhanCanhBao: boolean) =>
       moPayload((await congBo.mutate({ input: { boPhanId, tuNgay, denNgay, xacNhanCanhBao } }))?.data?.congBoLich),
+    phanCaTuDongAsync: async (input: PhanCaTuDongInput) => moPayload((await tuDong.mutate({ input }))?.data?.phanCaTuDong),
   }
 }
 

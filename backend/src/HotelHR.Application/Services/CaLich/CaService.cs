@@ -135,10 +135,15 @@ public sealed partial class CaService(IAppDbContext db, PhamViCaLich phamVi, ITh
         if (GioCa.KiemTra(duLieu) is { } loi) throw new LoiNghiepVuException(loi, ThongDiepDoan(loi));
         if (lenh.PhutNghiGiuaCa > 0 && !lenh.LaCaNghi && lenh.PhutNghiGiuaCa / 60m >= TongGio(duLieu))
             throw new LoiNghiepVuException(KiemTra.MaLoi, "Phút nghỉ giữa ca phải nhỏ hơn thời lượng ca.");
+        // Cờ ca hành chính (D-M5-16) chỉ HR phạm vi toàn khách sạn được đổi.
+        if (lenh.LaCaHanhChinh != x.LaCaHanhChinh) await phamVi.DamBaoQuanLyAsync(null, ct);
+        if (lenh.LaCaNghi && lenh.LaCaHanhChinh)
+            throw new LoiNghiepVuException(KiemTra.MaLoi, "Ca nghỉ không thể là ca hành chính.");
 
         x.Ten = KiemTra.BatBuoc(lenh.Ten, "tên ca", DoDaiTen);
         x.BoPhanId = lenh.BoPhanId;
         x.LaCaNghi = lenh.LaCaNghi;
+        x.LaCaHanhChinh = lenh.LaCaHanhChinh;
         x.SoCongQuyDoi = lenh.SoCongQuyDoi;
         x.PhutNghiGiuaCa = lenh.PhutNghiGiuaCa;
         x.NghiGiuaCaTinhCong = lenh.NghiGiuaCaTinhCong;

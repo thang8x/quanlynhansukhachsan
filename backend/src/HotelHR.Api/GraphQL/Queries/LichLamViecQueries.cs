@@ -20,6 +20,12 @@ public static class LichLamViecQueries
     public static Task<KetQuaSinhLichDto> GetXemTruocSinhLichAsync(SinhLichLenh input, ILichLamViecService s, CancellationToken ct)
         => s.XemTruocSinhAsync(input, ct);
 
+    /// <summary>Phân ca tự động – chạy bộ giải, không ghi (API-TD-01, M5-AN-06).</summary>
+    [Authorize(Policy = DanhSachQuyen.LichQuanLy)]
+    public static Task<KetQuaPhanCaTuDongDto> GetXemTruocPhanCaTuDongAsync(int boPhanId, DateOnly tuNgay, DateOnly denNgay,
+        IPhanCaTuDongService s, CancellationToken ct, bool dungKipLamNen = true, bool ghiDeNhapTuDong = true)
+        => s.XemTruocAsync(new PhanCaTuDongLenh(boPhanId, tuNgay, denNgay, dungKipLamNen, ghiDeNhapTuDong), ct);
+
     /// <summary>Vi phạm hiện tại của bộ phận trong khoảng, có thể giả định thêm các ô thay đổi chưa lưu.</summary>
     [Authorize(Policy = DanhSachQuyen.LichXem)]
     public static Task<IReadOnlyList<ViPhamRangBuoc>> GetKiemTraRangBuocLichAsync(

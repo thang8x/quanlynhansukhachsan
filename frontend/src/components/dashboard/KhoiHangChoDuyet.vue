@@ -7,6 +7,7 @@ import { WinBadge, WinEmptyState } from '@/components/ui'
 import { DashboardHangChoQuery } from '@/graphql/dashboard'
 import type { LoaiYeuCauDuyet } from '@/graphql/generated/graphql'
 import { useTrangThaiKhoi } from '@/composables/useKhoiDashboard'
+import { kyTuNgay } from '@/utils/bangCong'
 import { dinhDangNgay, dinhDangNgayGio } from '@/utils/dinhDang'
 import KhungKhoi from './KhungKhoi.vue'
 
@@ -37,7 +38,7 @@ const trangThai = useTrangThaiKhoi(loading, error, hangCho)
 const an = computed(() => trangThai.value === 'san-sang' && !hangCho.value)
 const danhSach = computed(() => hangCho.value?.danhSach.map((muc) => ({
   muc,
-  lienKet: taoLienKet(muc.id, muc.loai),
+  lienKet: muc.loai === 'BANG_CONG' ? lienKetBangCong(muc.ngayGui) : taoLienKet(muc.id, muc.loai),
 })) ?? [])
 
 const laDonCuaToi = computed(() => hangCho.value?.cheDo === 'DON_CUA_TOI')
@@ -45,6 +46,12 @@ const tieuDe = computed(() => {
   const goc = laDonCuaToi.value ? 'Đơn của tôi' : 'Hàng chờ duyệt'
   return hangCho.value?.daTrienKhai && hangCho.value.tongSo ? `${goc} (${hangCho.value.tongSo})` : goc
 })
+
+/** Mục bảng công: `id` = kỳ lương, `ngayGui` = ngày cuối kỳ ⇒ mở bảng công đúng kỳ. */
+function lienKetBangCong(ngayGui: string): RouteLocationRaw | null {
+  const ky = kyTuNgay(ngayGui)
+  return ky ? { name: 'cham-cong.bang-cong', query: { nam: String(ky.nam), thang: String(ky.thang) } } : null
+}
 
 function taoLienKet(id: number, loai: LoaiYeuCauDuyet): RouteLocationRaw | null {
   switch (loai) {

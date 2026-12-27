@@ -72,6 +72,11 @@ Không chạy kiểm thử phá dữ liệu trên Production. Không đụng `Ho
 | TC-LICH-17 | FR-LICH-08 | Lịch D ngày lễ; OFF ngày thường; ca G | `Le`; `NghiTuan`; `LamViec` giờ chuẩn 8 |
 | TC-LICH-18 | FR-LICH-08 | Đơn nghỉ đã duyệt trước khi có lịch; sau đó công bố lịch khác quy ước | `DonNghiPhepNgay` và số dư **không đổi** |
 | TC-LICH-19 | FR-LICH-07 | NV xem lịch có ô nháp | Chỉ thấy ô đã công bố / khóa |
+| TC-HC-01 | FR-LICH-09 | Tạo / sửa mẫu có ca HC | E8043 |
+| TC-HC-02 | FR-LICH-09 | `phanCaNhanVien` NV BO ca S; NV xoay ca ca HC; NV BO ngày lễ ca HC | Ô lỗi E8044, ô khác vẫn lưu |
+| TC-HC-03 | FR-LICH-09 | NV BO HC → OFF ngày thường; OFF → HC T7 (tuần 6 ngày HC) | Lưu được; W8043 |
+| TC-HC-04 | FR-DC-05 | Đổi ca NV BO gửi / nhận; `ungVienDoiCa` | E8045; không có NV BO |
+| TC-HC-05 | FR-LICH-03 | Sinh lịch HC job / thủ công | Không hồi quy |
 
 ### 2.3 Đổi ca (5B)
 

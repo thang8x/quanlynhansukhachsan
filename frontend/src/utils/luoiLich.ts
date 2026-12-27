@@ -1,4 +1,4 @@
-import type { MucRangBuoc, OLichInput } from '@/graphql/generated/graphql'
+import type { MucRangBuoc, NhomLaoDong, OLichInput } from '@/graphql/generated/graphql'
 
 /**
  * Logic thuần của lưới lịch NV × ngày (module-5/05 §3.5): khoảng tháng, bản nháp phía FE, chọn vùng, điều hướng
@@ -113,4 +113,21 @@ export function tuanCuaThang(thang: string): (string | null)[][] {
   const o: (string | null)[] = [...Array<null>(dau).fill(null), ...ngay]
   while (o.length % 7) o.push(null)
   return Array.from({ length: o.length / 7 }, (_, i) => o.slice(i * 7, i * 7 + 7))
+}
+
+export interface CaTheoNhom { laCaNghi: boolean; laCaHanhChinh?: boolean | null }
+
+/**
+ * RB-12 (D-M5-16) – khớp `RangBuocLich.SaiNhom` phía BE: khối hành chính chỉ nhận HC hoặc OFF (ngày lễ chỉ OFF),
+ * nhân viên xoay ca không nhận ca HC.
+ */
+export function caHopNhom(ca: CaTheoNhom, nhom: NhomLaoDong, laNgayLe = false): boolean {
+  const hc = !!ca.laCaHanhChinh
+  return nhom === 'BO' ? ca.laCaNghi || (hc && !laNgayLe) : !hc
+}
+
+/** Ca dùng được cho mọi nhóm trong vùng chọn (giao) – vùng lẫn BO và xoay ca chỉ còn ca nghỉ. */
+export function caChoNhom<T extends CaTheoNhom>(ds: readonly T[], nhom: readonly NhomLaoDong[]): T[] {
+  const tap = [...new Set(nhom)]
+  return ds.filter((c) => tap.every((n) => caHopNhom(c, n)))
 }

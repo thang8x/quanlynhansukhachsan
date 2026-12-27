@@ -222,4 +222,22 @@ public class DoiCaServiceTests
         host.La(k.B); // ô không thuộc B ⇒ rỗng
         Assert.Empty(await host.GoiAsync<IDoiCaTruyVanService, IReadOnlyList<UngVienDoiCaDto>>(s => s.UngVienAsync(la)));
     }
+
+    [Fact]
+    public async Task TC_HC_04b_nhan_vien_BO_khong_doi_ca_va_khong_la_ung_vien()
+    {
+        await using var host = await SqliteTestHost.CreateAsync();
+        var k = await DungAsync(host);
+        var la = await LichAsync(host, k.A.NhanVienId, Ngay, k.S);
+        await DbAsync(host, async db =>
+        {
+            var b = await db.NhanVien.SingleAsync(n => n.Id == k.B.NhanVienId);
+            b.NhomLaoDong = NhomLaoDong.BO;
+            return await db.SaveChangesAsync();
+        });
+        Assert.Equal(MaLoiCaLich.DoiCaNhanVienBo, await LoiAsync(() => GuiAsync(host, k.A, la, k.B.NhanVienId, null)));
+        host.La(k.A);
+        var ds = await host.GoiAsync<IDoiCaTruyVanService, IReadOnlyList<UngVienDoiCaDto>>(s => s.UngVienAsync(la));
+        Assert.DoesNotContain(ds, x => x.NhanVienId == k.B.NhanVienId);
+    }
 }

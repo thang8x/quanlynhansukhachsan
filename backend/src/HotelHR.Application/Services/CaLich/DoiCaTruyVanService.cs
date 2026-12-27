@@ -70,7 +70,7 @@ public sealed class DoiCaTruyVanService(IAppDbContext db, ICurrentUser user, IPh
         var den = homNay.AddDays(SoNgayUngVien);
         var boPhan = await db.NhanVien.Where(n => n.Id == me).Select(n => n.BoPhanId).SingleAsync(ct);
         var nv = await db.NhanVien.AsNoTracking()
-            .Where(n => n.BoPhanId == boPhan && n.Id != me && n.TrangThai != TrangThaiNhanVien.DaNghiViec)
+            .Where(n => n.BoPhanId == boPhan && n.Id != me && n.TrangThai != TrangThaiNhanVien.DaNghiViec && n.NhomLaoDong != NhomLaoDong.BO)
             .OrderBy(n => n.HoTen).Select(n => new { n.Id, n.MaNhanVien, n.HoTen }).ToListAsync(ct);
         var ids = nv.Select(n => n.Id).ToList();
         var lich = await db.LichLamViec.AsNoTracking().Include(l => l.Ca)

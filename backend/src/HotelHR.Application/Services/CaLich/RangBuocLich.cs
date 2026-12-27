@@ -4,12 +4,14 @@ using HotelHR.Domain.Enums;
 namespace HotelHR.Application.Services.CaLich;
 
 /// <summary>
-/// Kiểm ràng buộc lịch RB-01…RB-11 (module-5/02 §3.5) – hàm thuần trên <see cref="DuLieuRangBuoc"/> đã nạp.
+/// Kiểm ràng buộc lịch RB-01…RB-13 (module-5/02 §3.5) – hàm thuần trên <see cref="DuLieuRangBuoc"/> đã nạp.
 /// Thay đổi được chồng lên lịch hiện có; chỉ báo vi phạm của ô cần kiểm (ô thay đổi, hoặc mọi ô trong khoảng khi kiểm toàn bộ).
 /// </summary>
 public static class RangBuocLich
 {
     private const int NgayToiThieuKhongCaThang = 4;
+    /// <summary>BO làm 5 ngày / tuần (40h) – quá ⇒ RB-13 W8043.</summary>
+    private const int SoNgayHcTuanToiDa = 5;
 
     /// <param name="thayDoi">Ô thay đổi (rỗng khi chỉ kiểm lịch hiện có).</param>
     /// <param name="khoang">Khi khác null: kiểm mọi ô có ca của các NV trong khoảng (lưới lịch, công bố).</param>
@@ -57,6 +59,8 @@ public static class RangBuocLich
         var boPhan = dong.BoPhanLamViecId ?? thongTin?.BoPhanId;
         if (ca.BoPhanId is int bpCa && bpCa != boPhan)
             kq.Add(new(MaRangBuoc.CaKhacBoPhan, MucRangBuoc.Chan, "E8039", nv, ngay, ca.Id));
+        if (thongTin is not null && SaiNhom(thongTin.NhomLaoDong, ca, d.NgayLe.Contains(ngay)))
+            kq.Add(new(MaRangBuoc.SaiNhomLaoDong, MucRangBuoc.Chan, "E8044", nv, ngay, ca.Id));
         if (ca.LaCaNghi) return;
 
         if (thongTin is not null && (ngay < thongTin.NgayVaoLam || thongTin.NgayNghiViec is DateOnly n && ngay > n))
@@ -88,14 +92,20 @@ public static class RangBuocLich
         IReadOnlyList<(int Nv, DateOnly Ngay)> oKiem, List<ViPhamRangBuoc> kq)
     {
         bool LaCaLam((int, DateOnly) k) => lich.TryGetValue(k, out var x) && d.Ca.TryGetValue(x.CaId, out var c) && !c.LaCaNghi;
+        bool LaCaHc((int, DateOnly) k) => lich.TryGetValue(k, out var x) && d.Ca.TryGetValue(x.CaId, out var c) && c.LaCaHanhChinh;
         foreach (var nhom in oKiem.Where(x => LaCaLam((x.Nv, x.Ngay))).GroupBy(x => x.Nv))
         {
             var nv = nhom.Key;
             if (d.ChungChiHetHanSomNhat.TryGetValue(nv, out var het) && het < nhom.Max(x => x.Ngay))
                 kq.Add(new(MaRangBuoc.ChungChiHetHan, MucRangBuoc.CanhBao, "W8035", nv, nhom.First(x => x.Ngay > het).Ngay, null, [Ngay(het)]));
+            var laBo = d.NhanVien.GetValueOrDefault(nv)?.NhomLaoDong == NhomLaoDong.BO;
             foreach (var tuan in nhom.GroupBy(x => DauTuan(x.Ngay)))
+            {
                 if (KhoangNghiDaiNhat(d, lich, nv, tuan.Key) < (double)d.ThamSo.NghiTuanToiThieuGio)
                     kq.Add(new(MaRangBuoc.NghiTuan, MucRangBuoc.CanhBao, "W8036", nv, tuan.Max(x => x.Ngay), null));
+                if (laBo && Enumerable.Range(0, 7).Count(i => LaCaHc((nv, tuan.Key.AddDays(i)))) > SoNgayHcTuanToiDa)
+                    kq.Add(new(MaRangBuoc.BoVuotNgayHcTuan, MucRangBuoc.CanhBao, "W8043", nv, tuan.Max(x => x.Ngay), null));
+            }
             foreach (var thang in nhom.GroupBy(x => (x.Ngay.Year, x.Ngay.Month)))
             {
                 var soNgay = DateTime.DaysInMonth(thang.Key.Year, thang.Key.Month);
@@ -137,15 +147,14 @@ public static class RangBuocLich
     private static void KiemDinhBien(DuLieuRangBuoc d, Dictionary<(int, DateOnly), OLichCo> lich, DateOnly tu, DateOnly den,
         List<ViPhamRangBuoc> kq)
     {
-        if (d.DinhBien.Count == 0) return;
+        if (d.DinhBien.LaRong) return;
         var dem = lich.Where(x => x.Key.Item2 >= tu && x.Key.Item2 <= den)
             .Select(x => (BoPhan: x.Value.BoPhanLamViecId ?? d.NhanVien.GetValueOrDefault(x.Key.Item1)?.BoPhanId, Ngay: x.Key.Item2, x.Value.CaId))
             .Where(x => x.BoPhan is not null)
             .GroupBy(x => (x.BoPhan!.Value, x.Ngay, x.CaId)).ToDictionary(g => g.Key, g => g.Count());
         for (var ngay = tu; ngay <= den; ngay = ngay.AddDays(1))
         {
-            var loai = DinhBienService.LoaiCuaNgay(ngay, d.NgayLe);
-            foreach (var ((bp, caId, _), toiThieu) in d.DinhBien.Where(x => x.Key.Loai == loai && x.Value > 0))
+            foreach (var (bp, caId, toiThieu) in d.DinhBien.TheoNgay(ngay, d.NgayLe))
             {
                 var co = dem.GetValueOrDefault((bp, ngay, caId));
                 if (co < toiThieu)
@@ -154,6 +163,15 @@ public static class RangBuocLich
             }
         }
     }
+
+    /// <summary>
+    /// RB-12 (D-M5-16): BO chỉ nhận ca hành chính hoặc ca nghỉ, ngày lễ chỉ ca nghỉ; NV xoay ca không nhận ca hành chính.
+    /// </summary>
+    public static bool SaiNhom(NhomLaoDong nhom, CaRangBuoc ca, bool laNgayLe) => nhom switch
+    {
+        NhomLaoDong.BO => !ca.LaCaNghi && (!ca.LaCaHanhChinh || laNgayLe),
+        _ => ca.LaCaHanhChinh,
+    };
 
     private static bool TrongKyChot(DuLieuRangBuoc d, DateOnly ngay) => d.KyDaChot.Any(k => k.Tu <= ngay && ngay <= k.Den);
 

@@ -1,5 +1,6 @@
 using System.Globalization;
 using HotelHR.Application.Common;
+using HotelHR.Application.Services.BangCongThang;
 using HotelHR.Application.Services.CaLich;
 using HotelHR.Application.Services.ChamCong;
 using HotelHR.Domain.Common;
@@ -17,7 +18,7 @@ public sealed record KetQuaCaChamCongHangNgay(int SoDongLichHanhChinh, int SoNga
 /// Job ca &amp; chấm công hằng ngày (module-5/02 §10). Đợt 5B: bước 1 – đến ngày <c>LICH_HC_NGAY_SINH</c> (hoặc sau đó trong
 /// tháng, chạy bù) sinh lịch hành chính tháng sau cho NV nhóm BO; không ghi đè dòng đã có nên chạy lại an toàn.
 /// Đợt 5C: bước 2 – tính lại ngày công [hôm qua − 7, hôm qua] (bỏ qua kỳ đã chốt; ghi đè kết quả nên chạy lại an toàn).
-/// Bước 3 (nhắc hạn xác nhận) ở 5D.
+/// Đợt 5D: bước 3 – bảo đảm có <c>KyLuong</c> tháng trước kèm hạn xác nhận công để hàng chờ "Bảng công" nhắc TBP / HR.
 /// </summary>
 public sealed partial class CaChamCongHangNgayJob(
     IServiceScopeFactory scopeFactory, IOptions<CaChamCongOptions> options, TimeProvider time,
@@ -72,6 +73,8 @@ public sealed partial class CaChamCongHangNgayJob(
         }
         var homQua = homNay.AddDays(-1);
         var tinh = await sp.GetRequiredService<INgayCongService>().TinhLaiAsync(null, homQua.AddDays(-SoNgayTinhLai), homQua, ct);
+        var thangTruoc = new DateOnly(homNay.Year, homNay.Month, 1).AddMonths(-1);
+        await sp.GetRequiredService<KyLuongBangCong>().LayHoacTaoAsync(thangTruoc.Year, thangTruoc.Month, ct);
         return new KetQuaCaChamCongHangNgay(soDong, tinh.SoNgayCong);
     }
 

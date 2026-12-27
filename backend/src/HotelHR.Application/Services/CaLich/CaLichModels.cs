@@ -13,7 +13,7 @@ public sealed record CaDto(
     int Id, string Ma, string Ten, int? BoPhanId, string? TenBoPhan, bool LaCaNghi, decimal SoCongQuyDoi,
     int PhutNghiGiuaCa, bool NghiGiuaCaTinhCong, int DungSaiDiMuonPhut, int DungSaiVeSomPhut, string? MauHienThi,
     bool DangHoatDong, IReadOnlyList<DoanGioDto> DoanGio, decimal GioChuan, decimal GioDemChuan, bool DaSuDung,
-    string RowVersion)
+    string RowVersion, bool LaCaHanhChinh = false)
 {
     public static CaDto Tu(Ca x, string? tenBoPhan, bool daSuDung, TimeOnly demTu, TimeOnly demDen)
     {
@@ -22,7 +22,7 @@ public sealed record CaDto(
             .Select(d => new DoanGioDto(d.ThuTu, d.GioBatDau, d.GioKetThuc, d.GioKetThuc <= d.GioBatDau)).ToList();
         return new CaDto(x.Id, x.Ma, x.Ten, x.BoPhanId, tenBoPhan, x.LaCaNghi, x.SoCongQuyDoi, x.PhutNghiGiuaCa,
             x.NghiGiuaCaTinhCong, x.DungSaiDiMuonPhut, x.DungSaiVeSomPhut, x.MauHienThi, x.DangHoatDong, doan,
-            GioCa.GioChuan(du), GioCa.GioDem(du, demTu, demDen), daSuDung, DongThoi.MaHoa(x.RowVersion));
+            GioCa.GioChuan(du), GioCa.GioDem(du, demTu, demDen), daSuDung, DongThoi.MaHoa(x.RowVersion), x.LaCaHanhChinh);
     }
 
     public static CaDuLieu DuLieu(Ca x) => new(x.LaCaNghi,
@@ -37,12 +37,12 @@ public sealed record DoanGioLenh(TimeOnly GioBatDau, TimeOnly GioKetThuc);
 
 public sealed record ThongTinCaLenh(
     string Ten, int? BoPhanId, bool LaCaNghi, decimal SoCongQuyDoi, IReadOnlyList<DoanGioLenh> DoanGio,
-    int PhutNghiGiuaCa, bool NghiGiuaCaTinhCong, int DungSaiDiMuonPhut, int DungSaiVeSomPhut, string? MauHienThi);
+    int PhutNghiGiuaCa, bool NghiGiuaCaTinhCong, int DungSaiDiMuonPhut, int DungSaiVeSomPhut, string? MauHienThi, bool LaCaHanhChinh = false);
 
 /// <summary>Ca rút gọn dùng trong mẫu xoay vòng, định biên.</summary>
-public sealed record CaTomTatDto(int Id, string Ma, string Ten, bool LaCaNghi, string? MauHienThi)
+public sealed record CaTomTatDto(int Id, string Ma, string Ten, bool LaCaNghi, string? MauHienThi, bool LaCaHanhChinh = false)
 {
-    public static CaTomTatDto Tu(Ca x) => new(x.Id, x.Ma, x.Ten, x.LaCaNghi, x.MauHienThi);
+    public static CaTomTatDto Tu(Ca x) => new(x.Id, x.Ma, x.Ten, x.LaCaNghi, x.MauHienThi, x.LaCaHanhChinh);
 }
 
 // ── Mẫu xoay vòng ──
@@ -70,7 +70,7 @@ public sealed record ThongTinKipLenh(string Ten, int MauXoayVongId, DateOnly Nga
 // ── Định biên ──
 
 public sealed record DinhBienDto(
-    int Id, int BoPhanId, CaTomTatDto Ca, LoaiNgay LoaiNgay, int SoNguoiToiThieu, string RowVersion);
+    int Id, int BoPhanId, CaTomTatDto Ca, LoaiNgay LoaiNgay, int SoNguoiToiThieu, string RowVersion, int? MuaKinhDoanhId = null);
 
 public sealed record DongDinhBienLenh(int CaId, LoaiNgay LoaiNgay, int SoNguoiToiThieu);
 

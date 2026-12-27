@@ -29,6 +29,7 @@ export default {
       ten: 'Shift name',
       boPhanId: 'Department',
       laCaNghi: 'Day off (OFF – no working hours)',
+      laCaHanhChinh: 'Office-hours shift (fixed – not used in rotation patterns)',
       soCongQuyDoi: 'Workday equivalent',
       doan: 'Segment {n}',
       tu: 'From',
@@ -40,6 +41,7 @@ export default {
       mauHienThi: 'Display colour',
     },
     goiY: {
+      hanhChinh: 'Only back-office staff take this shift; rotating staff cannot be assigned it.',
       ma: 'Up to 10 characters: capital letters, digits, underscore. Cannot be changed after creation.',
       maBatBien: 'The shift code cannot be changed.',
       boPhan: 'Leave empty to share the shift with every department.',

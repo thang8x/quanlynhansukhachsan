@@ -11,4 +11,6 @@ public enum NguonLich
     PhanTay = 3,
     /// <summary>Cập nhật do đơn đổi / nhường ca được duyệt.</summary>
     DoiCa = 4,
+    /// <summary>Bản nháp do phân ca tự động lập (BR-TD-05).</summary>
+    TuDong = 5,
 }

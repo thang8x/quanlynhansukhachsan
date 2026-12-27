@@ -44,7 +44,7 @@ export const LuoiLichQuery = graphql(`
       ngayLe { ngay ten }
       dinhBien { ngay caId soNguoi toiThieu }
       viPhamNgay { ...ViPhamFields }
-      hang { nhanVienId maNhanVien hoTen kipId maKip laDieuDong o { ...OLichFields } }
+      hang { nhanVienId maNhanVien hoTen kipId maKip laDieuDong nhomLaoDong o { ...OLichFields } }
     }
   }
 `)
@@ -58,6 +58,13 @@ export const XemTruocSinhLichQuery = graphql(`
 export const LichCuaToiQuery = graphql(`
   query LichCuaToi($tuNgay: LocalDate!, $denNgay: LocalDate!) {
     lichCuaToi(tuNgay: $tuNgay, denNgay: $denNgay) { ...OLichFields }
+  }
+`)
+
+/** D-M5-16: NV khối hành chính (BO) không đổi / nhường ca ⇒ ẩn thao tác ở Lịch của tôi. */
+export const NhomLaoDongCuaToiQuery = graphql(`
+  query NhomLaoDongCuaToi {
+    hoSoCuaToi { id nhomLaoDong }
   }
 `)
 
@@ -186,6 +193,30 @@ export const UngVienDoiCaQuery = graphql(`
       hoTen
       coCaLamNgayDo
       lich { id ngay caId maCa mauHienThi }
+    }
+  }
+`)
+
+/** Phân ca tự động – đợt 5F.2 (M5-AN-06). */
+export const XemTruocPhanCaTuDongQuery = graphql(`
+  query XemTruocPhanCaTuDong($boPhanId: Int!, $tuNgay: LocalDate!, $denNgay: LocalDate!, $dungKipLamNen: Boolean!, $ghiDeNhapTuDong: Boolean!) {
+    xemTruocPhanCaTuDong(boPhanId: $boPhanId, tuNgay: $tuNgay, denNgay: $denNgay, dungKipLamNen: $dungKipLamNen, ghiDeNhapTuDong: $ghiDeNhapTuDong) {
+      o { nhanVienId ngay caId laThayDoi }
+      tyLeLapDinhBien
+      oThieu { ngay caId can co }
+      canhBao { ...ViPhamFields }
+      congBang { nhanVienId soCaDem soNgayCuoiTuan tongGio }
+      soOGhi
+      soOBoQua
+    }
+  }
+`)
+
+export const PhanCaTuDongMutation = graphql(`
+  mutation PhanCaTuDong($input: PhanCaTuDongInput!) {
+    phanCaTuDong(input: $input) {
+      ketQua { soOGhi soOBoQua tyLeLapDinhBien oThieu { ngay caId can co } }
+      loi { ... on LoiNghiepVu { ma message chiTiet } }
     }
   }
 `)

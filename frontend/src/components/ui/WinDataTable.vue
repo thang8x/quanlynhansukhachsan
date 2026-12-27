@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="T">
+import { computed } from 'vue'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-vue-next'
 import type { SortState, TableColumn } from '@/types/ui'
 import { giaTriCot } from '@/composables/useDataTable'
@@ -56,6 +57,18 @@ function hienThi(cot: TableColumn<T>, dong: T): string {
   return giaTri == null || giaTri === '' ? '—' : String(giaTri)
 }
 
+/** Hàng tiêu đề nhóm: gộp các cột liền nhau cùng `group`; null khi không cột nào có nhóm. */
+const nhomCot = computed(() => {
+  if (!props.columns.some((c) => c.group)) return null
+  const ds: { khoa: string; nhan: string; soCot: number }[] = []
+  props.columns.forEach((c, i) => {
+    const cuoi = ds[ds.length - 1]
+    if (cuoi && c.group && cuoi.nhan === c.group) cuoi.soCot++
+    else ds.push({ khoa: `${i}`, nhan: c.group ?? '', soCot: 1 })
+  })
+  return ds
+})
+
 function bamDong(dong: T): void {
   if (props.clickable) emit('rowClick', dong)
 }
@@ -71,6 +84,15 @@ function bamDong(dong: T): void {
       <table class="w-full border-separate border-spacing-0 text-sm" :aria-busy="props.loading || undefined">
         <caption v-if="props.caption" class="sr-only">{{ props.caption }}</caption>
         <thead>
+          <tr v-if="nhomCot">
+            <th
+              v-for="n in nhomCot" :key="n.khoa" :colspan="n.soCot" :scope="n.nhan ? 'colgroup' : undefined"
+              class="whitespace-nowrap bg-subtle px-4 pt-2 text-center text-xs font-semibold text-fg"
+              :class="{ 'border-b border-stroke': n.nhan }"
+            >
+              {{ n.nhan }}
+            </th>
+          </tr>
           <tr>
             <th
               v-for="cot in props.columns"

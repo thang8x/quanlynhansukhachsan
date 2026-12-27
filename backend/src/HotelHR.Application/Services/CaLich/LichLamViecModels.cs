@@ -11,7 +11,8 @@ public sealed record OLichDto(
     string? MaCa = null, string? MauCa = null, string? GioCa = null);
 
 public sealed record HangLichDto(
-    int NhanVienId, string MaNhanVien, string HoTen, int? KipId, string? MaKip, bool LaDieuDong, IReadOnlyList<OLichDto> O);
+    int NhanVienId, string MaNhanVien, string HoTen, int? KipId, string? MaKip, bool LaDieuDong, IReadOnlyList<OLichDto> O,
+    NhomLaoDong NhomLaoDong = NhomLaoDong.XoayCa);
 
 public sealed record NgayLeTomTatDto(DateOnly Ngay, string Ten);
 

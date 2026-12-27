@@ -82,7 +82,7 @@ public sealed partial class MauXoayVongService(IAppDbContext db, PhamViCaLich ph
         return new KetQuaMauXoayVongDto(dto, dto.SoKipDung > 0 ? [MaLoiCaLich.CanhBaoMauDangDung] : []);
     }
 
-    /// <summary>BR-MX-01: đủ ngày 1..N, mỗi ngày một ca đang dùng; ca thuộc bộ phận của mẫu hoặc dùng chung.</summary>
+    /// <summary>BR-MX-01: đủ ngày 1..N, mỗi ngày một ca đang dùng; ca thuộc bộ phận của mẫu hoặc dùng chung; không có ca hành chính (D-M5-16).</summary>
     private async Task GanAsync(MauXoayVong x, ThongTinMauLenh lenh, CancellationToken ct)
     {
         if (lenh.SoNgayChuKy is < 1 or > ChuKyToiDa)
@@ -99,6 +99,8 @@ public sealed partial class MauXoayVongService(IAppDbContext db, PhamViCaLich ph
         if (hopLe.Count != caIds.Count)
             throw new LoiNghiepVuException(MaLoiCaLich.MauThieuNgay,
                 "Ca không tồn tại, đã ngừng hoặc thuộc bộ phận khác.", [.. caIds.Except(hopLe).Select(i => i.ToString())]);
+        if (await db.Ca.AsNoTracking().AnyAsync(c => caIds.Contains(c.Id) && c.LaCaHanhChinh, ct))
+            throw new LoiNghiepVuException(MaLoiCaLich.MauCoCaHanhChinh, "Ca hành chính là ca cố định, không dùng trong mẫu xoay vòng.");
 
         x.Ten = KiemTra.BatBuoc(lenh.Ten, "tên mẫu", DoDaiTen);
         x.MoTa = KiemTra.TuyChon(lenh.MoTa, "mô tả", DoDaiMoTa);

@@ -18,9 +18,10 @@ public sealed record ViPhamRangBuoc(
 /// <summary>Ô lịch dự kiến sau thay đổi: <c>CaId = null</c> ⇒ xóa dòng.</summary>
 public sealed record OLichDuKien(int NhanVienId, DateOnly Ngay, int? CaId);
 
-public sealed record NhanVienRangBuoc(int Id, int BoPhanId, DateOnly NgayVaoLam, DateOnly? NgayNghiViec);
+public sealed record NhanVienRangBuoc(int Id, int BoPhanId, DateOnly NgayVaoLam, DateOnly? NgayNghiViec,
+    NhomLaoDong NhomLaoDong = NhomLaoDong.XoayCa);
 
-public sealed record CaRangBuoc(int Id, int? BoPhanId, bool LaCaNghi, CaDuLieu DuLieu);
+public sealed record CaRangBuoc(int Id, int? BoPhanId, bool LaCaNghi, CaDuLieu DuLieu, bool LaCaHanhChinh = false);
 
 /// <summary>Dòng lịch đã có (mọi trạng thái) – kèm bộ phận làm việc khi điều động.</summary>
 public sealed record OLichCo(int CaId, int? BoPhanLamViecId);
@@ -39,7 +40,7 @@ public sealed record DuLieuRangBuoc(
     IReadOnlyList<(int NhanVienId, DateOnly Tu, DateOnly? Den)> HopDong,
     IReadOnlyDictionary<int, DateOnly> ChungChiHetHanSomNhat,
     IReadOnlyDictionary<(int NhanVienId, int Nam, int Thang), decimal> GioOTThang,
-    IReadOnlyDictionary<(int BoPhanId, int CaId, LoaiNgay Loai), int> DinhBien,
+    BangDinhBien DinhBien,
     IReadOnlySet<DateOnly> NgayLe,
     IReadOnlyList<(DateOnly Tu, DateOnly Den)> KyDaChot,
     ThamSoRangBuoc ThamSo);
@@ -58,4 +59,8 @@ public static class MaRangBuoc
     public const string DinhBien = "RB-09";
     public const string KyDaChot = "RB-10";
     public const string CaKhacBoPhan = "RB-11";
+    /// <summary>Ca không hợp nhóm lao động: BO ngoài HC / OFF, xoay ca nhận HC, BO ngày lễ HC (D-M5-16).</summary>
+    public const string SaiNhomLaoDong = "RB-12";
+    /// <summary>NV BO quá 5 ngày HC trong tuần ISO.</summary>
+    public const string BoVuotNgayHcTuan = "RB-13";
 }

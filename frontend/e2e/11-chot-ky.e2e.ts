@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import { dangNhap } from './tien-ich'
-import { chonCombo, dienNgay, duyetTatCaCua, guiDonNghi, homNay, moHop, ngayLamViecTu, themNgay, xacNhanHop } from './tien-ich-don-tu'
+import { chonCombo, dienNgay, duyetTatCaCua, guiDonNghi, homNay, ngayLamViecTu, themNgay } from './tien-ich-don-tu'
 
 /**
  * E2E-46 chốt kỳ đơn từ (tháng trước – mặc định của màn) và E2E-48 ngôn ngữ (en / fr) trên form gửi đơn + thông báo E7005
@@ -10,6 +10,20 @@ const hn = homNay()
 const NGAY_1 = ngayLamViecTu(new Date(hn.getFullYear(), hn.getMonth() - 1, 2))
 const NGAY_2 = ngayLamViecTu(themNgay(NGAY_1, 1))
 const LY_DO_HOI_TO = 'Bổ sung đơn nghỉ đã nghỉ'
+
+/** Chốt kỳ tháng trước (mặc định của màn) từ Bảng công: nhập lý do khi được yêu cầu, xác nhận lại khi có cảnh báo Q8002. */
+async function chotQuaBangCong(page: Page): Promise<void> {
+  await page.goto('/cham-cong/bang-cong')
+  await page.getByRole('main').getByRole('button', { name: 'Chốt bảng công', exact: true }).click()
+  const hop = page.getByRole('dialog', { name: /^Chốt bảng công kỳ/ })
+  await expect(hop).toBeVisible()
+  const lyDo = hop.getByRole('textbox', { name: /Lý do chốt/ })
+  await expect(async () => {
+    if (await lyDo.isVisible() && !(await lyDo.inputValue())) await lyDo.fill('E2E – chốt khi quá hạn xác nhận bộ phận')
+    if (await hop.isVisible()) await hop.getByRole('button', { name: 'Chốt bảng công', exact: true }).click({ timeout: 2_000 })
+    await expect(hop).toBeHidden({ timeout: 3_000 })
+  }).toPass({ timeout: 30_000 })
+}
 
 async function dienDonHoiTo(page: Page, nhan: { loai: string; tu: string; den: string }, ngay: Date): Promise<void> {
   await page.goto('/ca-nhan/don/nghi-phep/tao')
@@ -34,9 +48,10 @@ test('E2E-46: chốt kỳ bị chặn khi còn đơn chờ, duyệt hết rồi 
   await dangNhap(page, 'hr.demo')
   await page.goto('/don-tu/ky')
   await expect(page.getByText('Không còn việc dở – có thể chốt kỳ.')).toBeVisible()
-  const n = await moHop(page, () => chot.click())
-  await xacNhanHop(page, 'Chốt kỳ', n)
-  await expect(page.getByText('Đã chốt', { exact: true })).toBeVisible()
+  // Từ 5D chốt kỳ hợp nhất với bảng công: quá hạn xác nhận bộ phận ⇒ chốt ở màn Bảng công kèm lý do (phương án b, TIEN_DO 2026-12-27).
+  await chotQuaBangCong(page)
+  await page.goto('/don-tu/ky')
+  await expect(page.getByText('Đã chốt', { exact: true }).first()).toBeVisible()
   await expect(page.getByRole('table')).toContainText('Nguyễn Văn Nhà Hàng')
 
   await dangNhap(page, 'nvfb.demo')

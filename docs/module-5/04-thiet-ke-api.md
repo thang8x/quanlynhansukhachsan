@@ -187,6 +187,9 @@ Bổ sung vào API có sẵn:
 | `sinhLichTheoMau` | `SinhLichInput` | `LICH.QUAN_LY` B / T | E8010, E7005; trả `KetQuaSinhLich` |
 | `sinhLichHanhChinh` | tuNgay, denNgay, boPhanId? | `LICH.QUAN_LY` T | E8010, E7005; trả số dòng |
 | `phanCaNhanVien` | o: [{nhanVienId, ngay, caId (null = xóa), rowVersion?}] (≤ 500), lyDo? | `LICH.QUAN_LY` B / T | Trả `[KetQuaOLich!]!` (nhanVienId, ngay, thanhCong, loi, viPham) – lỗi theo ô: E8011, E8030–E8034, E8039, E7005, E7026 |
+
+> Bổ sung 2026-12-26 (D-M5-16): `Ca.laCaHanhChinh: Boolean!`, `TaoCaInput` / `CapNhatCaInput.laCaHanhChinh: Boolean` (chỉ HR), `HangLich.nhomLaoDong: NhomLaoDong!`; lỗi theo ô thêm E8044 / W8043; `deNghiDoiCa` / `dongYDoiCa` thêm E8045; `ungVienDoiCa` loại NV BO. API đợt 5F: [định biên](analyze/dinh-bien-theo-mua-tu-dong-api-analysis.md) §7, [phân ca tự động](analyze/phan-ca-tu-dong-api-analysis.md) §7.
+
 | `congBoLich` | boPhanId, tuNgay, denNgay, xacNhanCanhBao: Boolean = false | `LICH.QUAN_LY` B / T | E8012 (`chiTiet` = số ô chặn); `xacNhanCanhBao = false` và có W ⇒ trả `loi` Q8001 + `canhBao`; thành công ⇒ số dòng |
 | `deNghiDoiCa` | lichLamViecId, nhanVienNhanId, lichLamViecDoiId?, lyDo | `DON.TAO` C | E8013, E8014, E8015, E8016, E7005 |
 | `dongYDoiCa` | id, rowVersion | Người nhận | E7006, E8016 |
@@ -295,10 +298,15 @@ Backend trả `ma` dạng chuỗi ổn định; FE ánh xạ sang mã TB trong `
 | `RB_NGOAI_THOI_GIAN_LAM_VIEC` | E8033 | RB-04 |
 | `RB_KHONG_CO_HOP_DONG` | E8034 | RB-05 |
 | `RB_CA_KHAC_BO_PHAN` | E8039 | RB-11 |
+| `MAU_CO_CA_HANH_CHINH` | E8043 | Mẫu xoay vòng chứa ca hành chính (D-M5-16) |
+| `RB_CA_SAI_NHOM_LAO_DONG` | E8044 | RB-12: BO + ca không phải HC / OFF; xoay ca + ca HC; BO + ngày lễ + ca HC |
+| `DOI_CA_NHAN_VIEN_BO` | E8045 | Người gửi / nhận đổi ca thuộc nhóm BO |
+| `RB_BO_VUOT_NGAY_HC_TUAN` | W8043 | RB-13: BO > 5 ngày HC trong tuần ISO |
 | `CON_DON_CA_CHAM_CONG_CHO` | E8050 | Chốt khi còn đổi ca / giải trình chờ |
 | `BO_PHAN_CHUA_XAC_NHAN` | E8051 | Chốt trước hạn khi còn bộ phận chưa xác nhận |
 | `BANG_CONG_DA_XAC_NHAN` | E8053 | Xác nhận lặp |
 | `DOI_SOAT_BANG_CONG_LECH` | E8054 | Chốt khi đối soát ĐS-01..03 lệch (`chiTiet` = mã ĐS, số dòng) |
+| `BANG_CONG_CON_CANH_BAO` | Q8002 | `chotBangCong` còn cảnh báo khi `xacNhanCanhBao = false` (`chiTiet` = mã W8052 / W8055 / W7004) – bổ sung 5D, TIEN_DO §5d #1 |
 
 | Mã TB | Loại | Nội dung (vi) |
 |---|---|---|

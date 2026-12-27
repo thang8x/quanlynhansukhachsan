@@ -115,6 +115,7 @@ for kip in kips(boPhanId, kipIds):
 - Trạng thái `DaCongBo`, `Nguon = HanhChinh`.
 - Không ghi đè dòng đã có (TBP đã sửa); dòng `Nguon = HanhChinh` chưa có log được cập nhật lại khi ngày lễ thay đổi.
 - Job ngày `LICH_HC_NGAY_SINH` (20) sinh cho tháng sau; HR có nút sinh cho khoảng bất kỳ (kỳ mở).
+- **Bổ sung 2026-12-26 (Q-M5-36…38):** ca HC có cờ `LaCaHanhChinh`. Ô của NV BO chỉ nhận HC hoặc OFF; NV xoay ca không nhận ca HC; BO ngày lễ chỉ OFF (RB-12, E8044). BO bật HC vào T7 / CN để đổi ngày nghỉ được phép; tuần ISO > 5 ngày HC ⇒ RB-13 W8043 (làm thêm thật sự lập phiếu OT M4). Ca HC không dùng trong mẫu xoay vòng (E8043).
 
 ### 3.4 Phân tay & sửa sau công bố
 
@@ -146,6 +147,8 @@ Nạp một lần cho tập NV × [tuNgay − 1, denNgay + 7]: lịch hiện có
 | RB-09 | ⚠️ | Số người làm ca c ngày d (bộ phận làm việc) < định biên | W8038 |
 | RB-10 | ⛔ | Kỳ chứa d không ở trạng thái `Mo` | E7005 (dùng lại M4) |
 | RB-11 | ⛔ | Ca có bộ phận khác bộ phận làm việc của NV | E8039 |
+| RB-12 | ⛔ | NV BO + ca không phải HC / OFF; NV xoay ca + ca HC; NV BO + ngày lễ + ca HC (bổ sung 2026-12-26) | E8044 |
+| RB-13 | ⚠️ | NV BO có > 5 ngày ca HC trong tuần ISO chứa d (một lần / NV / tuần) | W8043 |
 
 Lưới lịch gọi `kiemTraRangBuocLich(boPhanId, tuNgay, denNgay)` để tô toàn bộ ⛔ / ⚠️ hiện tại (kể cả bản nháp do sinh).
 

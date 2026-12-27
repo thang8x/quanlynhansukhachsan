@@ -3,7 +3,7 @@ using HotelHR.Domain.Enums;
 
 namespace HotelHR.Domain.Entities;
 
-/// <summary>Định biên: số người tối thiểu theo bộ phận × ca × loại ngày (PRD §5.3).</summary>
+/// <summary>Định biên: số người tối thiểu theo bộ phận × ca × loại ngày × mùa (PRD §5.3, BR-MUA-02; mùa null = mặc định).</summary>
 public class DinhBien : BaseEntity
 {
     public int BoPhanId { get; set; }
@@ -14,4 +14,7 @@ public class DinhBien : BaseEntity
 
     public LoaiNgay LoaiNgay { get; set; }
     public int SoNguoiToiThieu { get; set; }
+
+    public int? MuaKinhDoanhId { get; set; }
+    public MuaKinhDoanh? MuaKinhDoanh { get; set; }
 }

@@ -1,7 +1,6 @@
 using System.Globalization;
-using System.Text.Encodings.Web;
-using System.Text.Json;
 using HotelHR.Application.Common;
+using HotelHR.Application.Services.BangCongThang;
 using HotelHR.Domain.Common;
 using HotelHR.Domain.Entities;
 using HotelHR.Domain.Enums;
@@ -19,10 +18,8 @@ public interface IKyDonTuService
     Task<TrangThaiKyDonTuDto> MoKhoaAsync(int nam, int thang, string? lyDo, CancellationToken ct = default);
 }
 
-public sealed class KyDonTuService(IAppDbContext db, ICurrentUser user, TimeProvider time) : IKyDonTuService
+public sealed class KyDonTuService(IAppDbContext db, ICurrentUser user, IChotKyService chot) : IKyDonTuService
 {
-    private const int DoDaiLyDo = 500;
-    private static readonly JsonSerializerOptions JsonOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     private static readonly TrangThaiDon[] ChoDuyet = [TrangThaiDon.ChoDuyet, TrangThaiDon.ChoGMDuyet];
 
     public async Task<TrangThaiKyDonTuDto> TrangThaiAsync(int nam, int thang, CancellationToken ct = default)
@@ -34,50 +31,22 @@ public sealed class KyDonTuService(IAppDbContext db, ICurrentUser user, TimeProv
             ky?.ThoiDiemChotCong, ct);
     }
 
-    public Task<KetQuaChotKyDonTuDto> ChotAsync(int nam, int thang, CancellationToken ct = default) =>
-        db.TrongTransactionAsync(async c =>
-        {
-            var (tu, den) = Khoang(nam, thang);
-            await db.KhoaUngDungAsync($"KyDonTu:{nam}-{thang}", c);
-            var ky = await db.KyLuong.FirstOrDefaultAsync(k => k.Nam == nam && k.Thang == thang, c);
-            if (ky is null)
-            {
-                ky = new KyLuong { Nam = nam, Thang = thang, TuNgay = tu, DenNgay = den, TrangThai = TrangThaiKyLuong.Mo };
-                db.KyLuong.Add(ky);
-                await db.SaveChangesAsync(c); // cần Id cho nhật ký kiểm toán
-            }
-            if (ky.TrangThai != TrangThaiKyLuong.Mo)
-                throw new LoiNghiepVuException(MaLoiNghiPhep.DonSaiTrangThai, "Kỳ đã chốt hoặc đã khóa.");
-            var dem = await DemAsync(ky.TuNgay, ky.DenNgay, c);
-            if (dem.ChoDuyet > 0 || dem.ChuaXacNhan > 0)
-                throw new LoiNghiepVuException(MaLoiNghiPhep.KyDonTuConViecDo, "Kỳ còn đơn / phiếu chưa xử lý xong.",
-                    [dem.ChoDuyet.ToString(CultureInfo.InvariantCulture), dem.ChuaXacNhan.ToString(CultureInfo.InvariantCulture)]);
-            var bayGio = time.GetUtcNow().UtcDateTime;
-            ky.TrangThai = TrangThaiKyLuong.DaChotCong;
-            ky.ThoiDiemChotCong = bayGio;
-            GhiAudit(ky, "ChotKyDonTu", null);
-            await db.LuuCoKiemTraAsync(c);
-            var dto = new TrangThaiKyDonTuDto(nam, thang, ky.TuNgay, ky.DenNgay, ky.TrangThai, bayGio, 0, 0, dem.ThieuGiayTo);
-            return new KetQuaChotKyDonTuDto(dto, dem.ThieuGiayTo > 0 ? [MaLoiNghiPhep.CanhBaoThieuGiayTo] : []);
-        }, ct);
+    /// <summary>Từ 5D gọi chốt hợp nhất (module-5/02 §7.3) với <c>xacNhanCanhBao = true</c>; giữ hợp đồng M4 (cảnh báo W7004).</summary>
+    public async Task<KetQuaChotKyDonTuDto> ChotAsync(int nam, int thang, CancellationToken ct = default)
+    {
+        var canhBao = await chot.ChotAsync(nam, thang, null, true, ct);
+        var ky = await db.KyLuong.AsNoTracking().FirstAsync(k => k.Nam == nam && k.Thang == thang, ct);
+        var dto = await TaoDtoAsync(nam, thang, ky.TuNgay, ky.DenNgay, ky.TrangThai, ky.ThoiDiemChotCong, ct);
+        return new KetQuaChotKyDonTuDto(dto, canhBao.Contains(MaLoiNghiPhep.CanhBaoThieuGiayTo) ? [MaLoiNghiPhep.CanhBaoThieuGiayTo] : []);
+    }
 
-    public Task<TrangThaiKyDonTuDto> MoKhoaAsync(int nam, int thang, string? lyDo, CancellationToken ct = default) =>
-        db.TrongTransactionAsync(async c =>
-        {
-            Khoang(nam, thang);
-            if (string.IsNullOrWhiteSpace(lyDo))
-                throw new LoiNghiepVuException(MaLoiNghiPhep.LyDoBatBuoc, "Phải nhập lý do mở khóa.");
-            var ly = KiemTra.BatBuoc(lyDo, "lý do", DoDaiLyDo);
-            await db.KhoaUngDungAsync($"KyDonTu:{nam}-{thang}", c);
-            var ky = await db.KyLuong.FirstOrDefaultAsync(k => k.Nam == nam && k.Thang == thang, c);
-            if (ky is not { TrangThai: TrangThaiKyLuong.DaChotCong })
-                throw new LoiNghiepVuException(MaLoiNghiPhep.DonSaiTrangThai, "Chỉ mở khóa được kỳ đã chốt, chưa khóa lương.");
-            ky.TrangThai = TrangThaiKyLuong.Mo;
-            ky.ThoiDiemChotCong = null;
-            GhiAudit(ky, "MoKhoaKyDonTu", ly);
-            await db.LuuCoKiemTraAsync(c);
-            return await TaoDtoAsync(nam, thang, ky.TuNgay, ky.DenNgay, ky.TrangThai, null, c);
-        }, ct);
+    /// <summary>Từ 5D gọi mở khóa hợp nhất (module-5/02 §7.4).</summary>
+    public async Task<TrangThaiKyDonTuDto> MoKhoaAsync(int nam, int thang, string? lyDo, CancellationToken ct = default)
+    {
+        await chot.MoKhoaAsync(nam, thang, lyDo, ct);
+        var ky = await db.KyLuong.AsNoTracking().FirstAsync(k => k.Nam == nam && k.Thang == thang, ct);
+        return await TaoDtoAsync(nam, thang, ky.TuNgay, ky.DenNgay, ky.TrangThai, null, ct);
+    }
 
     /// <summary>Query kỳ / tổng hợp: <c>DON.XEM</c> phạm vi toàn KS (04 §2).</summary>
     public static void DamBaoXemToanKs(ICurrentUser user)
@@ -103,8 +72,12 @@ public sealed class KyDonTuService(IAppDbContext db, ICurrentUser user, TimeProv
     }
 
     /// <summary>Việc dở trong kỳ: đơn / phiếu chờ duyệt, phiếu đã duyệt chưa xác nhận giờ, đơn thiếu giấy tờ.</summary>
-    private async Task<(int ChoDuyet, int ChuaXacNhan, int ThieuGiayTo)> DemAsync(DateOnly tu, DateOnly den,
-        CancellationToken ct)
+    private Task<(int ChoDuyet, int ChuaXacNhan, int ThieuGiayTo)> DemAsync(DateOnly tu, DateOnly den, CancellationToken ct) =>
+        DemViecDoAsync(db, tu, den, ct);
+
+    /// <summary>Dùng chung cho chốt hợp nhất (module-5/02 §7.3 điều kiện 2 và W7004).</summary>
+    public static async Task<(int ChoDuyet, int ChuaXacNhan, int ThieuGiayTo)> DemViecDoAsync(IAppDbContext db, DateOnly tu,
+        DateOnly den, CancellationToken ct)
     {
         var donCho = await db.DonNghiPhep.AsNoTracking()
             .CountAsync(d => ChoDuyet.Contains(d.TrangThai) && d.TuNgay <= den && d.DenNgay >= tu, ct);
@@ -118,11 +91,4 @@ public sealed class KyDonTuService(IAppDbContext db, ICurrentUser user, TimeProv
                 && db.LoaiNghiPhep.Any(l => l.Id == d.LoaiNghiPhepId && l.CanGiayTo), ct);
         return (donCho + phieuCho, chuaXn, thieu);
     }
-
-    private void GhiAudit(KyLuong ky, string hanhDong, string? lyDo) => db.AuditLog.Add(new AuditLog
-    {
-        ThoiDiem = time.GetUtcNow().UtcDateTime, NguoiThucHien = user.TenDangNhap, TenBang = nameof(KyLuong),
-        KhoaChinh = ky.Id.ToString(CultureInfo.InvariantCulture), HanhDong = HanhDongAudit.Sua,
-        GiaTriMoi = JsonSerializer.Serialize(new { HanhDong = hanhDong, ky.Nam, ky.Thang, LyDo = lyDo }, JsonOptions),
-    });
 }

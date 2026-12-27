@@ -38,7 +38,7 @@ const ghi = useGhiCaLich()
 
 const boPhanId = computed(() => form.value?.boPhanId ?? null)
 const { danhSach: dsCa } = useDanhSachCa(boPhanId, false)
-const bangCa = computed(() => dsCa.value.filter((c) => c.boPhanId == null || c.boPhanId === boPhanId.value))
+const bangCa = computed(() => dsCa.value.filter((c) => (c.boPhanId == null || c.boPhanId === boPhanId.value) && !c.laCaHanhChinh))
 const caTheoId = computed(() => new Map(dsCa.value.map((c) => [c.id, c])))
 const caChon = ref<number | null>(null)
 

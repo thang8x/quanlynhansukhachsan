@@ -77,6 +77,7 @@ public static class DependencyInjection
         services.AddScoped<Data.Seed.DuLieuMau.DuLieuMauSeeder>();
         services.AddScoped<Data.Seed.DuLieuMau.MauVanBanMauSeeder>();
         services.AddScoped<Data.Seed.DuLieuMau.NghiPhepMauSeeder>();
+        services.AddScoped<Data.Seed.DuLieuMau.CaLichMauSeeder>();
 
         // Hạ tầng chung M2 (B2A.4): service nghiệp vụ tầng Application truy cập DB qua IAppDbContext.
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());

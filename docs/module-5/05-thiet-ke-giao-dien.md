@@ -78,6 +78,8 @@
 
 ### 3.3 Trình soạn mẫu xoay vòng
 
+> Bổ sung 2026-12-26 (D-M5-16): bảng chọn ca của trình soạn **không có ca hành chính**; form ca có ô "Ca hành chính (cố định)" chỉ HR thấy. Lưới lịch (§3.5): hàng NV BO có nhãn "BO", bảng gán chỉ hiện HC + OFF; hàng xoay ca không thấy ca HC; chọn lẫn hai nhóm thì chỉ hiện OFF. Lịch của tôi ẩn đổi ca với NV BO.
+
 ```text
 Mẫu  LT-4K  "Lễ tân 4 kíp 8 ngày"   Chu kỳ [ 8 ] ngày
 Ngày   1    2    3    4    5    6    7    8

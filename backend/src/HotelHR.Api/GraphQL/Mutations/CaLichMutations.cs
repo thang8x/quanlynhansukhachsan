@@ -16,9 +16,9 @@ public static class CaLichMutations
     public static Task<KetQuaCaDto> TaoCaAsync(
         string ma, string ten, int? boPhanId, bool laCaNghi, decimal soCongQuyDoi, IReadOnlyList<DoanGioLenh> doanGio,
         int phutNghiGiuaCa, bool nghiGiuaCaTinhCong, int dungSaiDiMuonPhut, int dungSaiVeSomPhut, string? mauHienThi,
-        ICaService s, CancellationToken ct)
+        ICaService s, CancellationToken ct, bool laCaHanhChinh = false)
         => s.TaoAsync(ma, new ThongTinCaLenh(ten, boPhanId, laCaNghi, soCongQuyDoi, doanGio, phutNghiGiuaCa,
-            nghiGiuaCaTinhCong, dungSaiDiMuonPhut, dungSaiVeSomPhut, mauHienThi), ct);
+            nghiGiuaCaTinhCong, dungSaiDiMuonPhut, dungSaiVeSomPhut, mauHienThi, laCaHanhChinh), ct);
 
     /// <summary>Không đổi mã. Ca đang dùng ⇒ <c>canhBao</c> W8009.</summary>
     [Authorize(Policy = DanhSachQuyen.CaQuanLy)]
@@ -27,9 +27,9 @@ public static class CaLichMutations
     public static Task<KetQuaCaDto> CapNhatCaAsync(
         int id, string rowVersion, string ten, int? boPhanId, bool laCaNghi, decimal soCongQuyDoi,
         IReadOnlyList<DoanGioLenh> doanGio, int phutNghiGiuaCa, bool nghiGiuaCaTinhCong, int dungSaiDiMuonPhut,
-        int dungSaiVeSomPhut, string? mauHienThi, ICaService s, CancellationToken ct)
+        int dungSaiVeSomPhut, string? mauHienThi, ICaService s, CancellationToken ct, bool laCaHanhChinh = false)
         => s.CapNhatAsync(id, rowVersion, new ThongTinCaLenh(ten, boPhanId, laCaNghi, soCongQuyDoi, doanGio,
-            phutNghiGiuaCa, nghiGiuaCaTinhCong, dungSaiDiMuonPhut, dungSaiVeSomPhut, mauHienThi), ct);
+            phutNghiGiuaCa, nghiGiuaCaTinhCong, dungSaiDiMuonPhut, dungSaiVeSomPhut, mauHienThi, laCaHanhChinh), ct);
 
     /// <summary>dangHoatDong = false ⇒ ngừng (E8009 nếu đang dùng); true ⇒ dùng lại.</summary>
     [Authorize(Policy = DanhSachQuyen.CaQuanLy)]
@@ -87,6 +87,6 @@ public static class CaLichMutations
     [Error<LoiNghiepVu>]
     [UseMutationConvention(PayloadFieldName = "ketQua")]
     public static Task<IReadOnlyList<DinhBienDto>> LuuDinhBienAsync(
-        int boPhanId, IReadOnlyList<DongDinhBienLenh> dong, IDinhBienService s, CancellationToken ct)
-        => s.LuuAsync(boPhanId, dong, ct);
+        int boPhanId, IReadOnlyList<DongDinhBienLenh> dong, int? muaKinhDoanhId, IDinhBienService s, CancellationToken ct)
+        => s.LuuAsync(boPhanId, dong, muaKinhDoanhId, ct);
 }
