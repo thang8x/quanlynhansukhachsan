@@ -2,7 +2,7 @@
 
 > **Ngày:** 2026-12-27 · **Nhánh:** `develop` (chưa commit – người dùng tự commit)  
 > **Kế hoạch:** [PHASE-03-DEPLOYMENT-READINESS.md](./PHASE-03-DEPLOYMENT-READINESS.md) – người dùng duyệt "theo khuyến nghị" ngày 2026-12-27  
-> **Trạng thái:** Chờ người dùng duyệt G5/G6 Phase 3.
+> **Trạng thái:** ✅ **G5/G6 Phase 3 đã duyệt (2026-12-27).** Bước tiếp theo: [PHASE-04-AZURE-PROVISIONING.md](./PHASE-04-AZURE-PROVISIONING.md).
 
 Quyết định áp dụng theo khuyến nghị (§10 kế hoạch): `UsePathBase` + `VITE_API_PREFIX`; bỏ theo dõi Git 2 tệp `.docx` (không viết lại lịch sử); `global.json` `rollForward: latestMajor`; gỡ `loc-graph.yml`; E2E chạy cục bộ, chưa đưa vào CI.
 

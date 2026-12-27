@@ -1,0 +1,15 @@
+{
+  "Name": "HotelHR SQL Firewall Operator",
+  "IsCustom": true,
+  "Description": "Chỉ đọc SQL logical server và tạo/xóa firewall rule tạm cho GitHub Actions chạy database/schema.sql.",
+  "Actions": [
+    "Microsoft.Sql/servers/read",
+    "Microsoft.Sql/servers/firewallRules/read",
+    "Microsoft.Sql/servers/firewallRules/write",
+    "Microsoft.Sql/servers/firewallRules/delete"
+  ],
+  "NotActions": [],
+  "DataActions": [],
+  "NotDataActions": [],
+  "AssignableScopes": ["/subscriptions/<subscription-id>/resourceGroups/rg-hotelhr-prod-sea"]
+}

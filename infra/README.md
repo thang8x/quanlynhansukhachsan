@@ -7,6 +7,7 @@ Triển khai thật thuộc **Phase 4** – chỉ chạy khi người dùng phê
 |---|---|
 | `main.bicep` | Log Analytics, App Insights, App Service Plan Linux + Web App .NET 10 (MI, Always On, HTTPS only, Health Check `/health/live`), Azure SQL Entra-only, Key Vault (RBAC), SWA Standard + Linked Backend |
 | `main.prod.bicepparam` | Tham số Production (không secret) – điền `<...>` trước khi chạy |
+| `role-sql-firewall-operator.json` | Custom role tối thiểu cho GitHub Actions mở/đóng firewall SQL tạm |
 | `sql/cap-quyen.sql` | Tạo user Entra cho MI App Service (đọc/ghi) và identity GitHub Actions (DDL) |
 
 ## Thứ tự Phase 4 (tham khảo)
@@ -48,8 +49,8 @@ read -rs PW  && az keyvault secret set --vault-name <kv> -n Seed-AdminMatKhau --
 | `VITE_TEN_KHACH_SAN` | var | Tên khách sạn chính thức |
 | `AZURE_STATIC_WEB_APPS_API_TOKEN` | **secret** | Deployment token của SWA |
 
-Identity GitHub Actions cần thêm role **SQL Server Contributor** (hoặc custom role chỉ firewall rule) trên SQL server
-để mở/đóng firewall tạm, và **Website Contributor** trên Web App để deploy.
+Identity GitHub Actions cần custom role **HotelHR SQL Firewall Operator** (`role-sql-firewall-operator.json`) trên SQL server
+để mở/đóng firewall tạm, và **Website Contributor** trên Web App để deploy (lệnh ở Phase 4 – S5).
 
 ## Lưu ý
 - Không bật `Seed:TuDongMigrate`, không chạy `database/seed/*.sql` trên Production.
