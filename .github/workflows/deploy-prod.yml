@@ -1,0 +1,140 @@
+# Triển khai Production lên Azure (Phase 2 – kiến trúc; Phase 3 – workflow).
+# Chưa chạy được cho tới khi hoàn tất Phase 4: tạo Azure resources, Federated Credential OIDC và
+# GitHub Environment "production" (Required reviewers + các biến vars.* / secret token SWA bên dưới).
+name: Deploy Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Backend – build, test, kiểm migration, publish
+        working-directory: backend
+        run: |
+          dotnet restore
+          dotnet build --no-restore -c Release
+          dotnet test --no-build -c Release
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes -p src/HotelHR.Infrastructure -s src/HotelHR.Api
+          dotnet publish src/HotelHR.Api -c Release --no-build -o ../out/api
+      - name: Artifact không chứa cấu hình dev/E2E
+        run: |
+          test ! -e out/api/appsettings.Development.json
+          test ! -e out/api/appsettings.E2E.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Frontend – codegen diff, build (biến Production), test
+        working-directory: frontend
+        env:
+          VITE_GRAPHQL_URL: /api/graphql
+          VITE_API_PREFIX: /api
+          VITE_TEN_KHACH_SAN: ${{ vars.VITE_TEN_KHACH_SAN }}
+          VITE_AN_MUC_SAP_CO: 'true'
+        run: |
+          npm ci
+          npm run codegen
+          git diff --exit-code -- src/graphql/generated
+          npm run build
+          npm test
+          test -f dist/staticwebapp.config.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: api
+          path: out/api
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spa
+          path: frontend/dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db
+          path: database/schema.sql
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production # Required reviewers = cổng phê duyệt phát hành (G8)
+    env:
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      SQL_SERVER: ${{ vars.AZURE_SQL_SERVER }}
+      SQL_DB: ${{ vars.AZURE_SQL_DATABASE }}
+      FW_RULE: gh-${{ github.run_id }}
+    steps:
+      - uses: actions/download-artifact@v4
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Cài go-sqlcmd (hỗ trợ xác thực Microsoft Entra)
+        run: |
+          curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo tee /etc/apt/trusted.gpg.d/microsoft.asc >/dev/null
+          sudo add-apt-repository -y "$(curl -fsSL https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/prod.list)"
+          sudo apt-get update -q
+          sudo apt-get install -y -q sqlcmd
+          /usr/bin/sqlcmd --version
+
+      - name: Mở firewall SQL tạm cho IP runner
+        run: |
+          IP=$(curl -fsS https://api.ipify.org)
+          az sql server firewall-rule create -g "$RG" -s "$SQL_SERVER" -n "$FW_RULE" \
+            --start-ip-address "$IP" --end-ip-address "$IP" --output none
+
+      - name: Áp dụng database/schema.sql (idempotent, QUOTED_IDENTIFIER ON)
+        run: |
+          /usr/bin/sqlcmd -S "tcp:${SQL_SERVER}.database.windows.net,1433" -d "$SQL_DB" \
+            --authentication-method ActiveDirectoryDefault -I -b -i db/schema.sql
+
+      - name: Đóng firewall SQL tạm
+        if: always()
+        run: az sql server firewall-rule delete -g "$RG" -s "$SQL_SERVER" -n "$FW_RULE" --output none || true
+
+      - name: Deploy API lên App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          package: api
+
+      - name: Smoke API – /health trả Healthy (thử lại tối đa 10 lần)
+        run: |
+          for i in $(seq 1 10); do
+            if curl -fsS "${{ vars.API_HEALTH_URL }}" | grep -q Healthy; then exit 0; fi
+            sleep 15
+          done
+          exit 1
+
+      - name: Deploy SPA lên Static Web Apps
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: upload
+          app_location: spa
+          skip_app_build: true
+          api_location: ''
+
+      - name: Smoke SPA – trang gốc, deep link, /api/health
+        run: |
+          curl -fsS "${{ vars.SWA_URL }}/" >/dev/null
+          curl -fsS "${{ vars.SWA_URL }}/nhan-su" >/dev/null
+          curl -fsS "${{ vars.SWA_URL }}/api/health" | grep -q Healthy
