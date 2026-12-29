@@ -3,6 +3,7 @@ import { taoRouteSapCo, timMucTheoRoute } from '@/config/menu'
 import { routeCaLich } from './routeCaLich'
 import { routeDonTu } from './routeDonTu'
 import { routeFormCauHinhHopDong, routeHopDong } from './routeHopDong'
+import { routeLuong } from './routeLuong'
 import { useXacThucStore } from '@/stores/useXacThucStore'
 import { duongDanQuayLai, thoaMan } from '@/utils/quyen'
 
@@ -64,6 +65,7 @@ const routes: RouteRecordRaw[] = [
       ...routeHopDong(),
       ...routeDonTu(metaTuMenu),
       ...routeCaLich(metaTuMenu),
+      ...routeLuong(metaTuMenu),
       {
         path: 'nhan-su/nhan-vien',
         name: 'nhan-su.nhan-vien',

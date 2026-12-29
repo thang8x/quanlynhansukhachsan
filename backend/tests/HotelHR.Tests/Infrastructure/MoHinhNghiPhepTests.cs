@@ -21,7 +21,8 @@ public class MoHinhNghiPhepTests
         Assert.Equal((DanhSachQuyen.PhepQuanLy, false), (quyen.Ma, quyen.CoPhamVi));
 
         // Nối cuối ma trận: 138–139 PHEP.QUAN_LY cho Admin, HR; 140 DON.TAO toàn KS cho HR (đơn hộ).
-        var moi = await db.VaiTroQuyen.Where(v => v.Id >= 138).OrderBy(v => v.Id)
+        // (141 trở đi thuộc M6 – PHIEU_LUONG.XEM cho 3C, kiểm ở CauHinhLuongServiceTests.)
+        var moi = await db.VaiTroQuyen.Where(v => v.Id >= 138 && v.Id <= 140).OrderBy(v => v.Id)
             .Select(v => new { v.Id, v.VaiTroId, v.QuyenId, v.PhamVi }).ToListAsync();
         Assert.Equal(
             [(138, 1, 52), (139, 2, 52), (140, 2, 18)],

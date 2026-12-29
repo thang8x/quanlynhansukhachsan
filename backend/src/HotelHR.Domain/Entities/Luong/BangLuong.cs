@@ -18,5 +18,11 @@ public class BangLuong : BaseEntity
     public DateTime? ThoiDiemKhoa { get; set; }
     public decimal TongThucLinh { get; set; }
 
+    /// <summary>
+    /// Đầu vào / cấu hình đổi sau lần tính gần nhất (module-6/02 §2.2) – chặn trình duyệt đến khi tính lại.
+    /// Thêm sớm ở đợt 6A vì biến động / cấu hình là nơi bật cờ.
+    /// </summary>
+    public bool CanTinhLai { get; set; }
+
     public ICollection<BangLuongChiTiet> ChiTiet { get; set; } = [];
 }

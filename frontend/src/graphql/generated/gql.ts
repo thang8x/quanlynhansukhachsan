@@ -211,6 +211,29 @@ type Documents = {
     "\n  query UngVienDoiCa($lichLamViecId: Int!) {\n    ungVienDoiCa(lichLamViecId: $lichLamViecId) {\n      nhanVienId\n      maNhanVien\n      hoTen\n      coCaLamNgayDo\n      lich { id ngay caId maCa mauHienThi }\n    }\n  }\n": typeof types.UngVienDoiCaDocument,
     "\n  query XemTruocPhanCaTuDong($boPhanId: Int!, $tuNgay: LocalDate!, $denNgay: LocalDate!, $dungKipLamNen: Boolean!, $ghiDeNhapTuDong: Boolean!) {\n    xemTruocPhanCaTuDong(boPhanId: $boPhanId, tuNgay: $tuNgay, denNgay: $denNgay, dungKipLamNen: $dungKipLamNen, ghiDeNhapTuDong: $ghiDeNhapTuDong) {\n      o { nhanVienId ngay caId laThayDoi }\n      tyLeLapDinhBien\n      oThieu { ngay caId can co }\n      canhBao { ...ViPhamFields }\n      congBang { nhanVienId soCaDem soNgayCuoiTuan tongGio }\n      soOGhi\n      soOBoQua\n    }\n  }\n": typeof types.XemTruocPhanCaTuDongDocument,
     "\n  mutation PhanCaTuDong($input: PhanCaTuDongInput!) {\n    phanCaTuDong(input: $input) {\n      ketQua { soOGhi soOBoQua tyLeLapDinhBien oThieu { ngay caId can co } }\n      loi { ... on LoiNghiepVu { ma message chiTiet } }\n    }\n  }\n": typeof types.PhanCaTuDongDocument,
+    "\n  fragment KhoanLuongFields on KhoanLuong {\n    id ma ten loai chiuThue tinhBaoHiem thuTuHienThi laHeThong nhapTay dangHoatDong daSuDung rowVersion\n  }\n": typeof types.KhoanLuongFieldsFragmentDoc,
+    "\n  fragment PhienBanBieuThueFields on PhienBanBieuThue {\n    ngayHieuLuc daSuDung bac { bac thuNhapTu thuNhapDen thueSuat }\n  }\n": typeof types.PhienBanBieuThueFieldsFragmentDoc,
+    "\n  fragment ThamSoLuongFields on ThamSoLuong {\n    ma ten kieu giaTriToiThieu giaTriToiDa luaChon giaTriHienHanh ngayHieuLuc\n    lichSu { id giaTri ngayHieuLuc daSuDung }\n  }\n": typeof types.ThamSoLuongFieldsFragmentDoc,
+    "\n  fragment KyLuongLuongFields on KyLuongLuongTomTat {\n    id nam thang tuNgay denNgay trangThai quyServiceCharge hinhThucChiSVC choPhepNhapLieu rowVersion\n    bangLuong { id trangThai canTinhLai tongThucLinh soNhanVien }\n  }\n": typeof types.KyLuongLuongFieldsFragmentDoc,
+    "\n  fragment BienDongLuongFields on BienDongLuong {\n    id nhanVienId maNhanVien hoTen tenBoPhan khoanLuongId maKhoan tenKhoan loaiKhoan soTien kyGocId kyGoc\n    nguon ghiChu nguoiTao thoiDiemTao rowVersion\n  }\n": typeof types.BienDongLuongFieldsFragmentDoc,
+    "\n  query DanhSachKhoanLuong($baoGomNgung: Boolean) {\n    danhSachKhoanLuong(baoGomNgung: $baoGomNgung) { ...KhoanLuongFields }\n  }\n": typeof types.DanhSachKhoanLuongDocument,
+    "\n  query BieuThueTNCN { bieuThueTNCN { ...PhienBanBieuThueFields } }\n": typeof types.BieuThueTncnDocument,
+    "\n  query ThamSoLuong { thamSoLuong { ...ThamSoLuongFields } }\n": typeof types.ThamSoLuongDocument,
+    "\n  query DanhSachKyLuong($nam: Int, $trangThai: TrangThaiKyLuong) {\n    danhSachKyLuong(nam: $nam, trangThai: $trangThai) { ...KyLuongLuongFields }\n  }\n": typeof types.DanhSachKyLuongDocument,
+    "\n  query ChiTietKyLuong($id: Int!) { chiTietKyLuong(id: $id) { ...KyLuongLuongFields } }\n": typeof types.ChiTietKyLuongDocument,
+    "\n  query BienDongLuong($kyLuongId: Int!, $boPhanId: Int, $khoanLuongId: Int, $nguon: NguonBienDong, $timKiem: String,\n    $first: Int, $after: String) {\n    bienDongLuong(kyLuongId: $kyLuongId, boPhanId: $boPhanId, khoanLuongId: $khoanLuongId, nguon: $nguon, timKiem: $timKiem,\n      first: $first, after: $after) {\n      totalCount\n      pageInfo { hasNextPage endCursor }\n      nodes { ...BienDongLuongFields }\n    }\n  }\n": typeof types.BienDongLuongDocument,
+    "\n  query TongBienDongTheoKhoan($kyLuongId: Int!) {\n    tongBienDongTheoKhoan(kyLuongId: $kyLuongId) { khoanLuongId maKhoan tenKhoan loaiKhoan soDong tongTien }\n  }\n": typeof types.TongBienDongTheoKhoanDocument,
+    "\n  query HeSoHieuQuaThang($kyLuongId: Int!, $boPhanId: Int) {\n    heSoHieuQuaThang(kyLuongId: $kyLuongId, boPhanId: $boPhanId) {\n      nhanVienId maNhanVien hoTen tenBoPhan luongHieuQua heSo laMacDinh ghiChu\n    }\n  }\n": typeof types.HeSoHieuQuaThangDocument,
+    "\n  query TepMauBienDongLuong { tepMauBienDongLuong { duongDanTai tenFile } }\n": typeof types.TepMauBienDongLuongDocument,
+    "\n  mutation TaoKhoanLuong($input: TaoKhoanLuongInput!) {\n    taoKhoanLuong(input: $input) { ketQua { ...KhoanLuongFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n": typeof types.TaoKhoanLuongDocument,
+    "\n  mutation CapNhatKhoanLuong($input: CapNhatKhoanLuongInput!) {\n    capNhatKhoanLuong(input: $input) { ketQua { ...KhoanLuongFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n": typeof types.CapNhatKhoanLuongDocument,
+    "\n  mutation CapNhatBieuThue($input: CapNhatBieuThueInput!) {\n    capNhatBieuThue(input: $input) { ketQua { ...PhienBanBieuThueFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n": typeof types.CapNhatBieuThueDocument,
+    "\n  mutation CapNhatThamSoLuong($input: CapNhatThamSoLuongInput!) {\n    capNhatThamSoLuong(input: $input) { ketQua { ...ThamSoLuongFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n": typeof types.CapNhatThamSoLuongDocument,
+    "\n  mutation NhapBienDongLuong($input: NhapBienDongLuongInput!) {\n    nhapBienDongLuong(input: $input) { ketQua { ...BienDongLuongFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n": typeof types.NhapBienDongLuongDocument,
+    "\n  mutation XoaBienDongLuong($input: XoaBienDongLuongInput!) {\n    xoaBienDongLuong(input: $input) { ketQua loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n": typeof types.XoaBienDongLuongDocument,
+    "\n  mutation ImportBienDongLuong($input: ImportBienDongLuongInput!) {\n    importBienDongLuong(input: $input) {\n      ketQua { soDong soDongHopLe daGhi loi { dong cot ma } canhBao { dong cot ma } }\n      loi { ... on LoiNghiepVu { ma message chiTiet } }\n    }\n  }\n": typeof types.ImportBienDongLuongDocument,
+    "\n  mutation CapNhatQuyServiceCharge($input: CapNhatQuyServiceChargeInput!) {\n    capNhatQuyServiceCharge(input: $input) { ketQua { ...KyLuongLuongFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n": typeof types.CapNhatQuyServiceChargeDocument,
+    "\n  mutation CapNhatHeSoHieuQua($input: CapNhatHeSoHieuQuaInput!) {\n    capNhatHeSoHieuQua(input: $input) { ketQua loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n": typeof types.CapNhatHeSoHieuQuaDocument,
     "\n  fragment LoaiNghiPhepFields on LoaiNghiPhep {\n    id\n    ma\n    ten\n    nhom\n    traLuong\n    quyTru\n    donViToiThieu\n    gioiHanNgay\n    cachDemNgay\n    canGiayTo\n    nguongCap2Ngay\n    thuTu\n    dangSuDung\n    daSuDung\n    rowVersion\n  }\n": typeof types.LoaiNghiPhepFieldsFragmentDoc,
     "\n  fragment NgayLeFields on NgayLe {\n    id\n    ngay\n    ten\n    loai\n    daChot\n    goiYNgayNghiBu\n    rowVersion\n  }\n": typeof types.NgayLeFieldsFragmentDoc,
     "\n  query DanhSachLoaiNghi($baoGomNgung: Boolean!) {\n    danhSachLoaiNghi(baoGomNgung: $baoGomNgung) {\n      ...LoaiNghiPhepFields\n    }\n  }\n": typeof types.DanhSachLoaiNghiDocument,
@@ -579,6 +602,29 @@ const documents: Documents = {
     "\n  query UngVienDoiCa($lichLamViecId: Int!) {\n    ungVienDoiCa(lichLamViecId: $lichLamViecId) {\n      nhanVienId\n      maNhanVien\n      hoTen\n      coCaLamNgayDo\n      lich { id ngay caId maCa mauHienThi }\n    }\n  }\n": types.UngVienDoiCaDocument,
     "\n  query XemTruocPhanCaTuDong($boPhanId: Int!, $tuNgay: LocalDate!, $denNgay: LocalDate!, $dungKipLamNen: Boolean!, $ghiDeNhapTuDong: Boolean!) {\n    xemTruocPhanCaTuDong(boPhanId: $boPhanId, tuNgay: $tuNgay, denNgay: $denNgay, dungKipLamNen: $dungKipLamNen, ghiDeNhapTuDong: $ghiDeNhapTuDong) {\n      o { nhanVienId ngay caId laThayDoi }\n      tyLeLapDinhBien\n      oThieu { ngay caId can co }\n      canhBao { ...ViPhamFields }\n      congBang { nhanVienId soCaDem soNgayCuoiTuan tongGio }\n      soOGhi\n      soOBoQua\n    }\n  }\n": types.XemTruocPhanCaTuDongDocument,
     "\n  mutation PhanCaTuDong($input: PhanCaTuDongInput!) {\n    phanCaTuDong(input: $input) {\n      ketQua { soOGhi soOBoQua tyLeLapDinhBien oThieu { ngay caId can co } }\n      loi { ... on LoiNghiepVu { ma message chiTiet } }\n    }\n  }\n": types.PhanCaTuDongDocument,
+    "\n  fragment KhoanLuongFields on KhoanLuong {\n    id ma ten loai chiuThue tinhBaoHiem thuTuHienThi laHeThong nhapTay dangHoatDong daSuDung rowVersion\n  }\n": types.KhoanLuongFieldsFragmentDoc,
+    "\n  fragment PhienBanBieuThueFields on PhienBanBieuThue {\n    ngayHieuLuc daSuDung bac { bac thuNhapTu thuNhapDen thueSuat }\n  }\n": types.PhienBanBieuThueFieldsFragmentDoc,
+    "\n  fragment ThamSoLuongFields on ThamSoLuong {\n    ma ten kieu giaTriToiThieu giaTriToiDa luaChon giaTriHienHanh ngayHieuLuc\n    lichSu { id giaTri ngayHieuLuc daSuDung }\n  }\n": types.ThamSoLuongFieldsFragmentDoc,
+    "\n  fragment KyLuongLuongFields on KyLuongLuongTomTat {\n    id nam thang tuNgay denNgay trangThai quyServiceCharge hinhThucChiSVC choPhepNhapLieu rowVersion\n    bangLuong { id trangThai canTinhLai tongThucLinh soNhanVien }\n  }\n": types.KyLuongLuongFieldsFragmentDoc,
+    "\n  fragment BienDongLuongFields on BienDongLuong {\n    id nhanVienId maNhanVien hoTen tenBoPhan khoanLuongId maKhoan tenKhoan loaiKhoan soTien kyGocId kyGoc\n    nguon ghiChu nguoiTao thoiDiemTao rowVersion\n  }\n": types.BienDongLuongFieldsFragmentDoc,
+    "\n  query DanhSachKhoanLuong($baoGomNgung: Boolean) {\n    danhSachKhoanLuong(baoGomNgung: $baoGomNgung) { ...KhoanLuongFields }\n  }\n": types.DanhSachKhoanLuongDocument,
+    "\n  query BieuThueTNCN { bieuThueTNCN { ...PhienBanBieuThueFields } }\n": types.BieuThueTncnDocument,
+    "\n  query ThamSoLuong { thamSoLuong { ...ThamSoLuongFields } }\n": types.ThamSoLuongDocument,
+    "\n  query DanhSachKyLuong($nam: Int, $trangThai: TrangThaiKyLuong) {\n    danhSachKyLuong(nam: $nam, trangThai: $trangThai) { ...KyLuongLuongFields }\n  }\n": types.DanhSachKyLuongDocument,
+    "\n  query ChiTietKyLuong($id: Int!) { chiTietKyLuong(id: $id) { ...KyLuongLuongFields } }\n": types.ChiTietKyLuongDocument,
+    "\n  query BienDongLuong($kyLuongId: Int!, $boPhanId: Int, $khoanLuongId: Int, $nguon: NguonBienDong, $timKiem: String,\n    $first: Int, $after: String) {\n    bienDongLuong(kyLuongId: $kyLuongId, boPhanId: $boPhanId, khoanLuongId: $khoanLuongId, nguon: $nguon, timKiem: $timKiem,\n      first: $first, after: $after) {\n      totalCount\n      pageInfo { hasNextPage endCursor }\n      nodes { ...BienDongLuongFields }\n    }\n  }\n": types.BienDongLuongDocument,
+    "\n  query TongBienDongTheoKhoan($kyLuongId: Int!) {\n    tongBienDongTheoKhoan(kyLuongId: $kyLuongId) { khoanLuongId maKhoan tenKhoan loaiKhoan soDong tongTien }\n  }\n": types.TongBienDongTheoKhoanDocument,
+    "\n  query HeSoHieuQuaThang($kyLuongId: Int!, $boPhanId: Int) {\n    heSoHieuQuaThang(kyLuongId: $kyLuongId, boPhanId: $boPhanId) {\n      nhanVienId maNhanVien hoTen tenBoPhan luongHieuQua heSo laMacDinh ghiChu\n    }\n  }\n": types.HeSoHieuQuaThangDocument,
+    "\n  query TepMauBienDongLuong { tepMauBienDongLuong { duongDanTai tenFile } }\n": types.TepMauBienDongLuongDocument,
+    "\n  mutation TaoKhoanLuong($input: TaoKhoanLuongInput!) {\n    taoKhoanLuong(input: $input) { ketQua { ...KhoanLuongFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n": types.TaoKhoanLuongDocument,
+    "\n  mutation CapNhatKhoanLuong($input: CapNhatKhoanLuongInput!) {\n    capNhatKhoanLuong(input: $input) { ketQua { ...KhoanLuongFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n": types.CapNhatKhoanLuongDocument,
+    "\n  mutation CapNhatBieuThue($input: CapNhatBieuThueInput!) {\n    capNhatBieuThue(input: $input) { ketQua { ...PhienBanBieuThueFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n": types.CapNhatBieuThueDocument,
+    "\n  mutation CapNhatThamSoLuong($input: CapNhatThamSoLuongInput!) {\n    capNhatThamSoLuong(input: $input) { ketQua { ...ThamSoLuongFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n": types.CapNhatThamSoLuongDocument,
+    "\n  mutation NhapBienDongLuong($input: NhapBienDongLuongInput!) {\n    nhapBienDongLuong(input: $input) { ketQua { ...BienDongLuongFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n": types.NhapBienDongLuongDocument,
+    "\n  mutation XoaBienDongLuong($input: XoaBienDongLuongInput!) {\n    xoaBienDongLuong(input: $input) { ketQua loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n": types.XoaBienDongLuongDocument,
+    "\n  mutation ImportBienDongLuong($input: ImportBienDongLuongInput!) {\n    importBienDongLuong(input: $input) {\n      ketQua { soDong soDongHopLe daGhi loi { dong cot ma } canhBao { dong cot ma } }\n      loi { ... on LoiNghiepVu { ma message chiTiet } }\n    }\n  }\n": types.ImportBienDongLuongDocument,
+    "\n  mutation CapNhatQuyServiceCharge($input: CapNhatQuyServiceChargeInput!) {\n    capNhatQuyServiceCharge(input: $input) { ketQua { ...KyLuongLuongFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n": types.CapNhatQuyServiceChargeDocument,
+    "\n  mutation CapNhatHeSoHieuQua($input: CapNhatHeSoHieuQuaInput!) {\n    capNhatHeSoHieuQua(input: $input) { ketQua loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n": types.CapNhatHeSoHieuQuaDocument,
     "\n  fragment LoaiNghiPhepFields on LoaiNghiPhep {\n    id\n    ma\n    ten\n    nhom\n    traLuong\n    quyTru\n    donViToiThieu\n    gioiHanNgay\n    cachDemNgay\n    canGiayTo\n    nguongCap2Ngay\n    thuTu\n    dangSuDung\n    daSuDung\n    rowVersion\n  }\n": types.LoaiNghiPhepFieldsFragmentDoc,
     "\n  fragment NgayLeFields on NgayLe {\n    id\n    ngay\n    ten\n    loai\n    daChot\n    goiYNgayNghiBu\n    rowVersion\n  }\n": types.NgayLeFieldsFragmentDoc,
     "\n  query DanhSachLoaiNghi($baoGomNgung: Boolean!) {\n    danhSachLoaiNghi(baoGomNgung: $baoGomNgung) {\n      ...LoaiNghiPhepFields\n    }\n  }\n": types.DanhSachLoaiNghiDocument,
@@ -1552,6 +1598,98 @@ export function graphql(source: "\n  query XemTruocPhanCaTuDong($boPhanId: Int!,
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation PhanCaTuDong($input: PhanCaTuDongInput!) {\n    phanCaTuDong(input: $input) {\n      ketQua { soOGhi soOBoQua tyLeLapDinhBien oThieu { ngay caId can co } }\n      loi { ... on LoiNghiepVu { ma message chiTiet } }\n    }\n  }\n"): (typeof documents)["\n  mutation PhanCaTuDong($input: PhanCaTuDongInput!) {\n    phanCaTuDong(input: $input) {\n      ketQua { soOGhi soOBoQua tyLeLapDinhBien oThieu { ngay caId can co } }\n      loi { ... on LoiNghiepVu { ma message chiTiet } }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment KhoanLuongFields on KhoanLuong {\n    id ma ten loai chiuThue tinhBaoHiem thuTuHienThi laHeThong nhapTay dangHoatDong daSuDung rowVersion\n  }\n"): (typeof documents)["\n  fragment KhoanLuongFields on KhoanLuong {\n    id ma ten loai chiuThue tinhBaoHiem thuTuHienThi laHeThong nhapTay dangHoatDong daSuDung rowVersion\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment PhienBanBieuThueFields on PhienBanBieuThue {\n    ngayHieuLuc daSuDung bac { bac thuNhapTu thuNhapDen thueSuat }\n  }\n"): (typeof documents)["\n  fragment PhienBanBieuThueFields on PhienBanBieuThue {\n    ngayHieuLuc daSuDung bac { bac thuNhapTu thuNhapDen thueSuat }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment ThamSoLuongFields on ThamSoLuong {\n    ma ten kieu giaTriToiThieu giaTriToiDa luaChon giaTriHienHanh ngayHieuLuc\n    lichSu { id giaTri ngayHieuLuc daSuDung }\n  }\n"): (typeof documents)["\n  fragment ThamSoLuongFields on ThamSoLuong {\n    ma ten kieu giaTriToiThieu giaTriToiDa luaChon giaTriHienHanh ngayHieuLuc\n    lichSu { id giaTri ngayHieuLuc daSuDung }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment KyLuongLuongFields on KyLuongLuongTomTat {\n    id nam thang tuNgay denNgay trangThai quyServiceCharge hinhThucChiSVC choPhepNhapLieu rowVersion\n    bangLuong { id trangThai canTinhLai tongThucLinh soNhanVien }\n  }\n"): (typeof documents)["\n  fragment KyLuongLuongFields on KyLuongLuongTomTat {\n    id nam thang tuNgay denNgay trangThai quyServiceCharge hinhThucChiSVC choPhepNhapLieu rowVersion\n    bangLuong { id trangThai canTinhLai tongThucLinh soNhanVien }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment BienDongLuongFields on BienDongLuong {\n    id nhanVienId maNhanVien hoTen tenBoPhan khoanLuongId maKhoan tenKhoan loaiKhoan soTien kyGocId kyGoc\n    nguon ghiChu nguoiTao thoiDiemTao rowVersion\n  }\n"): (typeof documents)["\n  fragment BienDongLuongFields on BienDongLuong {\n    id nhanVienId maNhanVien hoTen tenBoPhan khoanLuongId maKhoan tenKhoan loaiKhoan soTien kyGocId kyGoc\n    nguon ghiChu nguoiTao thoiDiemTao rowVersion\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query DanhSachKhoanLuong($baoGomNgung: Boolean) {\n    danhSachKhoanLuong(baoGomNgung: $baoGomNgung) { ...KhoanLuongFields }\n  }\n"): (typeof documents)["\n  query DanhSachKhoanLuong($baoGomNgung: Boolean) {\n    danhSachKhoanLuong(baoGomNgung: $baoGomNgung) { ...KhoanLuongFields }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query BieuThueTNCN { bieuThueTNCN { ...PhienBanBieuThueFields } }\n"): (typeof documents)["\n  query BieuThueTNCN { bieuThueTNCN { ...PhienBanBieuThueFields } }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query ThamSoLuong { thamSoLuong { ...ThamSoLuongFields } }\n"): (typeof documents)["\n  query ThamSoLuong { thamSoLuong { ...ThamSoLuongFields } }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query DanhSachKyLuong($nam: Int, $trangThai: TrangThaiKyLuong) {\n    danhSachKyLuong(nam: $nam, trangThai: $trangThai) { ...KyLuongLuongFields }\n  }\n"): (typeof documents)["\n  query DanhSachKyLuong($nam: Int, $trangThai: TrangThaiKyLuong) {\n    danhSachKyLuong(nam: $nam, trangThai: $trangThai) { ...KyLuongLuongFields }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query ChiTietKyLuong($id: Int!) { chiTietKyLuong(id: $id) { ...KyLuongLuongFields } }\n"): (typeof documents)["\n  query ChiTietKyLuong($id: Int!) { chiTietKyLuong(id: $id) { ...KyLuongLuongFields } }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query BienDongLuong($kyLuongId: Int!, $boPhanId: Int, $khoanLuongId: Int, $nguon: NguonBienDong, $timKiem: String,\n    $first: Int, $after: String) {\n    bienDongLuong(kyLuongId: $kyLuongId, boPhanId: $boPhanId, khoanLuongId: $khoanLuongId, nguon: $nguon, timKiem: $timKiem,\n      first: $first, after: $after) {\n      totalCount\n      pageInfo { hasNextPage endCursor }\n      nodes { ...BienDongLuongFields }\n    }\n  }\n"): (typeof documents)["\n  query BienDongLuong($kyLuongId: Int!, $boPhanId: Int, $khoanLuongId: Int, $nguon: NguonBienDong, $timKiem: String,\n    $first: Int, $after: String) {\n    bienDongLuong(kyLuongId: $kyLuongId, boPhanId: $boPhanId, khoanLuongId: $khoanLuongId, nguon: $nguon, timKiem: $timKiem,\n      first: $first, after: $after) {\n      totalCount\n      pageInfo { hasNextPage endCursor }\n      nodes { ...BienDongLuongFields }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query TongBienDongTheoKhoan($kyLuongId: Int!) {\n    tongBienDongTheoKhoan(kyLuongId: $kyLuongId) { khoanLuongId maKhoan tenKhoan loaiKhoan soDong tongTien }\n  }\n"): (typeof documents)["\n  query TongBienDongTheoKhoan($kyLuongId: Int!) {\n    tongBienDongTheoKhoan(kyLuongId: $kyLuongId) { khoanLuongId maKhoan tenKhoan loaiKhoan soDong tongTien }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query HeSoHieuQuaThang($kyLuongId: Int!, $boPhanId: Int) {\n    heSoHieuQuaThang(kyLuongId: $kyLuongId, boPhanId: $boPhanId) {\n      nhanVienId maNhanVien hoTen tenBoPhan luongHieuQua heSo laMacDinh ghiChu\n    }\n  }\n"): (typeof documents)["\n  query HeSoHieuQuaThang($kyLuongId: Int!, $boPhanId: Int) {\n    heSoHieuQuaThang(kyLuongId: $kyLuongId, boPhanId: $boPhanId) {\n      nhanVienId maNhanVien hoTen tenBoPhan luongHieuQua heSo laMacDinh ghiChu\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query TepMauBienDongLuong { tepMauBienDongLuong { duongDanTai tenFile } }\n"): (typeof documents)["\n  query TepMauBienDongLuong { tepMauBienDongLuong { duongDanTai tenFile } }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation TaoKhoanLuong($input: TaoKhoanLuongInput!) {\n    taoKhoanLuong(input: $input) { ketQua { ...KhoanLuongFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n"): (typeof documents)["\n  mutation TaoKhoanLuong($input: TaoKhoanLuongInput!) {\n    taoKhoanLuong(input: $input) { ketQua { ...KhoanLuongFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CapNhatKhoanLuong($input: CapNhatKhoanLuongInput!) {\n    capNhatKhoanLuong(input: $input) { ketQua { ...KhoanLuongFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n"): (typeof documents)["\n  mutation CapNhatKhoanLuong($input: CapNhatKhoanLuongInput!) {\n    capNhatKhoanLuong(input: $input) { ketQua { ...KhoanLuongFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CapNhatBieuThue($input: CapNhatBieuThueInput!) {\n    capNhatBieuThue(input: $input) { ketQua { ...PhienBanBieuThueFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n"): (typeof documents)["\n  mutation CapNhatBieuThue($input: CapNhatBieuThueInput!) {\n    capNhatBieuThue(input: $input) { ketQua { ...PhienBanBieuThueFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CapNhatThamSoLuong($input: CapNhatThamSoLuongInput!) {\n    capNhatThamSoLuong(input: $input) { ketQua { ...ThamSoLuongFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n"): (typeof documents)["\n  mutation CapNhatThamSoLuong($input: CapNhatThamSoLuongInput!) {\n    capNhatThamSoLuong(input: $input) { ketQua { ...ThamSoLuongFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation NhapBienDongLuong($input: NhapBienDongLuongInput!) {\n    nhapBienDongLuong(input: $input) { ketQua { ...BienDongLuongFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n"): (typeof documents)["\n  mutation NhapBienDongLuong($input: NhapBienDongLuongInput!) {\n    nhapBienDongLuong(input: $input) { ketQua { ...BienDongLuongFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation XoaBienDongLuong($input: XoaBienDongLuongInput!) {\n    xoaBienDongLuong(input: $input) { ketQua loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n"): (typeof documents)["\n  mutation XoaBienDongLuong($input: XoaBienDongLuongInput!) {\n    xoaBienDongLuong(input: $input) { ketQua loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation ImportBienDongLuong($input: ImportBienDongLuongInput!) {\n    importBienDongLuong(input: $input) {\n      ketQua { soDong soDongHopLe daGhi loi { dong cot ma } canhBao { dong cot ma } }\n      loi { ... on LoiNghiepVu { ma message chiTiet } }\n    }\n  }\n"): (typeof documents)["\n  mutation ImportBienDongLuong($input: ImportBienDongLuongInput!) {\n    importBienDongLuong(input: $input) {\n      ketQua { soDong soDongHopLe daGhi loi { dong cot ma } canhBao { dong cot ma } }\n      loi { ... on LoiNghiepVu { ma message chiTiet } }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CapNhatQuyServiceCharge($input: CapNhatQuyServiceChargeInput!) {\n    capNhatQuyServiceCharge(input: $input) { ketQua { ...KyLuongLuongFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n"): (typeof documents)["\n  mutation CapNhatQuyServiceCharge($input: CapNhatQuyServiceChargeInput!) {\n    capNhatQuyServiceCharge(input: $input) { ketQua { ...KyLuongLuongFields } loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CapNhatHeSoHieuQua($input: CapNhatHeSoHieuQuaInput!) {\n    capNhatHeSoHieuQua(input: $input) { ketQua loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n"): (typeof documents)["\n  mutation CapNhatHeSoHieuQua($input: CapNhatHeSoHieuQuaInput!) {\n    capNhatHeSoHieuQua(input: $input) { ketQua loi { ... on LoiNghiepVu { ma message chiTiet } } }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -3,9 +3,15 @@ using HotelHR.Domain.Enums;
 
 namespace HotelHR.Domain.Entities;
 
-/// <summary>Biến động lương trong kỳ: thưởng, phạt, tạm ứng, truy thu/truy lĩnh… (PRD §7.1, §7.3).</summary>
+/// <summary>
+/// Biến động lương trong kỳ: thưởng, tạm ứng, truy thu / truy lĩnh… (PRD §7.1, §7.3). Không có khoản phạt tiền (BLLĐ Đ.127).
+/// <see cref="KyGocId"/> bắt buộc với truy thu / truy lĩnh – kỳ đã khóa phát sinh sai sót (module-6/03 §3.3).
+/// </summary>
 public class BienDongLuong : BaseEntity
 {
+    public int? KyGocId { get; set; }
+    public KyLuong? KyGoc { get; set; }
+
     public int KyLuongId { get; set; }
     public KyLuong KyLuong { get; set; } = null!;
 

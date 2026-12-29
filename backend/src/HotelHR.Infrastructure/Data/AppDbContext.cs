@@ -83,6 +83,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<BangLuongChiTiet> BangLuongChiTiet => Set<BangLuongChiTiet>();
     public DbSet<KhoanLuongDong> KhoanLuongDong => Set<KhoanLuongDong>();
     public DbSet<BieuThueTNCN> BieuThueTNCN => Set<BieuThueTNCN>();
+    public DbSet<HeSoHieuQuaThang> HeSoHieuQuaThang => Set<HeSoHieuQuaThang>();
 
     // Danh mục dùng chung, phân quyền & tài khoản (PRD §2.4, §3.5)
     public DbSet<LoaiDanhMuc> LoaiDanhMuc => Set<LoaiDanhMuc>();

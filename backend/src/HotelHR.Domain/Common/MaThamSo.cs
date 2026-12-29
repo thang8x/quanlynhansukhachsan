@@ -119,4 +119,27 @@ public static class MaThamSo
     public const string HieuChinhSoTuan = "HIEU_CHINH_SO_TUAN";
     /// <summary>Giới hạn thời gian chạy bộ phân ca tự động (giây).</summary>
     public const string PhanCaTuDongGioiHanGiay = "PHAN_CA_TU_DONG_GIOI_HAN_GIAY";
+
+    // ── Lương, BH, thuế (module-6/03 §4) – sửa qua capNhatThamSoLuong (danh sách trắng) ──
+    public const string LuongCoSo = "LUONG_CO_SO";
+    public const string BhTranHeSo = "BH_TRAN_HE_SO";
+    public const string BhTyLeBhxhNld = "BH_TY_LE_BHXH_NLD";
+    public const string BhTyLeBhytNld = "BH_TY_LE_BHYT_NLD";
+    public const string BhTyLeBhtnNld = "BH_TY_LE_BHTN_NLD";
+    public const string BhTyLeBhxhDn = "BH_TY_LE_BHXH_DN";
+    public const string BhTyLeBhytDn = "BH_TY_LE_BHYT_DN";
+    public const string BhTyLeBhtnDn = "BH_TY_LE_BHTN_DN";
+    public const string ThueGiamTruBanThan = "THUE_GIAM_TRU_BAN_THAN";
+    public const string ThueGiamTruNpt = "THUE_GIAM_TRU_NPT";
+    public const string ThueTyLeKhongCuTru = "THUE_TY_LE_KHONG_CU_TRU";
+    public const string ThueTyLeKhauTru10 = "THUE_TY_LE_KHAU_TRU_10";
+    public const string ThueNguongKhauTru10 = "THUE_NGUONG_KHAU_TRU_10";
+    public const string DoanPhiBat = "DOAN_PHI_BAT";
+    public const string DoanPhiTyLe = "DOAN_PHI_TY_LE";
+    public const string DoanPhiTran = "DOAN_PHI_TRAN";
+    public const string LuongTruDiMuon = "LUONG_TRU_DI_MUON";
+    public const string LuongImportToiDaDong = "LUONG_IMPORT_TOI_DA_DONG";
+    public const string LuongBaoCaoToiDaKy = "LUONG_BAO_CAO_TOI_DA_KY";
+    /// <summary>GOP_KY_LUONG | CHI_RIENG (CR-M6-01).</summary>
+    public const string SvcHinhThucChiTra = "SVC_HINH_THUC_CHI_TRA";
 }

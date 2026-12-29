@@ -242,8 +242,18 @@ export const MENU: readonly NhomMenu[] = [
     ten: 'Lương & phúc lợi',
     viTri: 'tren',
     muc: [
-      sapCo({ ma: 'luong.bang-luong', ten: 'Bảng lương', icon: Banknote, routeName: 'luong.bang-luong', duongDan: '/luong/bang-luong',
-        dieuKien: { quyen: ['BANG_LUONG.XEM'] }, moc: 'M6', loiTat: true, moTa: 'Tính, kiểm tra, duyệt và khóa bảng lương tháng.' }),
+      {
+        ma: 'luong.bang-luong', ten: 'Bảng lương', icon: Banknote, routeName: 'luong.bang-luong', duongDan: '/luong/bang-luong',
+        dieuKien: { quyen: ['BANG_LUONG.XEM'] }, trangThai: 'san-sang', loiTat: true,
+        tuKhoa: ['bang luong', 'bien dong luong', 'service charge', 'he so hieu qua'],
+        moTa: 'Kỳ lương tháng: biến động, quỹ service charge, hệ số lương hiệu quả.',
+      },
+      {
+        ma: 'luong.cau-hinh', ten: 'Cấu hình lương', icon: SlidersHorizontal, routeName: 'luong.cau-hinh', duongDan: '/luong/cau-hinh',
+        dieuKien: { quyen: ['CAU_HINH.SUA_LUONG', 'BANG_LUONG.XEM'] }, trangThai: 'san-sang',
+        tuKhoa: ['khoan luong', 'bieu thue', 'tham so luong', 'giam tru gia canh', 'service charge'],
+        moTa: 'Khoản lương, biểu thuế TNCN, tham số BH / thuế / SVC theo ngày hiệu lực.',
+      },
       sapCo({ ma: 'bao-hiem', ten: 'Bảo hiểm xã hội', icon: ShieldCheck, routeName: 'bao-hiem', duongDan: '/bao-hiem',
         dieuKien: { quyen: ['BAO_HIEM.XEM'], phamViToiThieu: 'TOAN_KHACH_SAN' }, moc: 'M7', tuKhoa: ['bhxh', 'bhyt'], moTa: 'Tăng/giảm lao động, mức đóng BHXH.' }),
       sapCo({ ma: 'thue', ten: 'Thuế TNCN', icon: Receipt, routeName: 'thue', duongDan: '/thue',

@@ -1,4 +1,5 @@
 using HotelHR.Domain.Entities;
+using HotelHR.Infrastructure.Data.Seed;
 using HotelHR.Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -58,6 +59,7 @@ internal sealed class KhoanLuongConfiguration : IEntityTypeConfiguration<KhoanLu
         b.Property(x => x.Ten).HasMaxLength(200).IsRequired();
         b.Property(x => x.CongThuc).HasMaxLength(1000);
         b.HasIndex(x => x.Ma).IsUnique().HasFilter(ChuaXoa);
+        b.HasData(LuongMacDinh.KhoanLuong()); // module-6/03 §5
     }
 }
 
@@ -65,8 +67,9 @@ internal sealed class BienDongLuongConfiguration : IEntityTypeConfiguration<Bien
 {
     public void Configure(EntityTypeBuilder<BienDongLuong> b)
     {
-        b.ToTable("BienDongLuong");
+        b.ToTable("BienDongLuong", t => t.HasCheckConstraint("CK_BienDongLuong_SoTien", "[SoTien] > 0"));
         b.Property(x => x.GhiChu).HasMaxLength(500);
+        b.HasOne(x => x.KyGoc).WithMany().HasForeignKey(x => x.KyGocId).OnDelete(DeleteBehavior.Restrict);
         b.HasIndex(x => new { x.KyLuongId, x.NhanVienId });
         b.HasOne(x => x.KyLuong).WithMany().HasForeignKey(x => x.KyLuongId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.NhanVien).WithMany().HasForeignKey(x => x.NhanVienId).OnDelete(DeleteBehavior.Restrict);
@@ -126,5 +129,20 @@ internal sealed class BieuThueTNCNConfiguration : IEntityTypeConfiguration<BieuT
             t.HasCheckConstraint("CK_BieuThueTNCN_ThueSuat", "[ThueSuat] BETWEEN 0 AND 100");
         });
         b.HasIndex(x => new { x.NgayHieuLuc, x.Bac }).IsUnique().HasFilter(ChuaXoa);
+        b.HasData(LuongMacDinh.BieuThue()); // module-6/03 §6
+    }
+}
+
+/// <summary>Hệ số hiệu quả tháng (module-6/03 §3.4).</summary>
+internal sealed class HeSoHieuQuaThangConfiguration : IEntityTypeConfiguration<HeSoHieuQuaThang>
+{
+    public void Configure(EntityTypeBuilder<HeSoHieuQuaThang> b)
+    {
+        b.ToTable("HeSoHieuQuaThang", t => t.HasCheckConstraint("CK_HeSoHieuQuaThang_HeSo", "[HeSo] BETWEEN 0 AND 2"));
+        b.Property(x => x.HeSo).HasPrecision(4, 2);
+        b.Property(x => x.GhiChu).HasMaxLength(500);
+        b.HasIndex(x => new { x.KyLuongId, x.NhanVienId }).IsUnique().HasFilter(ChuaXoa);
+        b.HasOne(x => x.KyLuong).WithMany().HasForeignKey(x => x.KyLuongId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne(x => x.NhanVien).WithMany().HasForeignKey(x => x.NhanVienId).OnDelete(DeleteBehavior.Restrict);
     }
 }

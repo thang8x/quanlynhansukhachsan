@@ -1,5 +1,6 @@
 import thongBaoCaLich from './thongBaoCaLich'
 import thongBaoBangCong from './thongBaoBangCong'
+import thongBaoLuong from './thongBaoLuong'
 import thongBaoDinhBienMua from './thongBaoDinhBienMua'
 import thongBaoChamCong from './thongBaoChamCong'
 import thongBaoDonTu from './thongBaoDonTu'
@@ -291,5 +292,6 @@ export default {
   ...thongBaoCaLich,
   ...thongBaoChamCong,
   ...thongBaoBangCong,
+  ...thongBaoLuong,
   ...thongBaoDinhBienMua,
 }

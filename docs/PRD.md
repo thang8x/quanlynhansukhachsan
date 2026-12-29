@@ -1,6 +1,6 @@
 # PRD – Hệ thống Quản lý Nhân sự Khách sạn (Hotel HR)
 
-> Phiên bản: 0.14 (M5 – **Ca xoay vòng & Chấm công** chốt theo Q-M5-01..27: lịch HC cho BO, nguồn lịch theo NV × ngày, engine ngày công, giải trình, chốt bảng công hợp nhất chốt kỳ đơn từ – §5, §6.0, §9.2, §11.1 #29) · Ngày: 2026-12-25
+> Phiên bản: 0.15 (M6 – **Tính lương** chốt theo Q-M6, bộ thiết kế 01–07 và CR-M6-01 hình thức chi SVC – §7.1–§7.4, §11.1 #30) · 0.14 (M5 – **Ca xoay vòng & Chấm công** chốt theo Q-M5-01..27: lịch HC cho BO, nguồn lịch theo NV × ngày, engine ngày công, giải trình, chốt bảng công hợp nhất chốt kỳ đơn từ – §5, §6.0, §9.2, §11.1 #29) · Ngày: 2026-12-25
 > Phiên bản trước: 0.13 (M4 – thêm **Kỳ phép năm**: HR chốt năm / chốt tồn, phép tồn còn lại quy đổi tiền thay vì hủy – §6.2, §6.6, §7.2, §9.2, §11.1 #5, #28) · Ngày: 2026-12-24
 > 0.12 (Tách **Module 4 – Nghỉ phép, Nghỉ bù & Tăng ca** thành module riêng, làm trước Ca & Chấm công; viết lại §6 theo phân tích 4C; đánh số lại mốc M4–M7 – §1.4, §6, §7.2, §9.2, §11.1 #27) · Ngày: 2026-12-23
 > 0.11: (Hợp đồng đợt 3E/3F – job hết hạn, cảnh báo HĐ quá hạn / sắp hết hạn / thử việc, xuất Excel, biến động BHXH từ HĐ (`Giam` chỉ qua QĐ thôi việc), dữ liệu mẫu, mẫu .docx chuẩn, E2E Playwright trên DB riêng – §4.4, §7.5, §11.1 #26) · Ngày: 2026-12-23
@@ -729,7 +729,7 @@ stateDiagram-v2
 ### 7.1 Kỳ lương & quy trình
 ```mermaid
 flowchart LR
-    A[Chốt công kỳ] --> B[Nhập biến động:<br/>thưởng, phạt, SVC, tạm ứng]
+    A[Chốt công kỳ] --> B[Nhập biến động:<br/>thưởng, SVC, tạm ứng, truy thu / lĩnh]
     B --> C[Chạy tính lương<br/>trạng thái Nháp]
     C --> D{Kế toán kiểm tra}
     D -- Sai --> B
@@ -740,6 +740,7 @@ flowchart LR
 - **Kỳ lương: từ ngày 01 đến ngày cuối cùng của tháng dương lịch** (trùng kỳ chốt công). Một kỳ lương/tháng, không tạm ứng giữa kỳ tự động.
 - Bảng lương `Nhap` cho phép **tính lại** bao nhiêu lần tùy ý; `DaKhoa` thì bất biến – điều chỉnh sai sót qua khoản **truy thu/truy lĩnh** ở kỳ sau.
 - Lưu **snapshot** tham số (hệ số, tỷ lệ BH, biểu thuế, lương HĐ) vào từng dòng lương để tái hiện kết quả.
+- (2026-12-28) **Hình thức chi SVC** là tham số theo ngày hiệu lực `SVC_HINH_THUC_CHI_TRA`: `GOP_KY_LUONG` (mặc định) hoặc `CHI_RIENG`. SVC luôn nằm trong bảng lương để tính thuế một lần / tháng và chung quy trình duyệt / khóa; `CHI_RIENG` chỉ tách **tiền chi** thành lệnh chuyển khoản / file chi trả riêng (§7.4). Chi tiết thiết kế: [`module-6/`](module-6/README.md).
 
 ### 7.2 Công thức (nhân viên lương tháng)
 
@@ -777,20 +778,23 @@ ThueTNCN      = BieuLuyTien5Bac(ThuNhapTinhThue)   (§1.4; NV không HĐ / HĐ <
                 NV không cư trú: 20% × ThuNhapChiuThue, không giảm trừ – §7.6)
 DoanPhi       = LuongDongBH × tỷ lệ đoàn phí (≤ mức trần)   (chỉ đoàn viên công đoàn, khi bật cấu hình – §7.5)
 
-ThucLinh      = TongThuNhap − KhauTruBH − ThueTNCN − DoanPhi − TamUng − Phat − TruyThu − KhoanKhauTruKhac
+ThucLinh      = TongThuNhap − KhauTruBH − ThueTNCN − DoanPhi − TamUng − TruyThu − KhoanKhauTruKhac
+                (không có khoản phạt tiền – BLLĐ Đ.127; 2026-12-27)
                 (± TRUY_THU_THUE / HOAN_THUE từ quyết toán năm – §7.6)
 ```
 - Nhân viên **lương giờ** (thời vụ/part-time): `LuongThoiGian = GioLamThucTe × DonGiaGioHD`.
-- Đi muộn/về sớm: trừ theo phút thực tế (sau dung sai) hoặc theo khung phạt cấu hình.
-- Làm tròn: tiền đến đơn vị đồng, giờ đến 2 chữ số thập phân; dùng kiểu `decimal(18,2)` toàn hệ thống.
+- Đi muộn/về sớm: ~~trừ theo phút thực tế hoặc khung phạt~~ → (2026-12-27) **không trừ mặc định** (tham số `LUONG_TRU_DI_MUON = false`); không áp khung phạt tiền.
+- Làm tròn: tiền đến đơn vị đồng, giờ đến 2 chữ số thập phân; dùng kiểu `decimal(18,2)` toàn hệ thống. (2026-12-27) Làm tròn **một lần** ở số tiền từng khoản, half away from zero; tổng = cộng các khoản.
+- (2026-12-27) Đơn giá giờ OT = (lương cơ bản + lương hiệu quả × hệ số tháng) / công chuẩn / giờ chuẩn – giải Q-4C-12 ⚖️; công thức đầy đủ 21 bước: [`module-6/02-thiet-ke-nghiep-vu.md`](module-6/02-thiet-ke-nghiep-vu.md) §4.
 
 ### 7.3 Danh mục khoản lương
 - Cấu hình **khoản thu nhập/khấu trừ** động: mã, tên, loại (thu nhập/khấu trừ), cờ chịu thuế, cờ tính BH, cách tính (cố định / theo công / nhập tay / công thức).
-- Nhập biến động hàng loạt từ Excel (thưởng, phạt, tạm ứng).
+- Nhập biến động hàng loạt từ Excel (thưởng, tạm ứng, truy thu / truy lĩnh) – kiểm tra trước, ghi theo nguyên tắc tất cả hoặc không.
 
 ### 7.4 Đầu ra
 - Bảng lương tổng theo bộ phận; phiếu lương từng NV (xem trên web, xuất PDF).
-- File chi trả ngân hàng (Excel/CSV theo mẫu ngân hàng).
+- File chi trả ngân hàng (Excel/CSV theo mẫu ngân hàng); kỳ `CHI_RIENG` xuất 2 file **Lương** và **SVC**, tổng = tổng thực lĩnh.
+- Phiếu lương PDF sinh ở backend bằng thư viện .NET (2026-12-27).
 - Báo cáo: quỹ lương theo bộ phận, chi phí OT, BH phải nộp (phần NLĐ + DN), thuế TNCN khấu trừ.
 - Khóa bảng lương là **đầu vào** của danh sách đóng BH (§7.5) và tờ khai khấu trừ thuế (§7.6).
 
@@ -1030,8 +1034,11 @@ erDiagram
 | 27 | Nghỉ phép, nghỉ bù & tăng ca – Module 4 (2026-12-23) | Tách thành **Module 4** riêng (ROADMAP đánh số lại: M4 Nghỉ & OT, M5 Ca & Chấm công, M6 Lương, M7 BH & Thuế). M4 **tự đủ**: tự quản lý ngày lễ, lịch quy ước theo nhóm lao động, giờ OT do TBP xác nhận, chốt kỳ đơn từ; giao diện nguồn lịch / chấm công để M5 cắm sau. Chấp nhận các phương án đề xuất BA của Q-4C-01…22 làm căn cứ thiết kế; các mục mức High (⚖️) chờ pháp chế xác nhận trước UAT. Chi tiết [`module-4/analyze/khai-quat-chuc-nang-dot-4c.md`](module-4/analyze/khai-quat-chuc-nang-dot-4c.md) | §1.4, §6, §7.2, §9.2 |
 | 28 | Kỳ phép năm – Module 4 (2026-12-24) | Thêm bảng master `KyPhepNam` + ảnh chụp theo NV; sổ cái `SoDuNghi` vẫn là nguồn sự thật. Job vẫn cấp phép 01/01; HR chốt năm (ảnh chụp, khóa điều chỉnh) rồi chốt tồn (phép tồn còn lại quy đổi tiền vào kỳ lương – thay #5); job chỉ nhắc khi quá hạn chưa chốt; nghỉ bù giữ hạn 3 tháng cuốn chiếu, kỳ năm chỉ tổng hợp. Chi tiết [`module-4/analyze/ky-phep-nam.md`](module-4/analyze/ky-phep-nam.md) | §6.2, §6.6, §7.2, §9.2 |
 | 29 | Ca xoay vòng & Chấm công – Module 5 (2026-12-25) | Chấp nhận đề xuất BA của Q-M5-01..27 và quyết định D-M5-01..13: dùng lại bảng M5 có sẵn (migration add-only), không thêm quyền; nguồn lịch cho M4 theo NV × ngày (đơn đã lưu giữ ảnh chụp); lịch HC tự sinh + công bố cho BO; engine ghép log (cửa sổ tham số, muộn / sớm không giảm công); tính lại ngày công theo sự kiện + job đêm, không sửa trực tiếp kết quả; OT vẫn qua phiếu M4, M5 chỉ gợi ý / cảnh báo theo giờ quét; đổi ca chỉ cùng bộ phận, không nhả ca trống; một thao tác chốt bảng công = chốt kỳ đơn từ (`chotKyDonTu` giữ chữ ký); không có `taoKyLuong` riêng (kỳ tạo khi cần). ⚖️ Q-M5-15 (nghỉ giữa ca), Q-M5-26 (làm ca ngày lễ) chờ pháp chế trước UAT. Chi tiết [`module-5/analyze/khai-quat-chuc-nang-m5.md`](module-5/analyze/khai-quat-chuc-nang-m5.md) | §5, §6.0, §9.2 |
+| 30 | Tính lương – Module 6 (2026-12-27 / 28) | Chấp nhận đề xuất BA Q-M6-01..22, Q-AN01..07, KT-01..10; duyệt bộ thiết kế 01–07 (G1–G4). Không phạt tiền, không trừ đi muộn mặc định; một bảng lương / kỳ: Kế toán tính → GM duyệt → Kế toán khóa, không mở khóa bảng lương; M5 mở khóa công bị chặn khi bảng đã trình; mọi con số pháp lý là tham số theo ngày hiệu lực (lấy theo ngày cuối kỳ); engine C# thuần, không SP; phiếu PDF backend (QuestPDF); TBP xem phiếu của mình; **CR-M6-01** hình thức chi SVC (§7.1). Chi tiết [`module-6/`](module-6/README.md) | §7.1–§7.4 |
 
 ### 11.2 Còn mở (mục 1–8: trả lời trước M4–M7; mục 9–13: đã tạm áp dụng phương án mặc định để thiết kế M2, chờ HR xác nhận trước nghiệm thu M2.11)
+*(2026-12-27) Các mục 1, 2, 3, 4, 7, 15, 18, 20 đã có phương án thiết kế theo Q-M6 ([`module-6/analyze/khai-quat-chuc-nang-m6.md`](module-6/analyze/khai-quat-chuc-nang-m6.md)) và đều cấu hình bằng tham số / danh mục – HR, Kế toán xác nhận giá trị ở UAT M6.*
+
 1. Bếp có thuộc "F&B" trong quy tắc service charge không? (Seed hiện tại: Bếp **không** hưởng SVC.)
 2. Khách sạn thuộc **vùng lương tối thiểu** nào (I–IV)?
 3. Phụ cấp ăn uống: mức/ngày hay khoán tháng? Áp dụng mức miễn thuế TNCN cho tiền ăn giữa ca hay tính toàn bộ vào thu nhập chịu thuế? Có tính vào lương đóng BH không?

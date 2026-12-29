@@ -389,6 +389,54 @@ type Query {
   lichCuaToi(tuNgay: LocalDate!, denNgay: LocalDate!): [OLich!]!
     @authorize
     @cost(weight: "10")
+  danhSachKhoanLuong(baoGomNgung: Boolean): [KhoanLuong!]!
+    @authorize(policy: "CAU_HINH.XEM")
+    @cost(weight: "10")
+  bieuThueTNCN: [PhienBanBieuThue!]!
+    @authorize(policy: "CAU_HINH.XEM")
+    @cost(weight: "10")
+  thamSoLuong: [ThamSoLuong!]!
+    @authorize(policy: "CAU_HINH.XEM")
+    @cost(weight: "10")
+  danhSachKyLuong(nam: Int, trangThai: TrangThaiKyLuong): [KyLuongLuongTomTat!]!
+    @authorize(policy: "BANG_LUONG.XEM")
+    @cost(weight: "10")
+  chiTietKyLuong(id: Int!): KyLuongLuongTomTat
+    @authorize(policy: "BANG_LUONG.XEM")
+    @cost(weight: "10")
+  bienDongLuong(
+    kyLuongId: Int!
+    boPhanId: Int
+    khoanLuongId: Int
+    nguon: NguonBienDong
+    timKiem: String
+    "Returns the first _n_ elements from the list."
+    first: Int
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+    "Returns the last _n_ elements from the list."
+    last: Int
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+  ): BienDongLuongConnection
+    @authorize(policy: "BANG_LUONG.XEM")
+    @listSize(
+      assumedSize: 200
+      slicingArguments: ["first", "last"]
+      slicingArgumentDefaultValue: 50
+      sizedFields: ["edges", "nodes"]
+      requireOneSlicingArgument: false
+    )
+    @cost(weight: "10")
+  tongBienDongTheoKhoan(kyLuongId: Int!): [TongBienDongTheoKhoan!]!
+    @authorize(policy: "BANG_LUONG.XEM")
+    @cost(weight: "10")
+  heSoHieuQuaThang(kyLuongId: Int!, boPhanId: Int): [HeSoHieuQuaNhanVien!]!
+    @authorize(policy: "BANG_LUONG.XEM")
+    @cost(weight: "10")
+  tepMauBienDongLuong: TepXuat!
+    @authorize(policy: "BANG_LUONG.TINH")
+    @cost(weight: "10")
   danhSachNhanVien(
     timKiem: String
     boPhanId: Int
@@ -714,6 +762,21 @@ type Mutation {
   moKhoaBangCong(input: MoKhoaBangCongInput!): MoKhoaBangCongPayload!
     @authorize(policy: "BANG_CONG.MO_KHOA")
     @cost(weight: "10")
+  nhapBienDongLuong(input: NhapBienDongLuongInput!): NhapBienDongLuongPayload!
+    @authorize(policy: "BANG_LUONG.TINH")
+    @cost(weight: "10")
+  xoaBienDongLuong(input: XoaBienDongLuongInput!): XoaBienDongLuongPayload!
+    @authorize(policy: "BANG_LUONG.TINH")
+    @cost(weight: "10")
+  importBienDongLuong(input: ImportBienDongLuongInput!): ImportBienDongLuongPayload!
+    @authorize(policy: "BANG_LUONG.TINH")
+    @cost(weight: "10")
+  capNhatQuyServiceCharge(input: CapNhatQuyServiceChargeInput!): CapNhatQuyServiceChargePayload!
+    @authorize(policy: "BANG_LUONG.TINH")
+    @cost(weight: "10")
+  capNhatHeSoHieuQua(input: CapNhatHeSoHieuQuaInput!): CapNhatHeSoHieuQuaPayload!
+    @authorize(policy: "BANG_LUONG.TINH")
+    @cost(weight: "10")
   taoCa(input: TaoCaInput!): TaoCaPayload!
     @authorize(policy: "CA.QUAN_LY")
     @cost(weight: "10")
@@ -769,6 +832,18 @@ type Mutation {
     @authorize(policy: "CAU_HINH.SUA_LUONG")
     @cost(weight: "10")
   capNhatLuongToiThieuVung(input: CapNhatLuongToiThieuVungInput!): CapNhatLuongToiThieuVungPayload!
+    @authorize(policy: "CAU_HINH.SUA_LUONG")
+    @cost(weight: "10")
+  taoKhoanLuong(input: TaoKhoanLuongInput!): TaoKhoanLuongPayload!
+    @authorize(policy: "CAU_HINH.SUA_LUONG")
+    @cost(weight: "10")
+  capNhatKhoanLuong(input: CapNhatKhoanLuongInput!): CapNhatKhoanLuongPayload!
+    @authorize(policy: "CAU_HINH.SUA_LUONG")
+    @cost(weight: "10")
+  capNhatBieuThue(input: CapNhatBieuThueInput!): CapNhatBieuThuePayload!
+    @authorize(policy: "CAU_HINH.SUA_LUONG")
+    @cost(weight: "10")
+  capNhatThamSoLuong(input: CapNhatThamSoLuongInput!): CapNhatThamSoLuongPayload!
     @authorize(policy: "CAU_HINH.SUA_LUONG")
     @cost(weight: "10")
   taoLoaiNghi(input: TaoLoaiNghiInput!): TaoLoaiNghiPayload!
@@ -1278,11 +1353,26 @@ type ApDungQuyetDinhPayload {
   loi: [ApDungQuyetDinhError!]
 }
 
+type BacThue {
+  bac: Int!
+  thuNhapTu: Decimal!
+  thuNhapDen: Decimal
+  thueSuat: Decimal!
+}
+
 type BangChamCongNgay {
   dong: [NgayCong!]!
   tongTheoTrangThai: [SoLuongTrangThai!]!
   coMatNgayNghi: [CoMatNgayNghi!]!
   soDangTrongCa: Int!
+}
+
+type BangLuongTomTat {
+  id: Int!
+  trangThai: TrangThaiBangLuong!
+  canTinhLai: Boolean!
+  tongThucLinh: Decimal!
+  soNhanVien: Int!
 }
 
 type BaoCaoHieuChinh {
@@ -1303,6 +1393,46 @@ type BaoCaoTuyenDung {
   pheu: PheuTuyenDung!
   thoiGianTuyenTrungBinhNgay: Float
   theoNguon: [NguonTuyenDungThongKe!]!
+}
+
+type BienDongLuong {
+  id: Int!
+  nhanVienId: Int!
+  maNhanVien: String!
+  hoTen: String!
+  tenBoPhan: String
+  khoanLuongId: Int!
+  maKhoan: String!
+  tenKhoan: String!
+  loaiKhoan: LoaiKhoanLuong!
+  soTien: Decimal!
+  kyGocId: Int
+  kyGoc: String
+  nguon: NguonBienDong!
+  ghiChu: String
+  nguoiTao: String
+  thoiDiemTao: DateTime!
+  rowVersion: String!
+}
+
+"A connection to a list of items."
+type BienDongLuongConnection {
+  "Information to aid in pagination."
+  pageInfo: PageInfo!
+  "A list of edges."
+  edges: [BienDongLuongEdge!]
+  "A flattened list of the nodes."
+  nodes: [BienDongLuong!]
+  "Identifies the total count of items in the connection."
+  totalCount: Int! @cost(weight: "10")
+}
+
+"An edge in a connection."
+type BienDongLuongEdge {
+  "A cursor for use in pagination."
+  cursor: String!
+  "The item at the end of the edge."
+  node: BienDongLuong!
 }
 
 type BoNhiemChucVu {
@@ -1430,6 +1560,11 @@ type CapBac {
   rowVersion: String!
 }
 
+type CapNhatBieuThuePayload {
+  ketQua: PhienBanBieuThue
+  loi: [CapNhatBieuThueError!]
+}
+
 type CapNhatBoPhanPayload {
   ketQua: BoPhan
   loi: [CapNhatBoPhanError!]
@@ -1485,6 +1620,11 @@ type CapNhatHanTonKyPhepPayload {
   loi: [CapNhatHanTonKyPhepError!]
 }
 
+type CapNhatHeSoHieuQuaPayload {
+  ketQua: Int
+  loi: [CapNhatHeSoHieuQuaError!]
+}
+
 type CapNhatHopDongPayload {
   ketQua: KetQuaLuuHopDong
   loi: [CapNhatHopDongError!]
@@ -1498,6 +1638,11 @@ type CapNhatHoSoCuaToiPayload {
 type CapNhatHoSoTuyenDungPayload {
   ketQua: HoSoTuyenDung
   loi: [CapNhatHoSoTuyenDungError!]
+}
+
+type CapNhatKhoanLuongPayload {
+  ketQua: KhoanLuong
+  loi: [CapNhatKhoanLuongError!]
 }
 
 type CapNhatKipPayload {
@@ -1575,9 +1720,19 @@ type CapNhatQuyetDinhPayload {
   loi: [CapNhatQuyetDinhError!]
 }
 
+type CapNhatQuyServiceChargePayload {
+  ketQua: KyLuongLuongTomTat
+  loi: [CapNhatQuyServiceChargeError!]
+}
+
 type CapNhatTaiKhoanPayload {
   ketQua: TaiKhoan
   loi: [CapNhatTaiKhoanError!]
+}
+
+type CapNhatThamSoLuongPayload {
+  ketQua: ThamSoLuong
+  loi: [CapNhatThamSoLuongError!]
 }
 
 type CapNhatThongTinDonViPayload {
@@ -2316,6 +2471,13 @@ type GiaTriCongTac {
   nhomLaoDong: NhomLaoDong
 }
 
+type GiaTriThamSo {
+  id: Int!
+  giaTri: String!
+  ngayHieuLuc: LocalDate!
+  daSuDung: Boolean!
+}
+
 type GioOTNgay {
   ngay: LocalDate!
   gio: Decimal!
@@ -2433,6 +2595,17 @@ type HangLichNghiEdge {
   cursor: String!
   "The item at the end of the edge."
   node: HangLichNghi!
+}
+
+type HeSoHieuQuaNhanVien {
+  nhanVienId: Int!
+  maNhanVien: String!
+  hoTen: String!
+  tenBoPhan: String
+  luongHieuQua: Decimal!
+  heSo: Decimal!
+  laMacDinh: Boolean!
+  ghiChu: String
 }
 
 type HopDong {
@@ -2675,6 +2848,11 @@ type HuyTiepNhanUngVienPayload {
   loi: [HuyTiepNhanUngVienError!]
 }
 
+type ImportBienDongLuongPayload {
+  ketQua: KetQuaImportBienDong
+  loi: [ImportBienDongLuongError!]
+}
+
 type ImportKeHoachCongSuatPayload {
   ketQua: KetQuaImportKeHoach
   loi: [ImportKeHoachCongSuatError!]
@@ -2782,6 +2960,14 @@ type KetQuaDuyetDon {
   loi: LoiNghiepVu
   id: Int!
   thanhCong: Boolean!
+}
+
+type KetQuaImportBienDong {
+  soDong: Int!
+  soDongHopLe: Int!
+  daGhi: Boolean!
+  loi: [LoiDongImport!]!
+  canhBao: [LoiDongImport!]!
 }
 
 type KetQuaImportKeHoach {
@@ -2927,6 +3113,21 @@ type KhaNangNhanSu {
   soNhanVien: Int!
 }
 
+type KhoanLuong {
+  id: Int!
+  ma: String!
+  ten: String!
+  loai: LoaiKhoanLuong!
+  chiuThue: Boolean!
+  tinhBaoHiem: Boolean!
+  thuTuHienThi: Int!
+  laHeThong: Boolean!
+  nhapTay: Boolean!
+  dangHoatDong: Boolean!
+  daSuDung: Boolean!
+  rowVersion: String!
+}
+
 type KhoaTaiKhoanPayload {
   ketQua: TaiKhoan
   loi: [KhoaTaiKhoanError!]
@@ -2966,6 +3167,20 @@ type KpiNhanSu {
   dangThuViec: Int!
   theoBoPhan: [SoLuongTheoNhom!]!
   theoNhomLaoDong: [SoLuongTheoNhom!]!
+}
+
+type KyLuongLuongTomTat {
+  id: Int!
+  nam: Int!
+  thang: Int!
+  tuNgay: LocalDate!
+  denNgay: LocalDate!
+  trangThai: TrangThaiKyLuong!
+  quyServiceCharge: Decimal!
+  hinhThucChiSVC: String!
+  choPhepNhapLieu: Boolean!
+  bangLuong: BangLuongTomTat
+  rowVersion: String!
 }
 
 type KyLuongTomTat {
@@ -3582,6 +3797,11 @@ type NhanVienTomTat {
   tenChucDanh: String!
 }
 
+type NhapBienDongLuongPayload {
+  ketQua: BienDongLuong
+  loi: [NhapBienDongLuongError!]
+}
+
 type NhapChamCongThuCongPayload {
   ketQua: NgayCong
   loi: [NhapChamCongThuCongError!]
@@ -3710,6 +3930,12 @@ type PheuTuyenDung {
   soDeNghi: Int!
   soNhanViec: Int!
   soKhongTuyen: Int!
+}
+
+type PhienBanBieuThue {
+  ngayHieuLuc: LocalDate!
+  bac: [BacThue!]!
+  daSuDung: Boolean!
 }
 
 type PhieuNhuCauTuyenDung {
@@ -4235,6 +4461,11 @@ type TaoHoSoTuyenDungPayload {
   loi: [TaoHoSoTuyenDungError!]
 }
 
+type TaoKhoanLuongPayload {
+  ketQua: KhoanLuong
+  loi: [TaoKhoanLuongError!]
+}
+
 type TaoKipPayload {
   ketQua: Kip
   loi: [TaoKipError!]
@@ -4314,6 +4545,18 @@ type TepXuat {
 type ThamDinhPhieuNhuCauTuyenDungPayload {
   ketQua: PhieuNhuCauTuyenDung
   loi: [ThamDinhPhieuNhuCauTuyenDungError!]
+}
+
+type ThamSoLuong {
+  ma: String!
+  ten: String!
+  kieu: String!
+  giaTriToiThieu: Decimal
+  giaTriToiDa: Decimal
+  luaChon: [String!]!
+  giaTriHienHanh: String
+  ngayHieuLuc: LocalDate
+  lichSu: [GiaTriThamSo!]!
 }
 
 type ThaoTacDon {
@@ -4493,6 +4736,15 @@ type TinhThanh {
   ngayHetHieuLuc: LocalDate
   thuTu: Int!
   rowVersion: String!
+}
+
+type TongBienDongTheoKhoan {
+  khoanLuongId: Int!
+  maKhoan: String!
+  tenKhoan: String!
+  loaiKhoan: LoaiKhoanLuong!
+  soDong: Int!
+  tongTien: Decimal!
 }
 
 type TongChotKyPhep {
@@ -4743,6 +4995,11 @@ type XemTruocPhieuOT {
   canhBao: [String!]!
 }
 
+type XoaBienDongLuongPayload {
+  ketQua: Int
+  loi: [XoaBienDongLuongError!]
+}
+
 type XoaChungChiPayload {
   ketQua: Int
   loi: [XoaChungChiError!]
@@ -4814,6 +5071,8 @@ union ApDungQuyetDinhError = LoiNghiepVu
 
 union BoSungGiayToDonError = LoiNghiepVu
 
+union CapNhatBieuThueError = LoiNghiepVu
+
 union CapNhatBoPhanError = LoiNghiepVu
 
 union CapNhatCaError = LoiNghiepVu
@@ -4836,11 +5095,15 @@ union CapNhatDinhMucPhepNhanVienError = LoiNghiepVu
 
 union CapNhatHanTonKyPhepError = LoiNghiepVu
 
+union CapNhatHeSoHieuQuaError = LoiNghiepVu
+
 union CapNhatHopDongError = LoiNghiepVu
 
 union CapNhatHoSoCuaToiError = LoiNghiepVu
 
 union CapNhatHoSoTuyenDungError = LoiNghiepVu
+
+union CapNhatKhoanLuongError = LoiNghiepVu
 
 union CapNhatKipError = LoiNghiepVu
 
@@ -4872,7 +5135,11 @@ union CapNhatQuyenVaiTroError = LoiNghiepVu
 
 union CapNhatQuyetDinhError = LoiNghiepVu
 
+union CapNhatQuyServiceChargeError = LoiNghiepVu
+
 union CapNhatTaiKhoanError = LoiNghiepVu
+
+union CapNhatThamSoLuongError = LoiNghiepVu
 
 union CapNhatThongTinDonViError = LoiNghiepVu
 
@@ -4986,6 +5253,8 @@ union HuyQuyetDinhError = LoiNghiepVu
 
 union HuyTiepNhanUngVienError = LoiNghiepVu
 
+union ImportBienDongLuongError = LoiNghiepVu
+
 union ImportKeHoachCongSuatError = LoiNghiepVu
 
 union ImportLogChamCongError = LoiNghiepVu
@@ -5038,6 +5307,8 @@ union NgungLoaiNghiError = LoiNghiepVu
 
 union NgungMuaKinhDoanhError = LoiNghiepVu
 
+union NhapBienDongLuongError = LoiNghiepVu
+
 union NhapChamCongThuCongError = LoiNghiepVu
 
 union NhapSoDuDauKyError = LoiNghiepVu
@@ -5087,6 +5358,8 @@ union TaoDeNghiTuyenDungError = LoiNghiepVu
 union TaoHopDongLaoDongError = LoiNghiepVu
 
 union TaoHoSoTuyenDungError = LoiNghiepVu
+
+union TaoKhoanLuongError = LoiNghiepVu
 
 union TaoKipError = LoiNghiepVu
 
@@ -5166,6 +5439,8 @@ union XacNhanDaKyPhuLucError = LoiNghiepVu
 
 union XacNhanGioOTError = LoiNghiepVu
 
+union XoaBienDongLuongError = LoiNghiepVu
+
 union XoaChungChiError = LoiNghiepVu
 
 union XoaHopDongError = LoiNghiepVu
@@ -5199,6 +5474,13 @@ input ApDungQuyetDinhInput {
   rowVersion: String!
 }
 
+input BacThueInput {
+  bac: Int!
+  thuNhapTu: Decimal!
+  thuNhapDen: Decimal
+  thueSuat: Decimal!
+}
+
 input BaoHiemThueNhanVienInput {
   maSoBHXH: String
   noiKCBMa: String
@@ -5216,6 +5498,11 @@ input BoSungGiayToDonInput {
   donTuId: Int!
   rowVersion: String!
   taiLieu: Upload!
+}
+
+input CapNhatBieuThueInput {
+  ngayHieuLuc: LocalDate!
+  bac: [BacThueInput!]!
 }
 
 input CapNhatBoPhanInput {
@@ -5327,6 +5614,11 @@ input CapNhatHanTonKyPhepInput {
   hanTon: LocalDate!
 }
 
+input CapNhatHeSoHieuQuaInput {
+  kyLuongId: Int!
+  dong: [HeSoHieuQuaInput!]!
+}
+
 input CapNhatHopDongInput {
   id: Int!
   rowVersion: String!
@@ -5386,6 +5678,16 @@ input CapNhatHoSoTuyenDungInput {
   ngoaiNgu: String
   soCCCD: String
   chungChi: [ChungChiUngVienInput!]
+}
+
+input CapNhatKhoanLuongInput {
+  id: Int!
+  rowVersion: String!
+  ten: String!
+  chiuThue: Boolean!
+  tinhBaoHiem: Boolean!
+  thuTuHienThi: Int!
+  dangHoatDong: Boolean!
 }
 
 input CapNhatKipInput {
@@ -5568,6 +5870,12 @@ input CapNhatQuyetDinhInput {
   phuCap: [PhuCapInput!]
 }
 
+input CapNhatQuyServiceChargeInput {
+  kyLuongId: Int!
+  soTien: Decimal!
+  rowVersion: String!
+}
+
 input CapNhatTaiKhoanInput {
   id: Int!
   hoTen: String!
@@ -5575,6 +5883,12 @@ input CapNhatTaiKhoanInput {
   nhanVienId: Int
   ghiChu: String
   rowVersion: String!
+}
+
+input CapNhatThamSoLuongInput {
+  ma: String!
+  giaTri: String!
+  ngayHieuLuc: LocalDate!
 }
 
 input CapNhatThongTinDonViInput {
@@ -5985,6 +6299,12 @@ input GuiPhieuNhuCauTuyenDungInput {
   rowVersion: String!
 }
 
+input HeSoHieuQuaInput {
+  nhanVienId: Int!
+  heSo: Decimal!
+  ghiChu: String
+}
+
 input HuyDeNghiTuyenDungInput {
   id: Int!
   yKien: String
@@ -6046,6 +6366,12 @@ input HuyTiepNhanUngVienInput {
   hoSoTuyenDungId: Int!
   lyDo: String!
   rowVersion: String!
+}
+
+input ImportBienDongLuongInput {
+  kyLuongId: Int!
+  tep: Upload!
+  kiemTraTruoc: Boolean!
 }
 
 input ImportKeHoachCongSuatInput {
@@ -6286,6 +6612,17 @@ input NhanVienSortInput {
   hoTen: SortEnumType @cost(weight: "10")
   ngayVaoLam: SortEnumType @cost(weight: "10")
   boPhan: BoPhanSortInput @cost(weight: "10")
+}
+
+input NhapBienDongLuongInput {
+  id: Int
+  kyLuongId: Int!
+  nhanVienId: Int!
+  khoanLuongId: Int!
+  soTien: Decimal!
+  kyGocId: Int
+  ghiChu: String
+  rowVersion: String
 }
 
 input NhapChamCongThuCongInput {
@@ -6541,6 +6878,15 @@ input TaoHoSoTuyenDungInput {
   ngoaiNgu: String
   soCCCD: String
   chungChi: [ChungChiUngVienInput!]
+}
+
+input TaoKhoanLuongInput {
+  ma: String!
+  loai: LoaiKhoanLuong!
+  ten: String!
+  chiuThue: Boolean!
+  tinhBaoHiem: Boolean!
+  thuTuHienThi: Int!
 }
 
 input TaoKipInput {
@@ -6905,6 +7251,11 @@ input XemTruocPhieuOTInput {
   laLamLeTrongCa: Boolean!
 }
 
+input XoaBienDongLuongInput {
+  id: Int!
+  rowVersion: String!
+}
+
 input XoaChungChiInput {
   id: Int!
 }
@@ -7166,6 +7517,11 @@ enum LoaiHopDong {
   THOI_VU
 }
 
+enum LoaiKhoanLuong {
+  THU_NHAP
+  KHAU_TRU
+}
+
 enum LoaiNgay {
   NGAY_THUONG
   CUOI_TUAN
@@ -7288,6 +7644,11 @@ enum MucRangBuoc {
   CANH_BAO
 }
 
+enum NguonBienDong {
+  NHAP_TAY
+  IMPORT_EXCEL
+}
+
 enum NguonChamCong {
   IMPORT_EXCEL
   NHAP_TAY
@@ -7360,6 +7721,13 @@ enum TrangThaiBangCong {
   NHAP
   DA_XAC_NHAN
   DA_CHOT
+}
+
+enum TrangThaiBangLuong {
+  NHAP
+  CHO_GM_DUYET
+  DA_DUYET
+  DA_KHOA
 }
 
 enum TrangThaiBaoHiem {

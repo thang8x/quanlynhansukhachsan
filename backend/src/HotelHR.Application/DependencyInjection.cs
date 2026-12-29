@@ -21,6 +21,7 @@ using HotelHR.Application.Services.NghiPhep.NghiViec;
 using HotelHR.Application.Services.NghiPhep.SoDu;
 using HotelHR.Application.Services.NghiPhep.TangCa;
 using HotelHR.Application.Services.HoSoNhanVien;
+using HotelHR.Application.Services.Luong;
 using HotelHR.Application.Services.PhanQuyen;
 using HotelHR.Application.Services.QuyetDinh;
 using HotelHR.Application.Services.ToChuc;
@@ -227,6 +228,14 @@ public static class DependencyInjection
         services.AddScoped<HotelHR.Application.Services.Dashboard.HangChoDonNghi>();
         services.AddScoped<HotelHR.Application.Services.Dashboard.HangChoBangCong>();
         services.AddScoped<INguonTep, NguonTepGiayToDon>();
+        // Module 6 – cấu hình lương & biến động (6A)
+        services.AddScoped<TrangThaiKyLuongLuong>();
+        services.AddScoped<IKhoanLuongService, KhoanLuongService>();
+        services.AddScoped<IBieuThueService, BieuThueService>();
+        services.AddScoped<IThamSoLuongService, ThamSoLuongService>();
+        services.AddScoped<IBienDongLuongService, BienDongLuongService>();
+        services.AddScoped<IKyLuongLuongService, KyLuongLuongService>();
+        services.AddScoped<IImportBienDongLuongService, ImportBienDongLuongService>();
         return services;
     }
 }

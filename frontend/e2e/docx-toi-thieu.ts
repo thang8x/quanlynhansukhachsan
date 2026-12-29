@@ -40,7 +40,7 @@ function crc32(du: Buffer): number {
 }
 
 /** Zip phương thức "stored" (0) – đủ cho OpenXML SDK đọc. */
-function nenZip(tep: ReadonlyArray<{ ten: string; noiDung: string }>): Buffer {
+export function nenZip(tep: ReadonlyArray<{ ten: string; noiDung: string }>): Buffer {
   const cucBo: Buffer[] = []
   const trungTam: Buffer[] = []
   let viTri = 0

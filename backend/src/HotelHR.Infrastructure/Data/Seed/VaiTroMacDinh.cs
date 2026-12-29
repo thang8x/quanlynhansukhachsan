@@ -86,6 +86,8 @@ internal static class VaiTroMacDinh
         // Nghỉ phép & OT (module-4/03 §6) – Id VaiTroQuyen 138–140. DON.TAO cho HR (đơn hộ) nối thêm, không sửa dòng cũ.
         (DanhSachQuyen.PhepQuanLy, "1T 2T"),
         (DanhSachQuyen.DonTao, "2T"),
+        // Tính lương (module-6/03 §7, Q-AN05-06) – TBP xem phiếu lương của chính mình. Chỉ nối cuối.
+        (DanhSachQuyen.PhieuLuongXem, "3C"),
     ];
 
     public static IEnumerable<Quyen> Quyen() => DanhSachQuyen.TatCa.Select(q => new Quyen

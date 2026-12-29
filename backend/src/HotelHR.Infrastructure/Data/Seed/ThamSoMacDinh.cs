@@ -69,11 +69,42 @@ internal static class ThamSoMacDinh
         (MaThamSo.DinhBienNguongThieuNs, "10", "Tỉ lệ thiếu khả năng nhân sự để cảnh báo (%)"),
         (MaThamSo.HieuChinhSoTuan, "8", "Số tuần gần nhất dùng hiệu chỉnh định mức năng suất"),
         (MaThamSo.PhanCaTuDongGioiHanGiay, "5", "Giới hạn thời gian chạy phân ca tự động (giây)"),
+        // Lương, BH, thuế (module-6/03 §4) – Id 56–75. Giá trị pháp lý ⚖️ Kế toán xác nhận khi UAT.
+        (MaThamSo.LuongCoSo, "2340000", "Mức lương cơ sở (trần BHXH, BHYT; trần đoàn phí)"),
+        (MaThamSo.BhTranHeSo, "20", "Trần lương đóng BH = hệ số × lương cơ sở / lương tối thiểu vùng"),
+        (MaThamSo.BhTyLeBhxhNld, "8", "Tỷ lệ BHXH người lao động (%)"),
+        (MaThamSo.BhTyLeBhytNld, "1.5", "Tỷ lệ BHYT người lao động (%)"),
+        (MaThamSo.BhTyLeBhtnNld, "1", "Tỷ lệ BHTN người lao động (%)"),
+        (MaThamSo.BhTyLeBhxhDn, "17.5", "Tỷ lệ BHXH doanh nghiệp (%)"),
+        (MaThamSo.BhTyLeBhytDn, "3", "Tỷ lệ BHYT doanh nghiệp (%)"),
+        (MaThamSo.BhTyLeBhtnDn, "1", "Tỷ lệ BHTN doanh nghiệp (%)"),
+        (MaThamSo.ThueGiamTruBanThan, "15500000", "Giảm trừ gia cảnh bản thân (đồng / tháng)"),
+        (MaThamSo.ThueGiamTruNpt, "6200000", "Giảm trừ mỗi người phụ thuộc (đồng / tháng)"),
+        (MaThamSo.ThueTyLeKhongCuTru, "20", "Thuế suất cá nhân không cư trú (%)"),
+        (MaThamSo.ThueTyLeKhauTru10, "10", "Tỷ lệ khấu trừ HĐ dưới 3 tháng / thời vụ (%)"),
+        (MaThamSo.ThueNguongKhauTru10, "2000000", "Ngưỡng thu nhập áp khấu trừ 10% (đồng / lần chi)"),
+        (MaThamSo.DoanPhiBat, "true", "Khấu trừ đoàn phí công đoàn (true/false)"),
+        (MaThamSo.DoanPhiTyLe, "1", "Tỷ lệ đoàn phí trên lương đóng BH (%)"),
+        (MaThamSo.DoanPhiTran, "234000", "Mức đoàn phí tối đa (đồng / tháng)"),
+        (MaThamSo.LuongTruDiMuon, "false", "Trừ lương theo phút đi muộn / về sớm (true/false)"),
+        (MaThamSo.LuongImportToiDaDong, "5000", "Số dòng tối đa một tệp import biến động lương"),
+        (MaThamSo.LuongBaoCaoToiDaKy, "12", "Số kỳ tối đa một báo cáo quỹ lương"),
+        (MaThamSo.SvcHinhThucChiTra, "GOP_KY_LUONG", "Hình thức chi service charge: GOP_KY_LUONG / CHI_RIENG"),
     ];
 
-    public static IEnumerable<ThamSoHeThong> TatCa() => DanhSach.Select((t, i) => new ThamSoHeThong
-    {
-        Id = i + 1, Ma = t.Ma, GiaTri = t.GiaTri, MoTa = t.MoTa, NgayHieuLuc = NgayHieuLuc,
-        NgayTao = VaiTroMacDinh.NgaySeed, NguoiTao = "seed",
-    });
+    /// <summary>Giá trị mới theo mốc hiệu lực khác 01/01/2026 – Id nối tiếp sau <see cref="DanhSach"/>.</summary>
+    private static readonly (string Ma, string GiaTri, string MoTa, DateOnly Ngay)[] MocSau =
+    [
+        // PRD §1.4: lương cơ sở 2.530.000 từ 01/07/2026 – Id 76–77.
+        (MaThamSo.LuongCoSo, "2530000", "Mức lương cơ sở (trần BHXH, BHYT; trần đoàn phí)", new(2026, 7, 1)),
+        (MaThamSo.DoanPhiTran, "253000", "Mức đoàn phí tối đa (đồng / tháng)", new(2026, 7, 1)),
+    ];
+
+    public static IEnumerable<ThamSoHeThong> TatCa() =>
+        DanhSach.Select(t => (t.Ma, t.GiaTri, t.MoTa, Ngay: NgayHieuLuc)).Concat(MocSau)
+            .Select((t, i) => new ThamSoHeThong
+            {
+                Id = i + 1, Ma = t.Ma, GiaTri = t.GiaTri, MoTa = t.MoTa, NgayHieuLuc = t.Ngay,
+                NgayTao = VaiTroMacDinh.NgaySeed, NguoiTao = "seed",
+            });
 }

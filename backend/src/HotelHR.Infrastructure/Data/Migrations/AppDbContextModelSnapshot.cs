@@ -391,6 +391,9 @@ namespace HotelHR.Infrastructure.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("CanTinhLai")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("DaXoa")
                         .HasColumnType("bit");
 
@@ -696,6 +699,9 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.Property<int>("KhoanLuongId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("KyGocId")
+                        .HasColumnType("int");
+
                     b.Property<int>("KyLuongId")
                         .HasColumnType("int");
 
@@ -733,11 +739,16 @@ namespace HotelHR.Infrastructure.Data.Migrations
 
                     b.HasIndex("KhoanLuongId");
 
+                    b.HasIndex("KyGocId");
+
                     b.HasIndex("NhanVienId");
 
                     b.HasIndex("KyLuongId", "NhanVienId");
 
-                    b.ToTable("BienDongLuong", (string)null);
+                    b.ToTable("BienDongLuong", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_BienDongLuong_SoTien", "[SoTien] > 0");
+                        });
                 });
 
             modelBuilder.Entity("HotelHR.Domain.Entities.BieuThueTNCN", b =>
@@ -802,6 +813,72 @@ namespace HotelHR.Infrastructure.Data.Migrations
                             t.HasCheckConstraint("CK_BieuThueTNCN_KhoangThuNhap", "[ThuNhapTu] >= 0 AND ([ThuNhapDen] IS NULL OR [ThuNhapDen] > [ThuNhapTu])");
 
                             t.HasCheckConstraint("CK_BieuThueTNCN_ThueSuat", "[ThueSuat] BETWEEN 0 AND 100");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Bac = 1,
+                            DaXoa = false,
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            ThuNhapDen = 10000000m,
+                            ThuNhapTu = 0m,
+                            ThueSuat = 5m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Bac = 2,
+                            DaXoa = false,
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            ThuNhapDen = 30000000m,
+                            ThuNhapTu = 10000000m,
+                            ThueSuat = 10m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Bac = 3,
+                            DaXoa = false,
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            ThuNhapDen = 60000000m,
+                            ThuNhapTu = 30000000m,
+                            ThueSuat = 20m
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Bac = 4,
+                            DaXoa = false,
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            ThuNhapDen = 100000000m,
+                            ThuNhapTu = 60000000m,
+                            ThueSuat = 30m
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Bac = 5,
+                            DaXoa = false,
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            ThuNhapTu = 100000000m,
+                            ThueSuat = 35m
                         });
                 });
 
@@ -5065,6 +5142,65 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.UseTphMappingStrategy();
                 });
 
+            modelBuilder.Entity("HotelHR.Domain.Entities.HeSoHieuQuaThang", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("DaXoa")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("GhiChu")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal>("HeSo")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("decimal(4,2)");
+
+                    b.Property<int>("KyLuongId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("NgayCapNhat")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("NgayTao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NguoiCapNhat")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NguoiTao")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("NhanVienId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NhanVienId");
+
+                    b.HasIndex("KyLuongId", "NhanVienId")
+                        .IsUnique()
+                        .HasFilter("[DaXoa] = 0");
+
+                    b.ToTable("HeSoHieuQuaThang", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_HeSoHieuQuaThang_HeSo", "[HeSo] BETWEEN 0 AND 2");
+                        });
+                });
+
             modelBuilder.Entity("HotelHR.Domain.Entities.HoSoHuongCheDo", b =>
                 {
                     b.Property<int>("Id")
@@ -6146,6 +6282,484 @@ namespace HotelHR.Infrastructure.Data.Migrations
                         .HasFilter("[DaXoa] = 0");
 
                     b.ToTable("KhoanLuong", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CachTinh = 2,
+                            ChiuThue = true,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 1,
+                            Ma = "LUONG_TG",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Lương thời gian",
+                            ThuTuHienThi = 10,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CachTinh = 2,
+                            ChiuThue = true,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 1,
+                            Ma = "LUONG_HQ",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Lương hiệu quả",
+                            ThuTuHienThi = 20,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CachTinh = 2,
+                            ChiuThue = true,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 1,
+                            Ma = "OT_150",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Làm thêm ngày thường",
+                            ThuTuHienThi = 30,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CachTinh = 2,
+                            ChiuThue = true,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 1,
+                            Ma = "OT_200",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Làm thêm ngày nghỉ tuần",
+                            ThuTuHienThi = 31,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CachTinh = 2,
+                            ChiuThue = true,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 1,
+                            Ma = "OT_300",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Làm thêm ngày lễ, Tết",
+                            ThuTuHienThi = 32,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CachTinh = 2,
+                            ChiuThue = true,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 1,
+                            Ma = "OT_DEM",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Làm thêm ban đêm",
+                            ThuTuHienThi = 33,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CachTinh = 2,
+                            ChiuThue = false,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 1,
+                            Ma = "OT_CHENH_NGHI_BU",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Chênh lệch làm thêm nghỉ bù",
+                            ThuTuHienThi = 34,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CachTinh = 2,
+                            ChiuThue = true,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 1,
+                            Ma = "PC_DEM",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Phụ cấp làm đêm",
+                            ThuTuHienThi = 40,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CachTinh = 2,
+                            ChiuThue = true,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 1,
+                            Ma = "PC_AN_CA",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Phụ cấp ăn ca",
+                            ThuTuHienThi = 50,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CachTinh = 2,
+                            ChiuThue = true,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 1,
+                            Ma = "PC_XANG_XE",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Phụ cấp xăng xe",
+                            ThuTuHienThi = 51,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CachTinh = 2,
+                            ChiuThue = true,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 1,
+                            Ma = "PC_DIEN_THOAI",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Phụ cấp điện thoại",
+                            ThuTuHienThi = 52,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 12,
+                            CachTinh = 2,
+                            ChiuThue = true,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 1,
+                            Ma = "PC_TRACH_NHIEM",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Phụ cấp trách nhiệm",
+                            ThuTuHienThi = 53,
+                            TinhBaoHiem = true
+                        },
+                        new
+                        {
+                            Id = 13,
+                            CachTinh = 2,
+                            ChiuThue = true,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 1,
+                            Ma = "PC_DOC_HAI",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Phụ cấp độc hại",
+                            ThuTuHienThi = 54,
+                            TinhBaoHiem = true
+                        },
+                        new
+                        {
+                            Id = 14,
+                            CachTinh = 2,
+                            ChiuThue = true,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 1,
+                            Ma = "PC_NGOAI_NGU",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Phụ cấp ngoại ngữ",
+                            ThuTuHienThi = 55,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 15,
+                            CachTinh = 2,
+                            ChiuThue = true,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 1,
+                            Ma = "SVC",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Service charge",
+                            ThuTuHienThi = 70,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 16,
+                            CachTinh = 2,
+                            ChiuThue = true,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 1,
+                            Ma = "THANH_TOAN_PHEP",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Thanh toán phép năm chưa nghỉ",
+                            ThuTuHienThi = 80,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 17,
+                            CachTinh = 2,
+                            ChiuThue = true,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 1,
+                            Ma = "THANH_TOAN_NGHI_BU",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Thanh toán giờ nghỉ bù",
+                            ThuTuHienThi = 81,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 18,
+                            CachTinh = 2,
+                            ChiuThue = true,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 1,
+                            Ma = "QUY_DOI_PHEP_TON",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Quy đổi tiền phép tồn",
+                            ThuTuHienThi = 82,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 19,
+                            CachTinh = 3,
+                            ChiuThue = true,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 1,
+                            Ma = "THUONG",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Thưởng",
+                            ThuTuHienThi = 90,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 20,
+                            CachTinh = 3,
+                            ChiuThue = true,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 1,
+                            Ma = "TRUY_LINH",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Truy lĩnh",
+                            ThuTuHienThi = 91,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 21,
+                            CachTinh = 1,
+                            ChiuThue = false,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 1,
+                            Ma = "HOAN_THUE",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Hoàn thuế TNCN",
+                            ThuTuHienThi = 92,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 22,
+                            CachTinh = 1,
+                            ChiuThue = false,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 2,
+                            Ma = "BH_NLD",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "BHXH, BHYT, BHTN người lao động",
+                            ThuTuHienThi = 100,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 23,
+                            CachTinh = 1,
+                            ChiuThue = false,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 2,
+                            Ma = "THUE_TNCN",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Thuế TNCN",
+                            ThuTuHienThi = 110,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 24,
+                            CachTinh = 1,
+                            ChiuThue = false,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 2,
+                            Ma = "DOAN_PHI",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Đoàn phí công đoàn",
+                            ThuTuHienThi = 120,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 25,
+                            CachTinh = 3,
+                            ChiuThue = false,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 2,
+                            Ma = "TAM_UNG",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Tạm ứng",
+                            ThuTuHienThi = 130,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 26,
+                            CachTinh = 3,
+                            ChiuThue = false,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 2,
+                            Ma = "TRUY_THU",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Truy thu",
+                            ThuTuHienThi = 131,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 27,
+                            CachTinh = 1,
+                            ChiuThue = false,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 2,
+                            Ma = "TRUY_THU_THUE",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Truy thu thuế TNCN",
+                            ThuTuHienThi = 132,
+                            TinhBaoHiem = false
+                        },
+                        new
+                        {
+                            Id = 28,
+                            CachTinh = 3,
+                            ChiuThue = false,
+                            DaXoa = false,
+                            DangHoatDong = true,
+                            LaHeThong = true,
+                            Loai = 2,
+                            Ma = "KHAU_TRU_KHAC",
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0],
+                            Ten = "Khấu trừ khác",
+                            ThuTuHienThi = 133,
+                            TinhBaoHiem = false
+                        });
                 });
 
             modelBuilder.Entity("HotelHR.Domain.Entities.KhoanLuongDong", b =>
@@ -11302,6 +11916,270 @@ namespace HotelHR.Infrastructure.Data.Migrations
                             NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
                             NguoiTao = "seed",
                             RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 56,
+                            DaXoa = false,
+                            GiaTri = "2340000",
+                            Ma = "LUONG_CO_SO",
+                            MoTa = "Mức lương cơ sở (trần BHXH, BHYT; trần đoàn phí)",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 57,
+                            DaXoa = false,
+                            GiaTri = "20",
+                            Ma = "BH_TRAN_HE_SO",
+                            MoTa = "Trần lương đóng BH = hệ số × lương cơ sở / lương tối thiểu vùng",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 58,
+                            DaXoa = false,
+                            GiaTri = "8",
+                            Ma = "BH_TY_LE_BHXH_NLD",
+                            MoTa = "Tỷ lệ BHXH người lao động (%)",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 59,
+                            DaXoa = false,
+                            GiaTri = "1.5",
+                            Ma = "BH_TY_LE_BHYT_NLD",
+                            MoTa = "Tỷ lệ BHYT người lao động (%)",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 60,
+                            DaXoa = false,
+                            GiaTri = "1",
+                            Ma = "BH_TY_LE_BHTN_NLD",
+                            MoTa = "Tỷ lệ BHTN người lao động (%)",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 61,
+                            DaXoa = false,
+                            GiaTri = "17.5",
+                            Ma = "BH_TY_LE_BHXH_DN",
+                            MoTa = "Tỷ lệ BHXH doanh nghiệp (%)",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 62,
+                            DaXoa = false,
+                            GiaTri = "3",
+                            Ma = "BH_TY_LE_BHYT_DN",
+                            MoTa = "Tỷ lệ BHYT doanh nghiệp (%)",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 63,
+                            DaXoa = false,
+                            GiaTri = "1",
+                            Ma = "BH_TY_LE_BHTN_DN",
+                            MoTa = "Tỷ lệ BHTN doanh nghiệp (%)",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 64,
+                            DaXoa = false,
+                            GiaTri = "15500000",
+                            Ma = "THUE_GIAM_TRU_BAN_THAN",
+                            MoTa = "Giảm trừ gia cảnh bản thân (đồng / tháng)",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 65,
+                            DaXoa = false,
+                            GiaTri = "6200000",
+                            Ma = "THUE_GIAM_TRU_NPT",
+                            MoTa = "Giảm trừ mỗi người phụ thuộc (đồng / tháng)",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 66,
+                            DaXoa = false,
+                            GiaTri = "20",
+                            Ma = "THUE_TY_LE_KHONG_CU_TRU",
+                            MoTa = "Thuế suất cá nhân không cư trú (%)",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 67,
+                            DaXoa = false,
+                            GiaTri = "10",
+                            Ma = "THUE_TY_LE_KHAU_TRU_10",
+                            MoTa = "Tỷ lệ khấu trừ HĐ dưới 3 tháng / thời vụ (%)",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 68,
+                            DaXoa = false,
+                            GiaTri = "2000000",
+                            Ma = "THUE_NGUONG_KHAU_TRU_10",
+                            MoTa = "Ngưỡng thu nhập áp khấu trừ 10% (đồng / lần chi)",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 69,
+                            DaXoa = false,
+                            GiaTri = "true",
+                            Ma = "DOAN_PHI_BAT",
+                            MoTa = "Khấu trừ đoàn phí công đoàn (true/false)",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 70,
+                            DaXoa = false,
+                            GiaTri = "1",
+                            Ma = "DOAN_PHI_TY_LE",
+                            MoTa = "Tỷ lệ đoàn phí trên lương đóng BH (%)",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 71,
+                            DaXoa = false,
+                            GiaTri = "234000",
+                            Ma = "DOAN_PHI_TRAN",
+                            MoTa = "Mức đoàn phí tối đa (đồng / tháng)",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 72,
+                            DaXoa = false,
+                            GiaTri = "false",
+                            Ma = "LUONG_TRU_DI_MUON",
+                            MoTa = "Trừ lương theo phút đi muộn / về sớm (true/false)",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 73,
+                            DaXoa = false,
+                            GiaTri = "5000",
+                            Ma = "LUONG_IMPORT_TOI_DA_DONG",
+                            MoTa = "Số dòng tối đa một tệp import biến động lương",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 74,
+                            DaXoa = false,
+                            GiaTri = "12",
+                            Ma = "LUONG_BAO_CAO_TOI_DA_KY",
+                            MoTa = "Số kỳ tối đa một báo cáo quỹ lương",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 75,
+                            DaXoa = false,
+                            GiaTri = "GOP_KY_LUONG",
+                            Ma = "SVC_HINH_THUC_CHI_TRA",
+                            MoTa = "Hình thức chi service charge: GOP_KY_LUONG / CHI_RIENG",
+                            NgayHieuLuc = new DateOnly(2026, 1, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 76,
+                            DaXoa = false,
+                            GiaTri = "2530000",
+                            Ma = "LUONG_CO_SO",
+                            MoTa = "Mức lương cơ sở (trần BHXH, BHYT; trần đoàn phí)",
+                            NgayHieuLuc = new DateOnly(2026, 7, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
+                        },
+                        new
+                        {
+                            Id = 77,
+                            DaXoa = false,
+                            GiaTri = "253000",
+                            Ma = "DOAN_PHI_TRAN",
+                            MoTa = "Mức đoàn phí tối đa (đồng / tháng)",
+                            NgayHieuLuc = new DateOnly(2026, 7, 1),
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            RowVersion = new byte[0]
                         });
                 });
 
@@ -14012,6 +14890,17 @@ namespace HotelHR.Infrastructure.Data.Migrations
                             QuyenId = 18,
                             RowVersion = new byte[0],
                             VaiTroId = 2
+                        },
+                        new
+                        {
+                            Id = 141,
+                            DaXoa = false,
+                            NgayTao = new DateTime(2026, 12, 17, 0, 0, 0, 0, DateTimeKind.Utc),
+                            NguoiTao = "seed",
+                            PhamVi = 1,
+                            QuyenId = 29,
+                            RowVersion = new byte[0],
+                            VaiTroId = 3
                         });
                 });
 
@@ -14792,6 +15681,11 @@ namespace HotelHR.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("HotelHR.Domain.Entities.KyLuong", "KyGoc")
+                        .WithMany()
+                        .HasForeignKey("KyGocId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("HotelHR.Domain.Entities.KyLuong", "KyLuong")
                         .WithMany()
                         .HasForeignKey("KyLuongId")
@@ -14805,6 +15699,8 @@ namespace HotelHR.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("KhoanLuong");
+
+                    b.Navigation("KyGoc");
 
                     b.Navigation("KyLuong");
 
@@ -15079,6 +15975,25 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.Navigation("NhanVien");
 
                     b.Navigation("TaiLieu");
+                });
+
+            modelBuilder.Entity("HotelHR.Domain.Entities.HeSoHieuQuaThang", b =>
+                {
+                    b.HasOne("HotelHR.Domain.Entities.KyLuong", "KyLuong")
+                        .WithMany()
+                        .HasForeignKey("KyLuongId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HotelHR.Domain.Entities.NhanVien", "NhanVien")
+                        .WithMany()
+                        .HasForeignKey("NhanVienId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("KyLuong");
+
+                    b.Navigation("NhanVien");
                 });
 
             modelBuilder.Entity("HotelHR.Domain.Entities.HoSoHuongCheDo", b =>
