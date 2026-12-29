@@ -17,7 +17,8 @@ import tangCa from './tangCa'
 import kyDonTu from './kyDonTu'
 import lich from './lich'
 import luong from './luong'
+import bangLuong from './bangLuong'
 import vanBan from './vanBan'
 
-const en: MessageSchema = { bangCong, caLich, chamCong, chung, dashboard, dinhBienMua, donTu, hopDong, kyDonTu, lich, luong, nghiPhep, phuLuc, quyetDinh, soDu, tangCa, thongBao, tuyenDung, vanBan }
+const en: MessageSchema = { bangCong, bangLuong, caLich, chamCong, chung, dashboard, dinhBienMua, donTu, hopDong, kyDonTu, lich, luong, nghiPhep, phuLuc, quyetDinh, soDu, tangCa, thongBao, tuyenDung, vanBan }
 export default en

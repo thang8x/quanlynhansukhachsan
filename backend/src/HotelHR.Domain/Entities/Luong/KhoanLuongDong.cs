@@ -3,7 +3,7 @@ using HotelHR.Domain.Common;
 namespace HotelHR.Domain.Entities;
 
 /// <summary>Từng khoản trong dòng lương (vd. OT 150%: SoLuong = giờ, DonGia = đơn giá giờ, HeSo = 150.00).</summary>
-public class KhoanLuongDong : BaseEntity
+public class KhoanLuongDong : BaseEntity, IKhongGhiAuditDong
 {
     public int BangLuongChiTietId { get; set; }
     public BangLuongChiTiet BangLuongChiTiet { get; set; } = null!;

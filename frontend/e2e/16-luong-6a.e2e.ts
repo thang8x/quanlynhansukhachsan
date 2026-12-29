@@ -19,6 +19,8 @@ async function moKyNay(page: Page): Promise<void> {
   await page.goto('/luong/bang-luong')
   await page.getByRole('row').filter({ hasText: kyNay() }).first().click()
   await expect(page.getByRole('heading', { level: 1, name: `Kỳ ${kyNay()}` })).toBeVisible()
+  // Từ 6B tab mặc định là "Bảng lương" – biến động nằm ở tab riêng.
+  await page.getByRole('tab', { name: 'Biến động' }).click()
 }
 
 test('E2E-M6-01: thêm, sửa khoản lương và dùng khi nhập biến động', async ({ page }) => {

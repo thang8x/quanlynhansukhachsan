@@ -24,5 +24,20 @@ public class BangLuong : BaseEntity
     /// </summary>
     public bool CanTinhLai { get; set; }
 
+    // module-6/03 §3.1 (đợt 6B)
+    public int? NguoiTrinhId { get; set; }
+    public DateTime? ThoiDiemTrinh { get; set; }
+    public int? NguoiKhoaId { get; set; }
+    public string? LyDoTraLai { get; set; }
+    /// <summary>JSON tham số + biểu thuế dùng chung kỳ (KT-03).</summary>
+    public string? ThamSoSnapshot { get; set; }
+    public int SoNhanVien { get; set; }
+    public decimal TongThuNhap { get; set; }
+    public decimal TongBaoHiemNLD { get; set; }
+    public decimal TongThueTNCN { get; set; }
+    public decimal TongSVCChiRieng { get; set; }
+    /// <summary>Snapshot tham số <c>SVC_HINH_THUC_CHI_TRA</c> tại lần tính (CR-M6-01).</summary>
+    public HinhThucChiSVC HinhThucChiSVC { get; set; } = HinhThucChiSVC.GopKyLuong;
+
     public ICollection<BangLuongChiTiet> ChiTiet { get; set; } = [];
 }

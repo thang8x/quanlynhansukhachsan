@@ -85,6 +85,24 @@ internal sealed class BangLuongConfiguration : IEntityTypeConfiguration<BangLuon
         b.HasIndex(x => x.KyLuongId).IsUnique().HasFilter(ChuaXoa);
         b.HasOne(x => x.KyLuong).WithMany().HasForeignKey(x => x.KyLuongId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne<NguoiDung>().WithMany().HasForeignKey(x => x.NguoiDuyetId).OnDelete(DeleteBehavior.Restrict);
+        // module-6/03 §3.1
+        b.Property(x => x.LyDoTraLai).HasMaxLength(500);
+        b.Property(x => x.HinhThucChiSVC).HasDefaultValue(Domain.Enums.HinhThucChiSVC.GopKyLuong)
+            .HasSentinel((Domain.Enums.HinhThucChiSVC)0);
+        b.HasOne<NguoiDung>().WithMany().HasForeignKey(x => x.NguoiTrinhId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<NguoiDung>().WithMany().HasForeignKey(x => x.NguoiKhoaId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+/// <summary>Nhật ký bảng lương – không kế thừa BaseEntity (module-6/03 §3.5).</summary>
+internal sealed class LichSuBangLuongConfiguration : IEntityTypeConfiguration<LichSuBangLuong>
+{
+    public void Configure(EntityTypeBuilder<LichSuBangLuong> b)
+    {
+        b.ToTable("LichSuBangLuong");
+        b.Property(x => x.GhiChu).HasMaxLength(500);
+        b.HasIndex(x => new { x.BangLuongId, x.ThoiDiem });
+        b.HasOne<BangLuong>().WithMany().HasForeignKey(x => x.BangLuongId).OnDelete(DeleteBehavior.Cascade);
     }
 }
 
@@ -97,6 +115,14 @@ internal sealed class BangLuongChiTietConfiguration : IEntityTypeConfiguration<B
         b.Property(x => x.NganHang).HasMaxLength(100);
         b.Property(x => x.SoTaiKhoan).HasMaxLength(30);
         b.HasIndex(x => new { x.BangLuongId, x.NhanVienId }).IsUnique().HasFilter(ChuaXoa);
+        // module-6/03 §3.2
+        b.Property(x => x.CongChuan).HasPrecision(6, 2);
+        b.Property(x => x.CongHuongLuong).HasPrecision(6, 2);
+        b.Property(x => x.CongThucTe).HasPrecision(6, 2);
+        b.Property(x => x.HeSoHieuQua).HasPrecision(4, 2);
+        b.HasIndex(x => new { x.BangLuongId, x.BoPhanId })
+            .HasDatabaseName("IX_BangLuongChiTiet_BangLuongId_BoPhanId")
+            .IncludeProperties(x => new { x.ThucLinh, x.TongThuNhap }); // KT-07
 
         b.HasOne(x => x.BangLuong).WithMany(x => x.ChiTiet).HasForeignKey(x => x.BangLuongId).OnDelete(DeleteBehavior.Cascade);
         b.HasOne(x => x.NhanVien).WithMany().HasForeignKey(x => x.NhanVienId).OnDelete(DeleteBehavior.Restrict);

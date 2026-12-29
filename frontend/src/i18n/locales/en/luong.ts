@@ -20,7 +20,7 @@ export default {
     tab: { bienDong: 'Adjustments', svcHeSo: 'SVC pool & coefficients', bangLuong: 'Payroll' },
     khoaNhap: 'The period is locked or its payroll was submitted – view only, inputs cannot change.',
     canTinhLai: 'Inputs changed after the last calculation – the payroll needs recalculating.',
-    chuaCoBang: 'Payroll calculation arrives in the next batch (6B). You can prepare the inputs now.',
+    chuaCoBang: 'No payroll for this period yet. Prepare adjustments, the SVC pool and factors before running it.',
   },
   bienDong: {
     them: 'Add adjustment', sua: 'Edit adjustment', import: 'Import Excel', taiMau: 'Download template',

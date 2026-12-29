@@ -5,6 +5,9 @@ using System.Text;
 
 namespace HotelHR.Application.Common.Xuat;
 
+/// <summary>Một sheet: tên (≤ 31 ký tự, không chứa <c>[]:*?/\</c>), tiêu đề cột, các dòng.</summary>
+public sealed record SheetXlsx(string Ten, IReadOnlyList<string> TieuDe, IEnumerable<IReadOnlyList<string?>> Dong);
+
 /// <summary>
 /// Ghi tệp .xlsx một sheet (Office Open XML tối giản) bằng thư viện chuẩn – không thêm phụ thuộc NuGet.
 /// Mọi ô là chuỗi (inline string) để giữ nguyên số 0 đầu của mã/CCCD/SĐT; dòng tiêu đề in đậm, cố định khi cuộn.
@@ -14,31 +17,43 @@ public static class XlsxDonGian
     public const string KieuNoiDung = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
     public static byte[] Tao(string tenSheet, IReadOnlyList<string> tieuDe, IEnumerable<IReadOnlyList<string?>> dong)
+        => TaoNhieuSheet([new SheetXlsx(tenSheet, tieuDe, dong)]);
+
+    /// <summary>Nhiều sheet trong một tệp (VD bảng lương + tổng bộ phận – module-6/04 TL-04).</summary>
+    public static byte[] TaoNhieuSheet(IReadOnlyList<SheetXlsx> dsSheet)
     {
+        var dsSo = Enumerable.Range(1, dsSheet.Count).ToList();
         using var ms = new MemoryStream();
         using (var zip = new ZipArchive(ms, ZipArchiveMode.Create, leaveOpen: true))
         {
-            Ghi(zip, "[Content_Types].xml", """
+            var overrides = string.Concat(dsSo.Select(i =>
+                $"""<Override PartName="/xl/worksheets/sheet{i}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>"""));
+            Ghi(zip, "[Content_Types].xml", $"""
                 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-                <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>
+                <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>{overrides}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>
                 """);
             Ghi(zip, "_rels/.rels", """
                 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
                 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>
                 """);
+            var sheets = string.Concat(dsSo.Select(i =>
+                $"""<sheet name="{Xml(dsSheet[i - 1].Ten)}" sheetId="{i}" r:id="rId{i}"/>"""));
             Ghi(zip, "xl/workbook.xml", $"""
                 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-                <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="{Xml(tenSheet)}" sheetId="1" r:id="rId1"/></sheets></workbook>
+                <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>{sheets}</sheets></workbook>
                 """);
-            Ghi(zip, "xl/_rels/workbook.xml.rels", """
+            var rels = string.Concat(dsSo.Select(i =>
+                $"""<Relationship Id="rId{i}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet{i}.xml"/>"""));
+            Ghi(zip, "xl/_rels/workbook.xml.rels", $"""
                 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-                <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>
+                <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{rels}<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>
                 """);
             Ghi(zip, "xl/styles.xml", """
                 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
                 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>
                 """);
-            Ghi(zip, "xl/worksheets/sheet1.xml", Sheet(tieuDe, dong));
+            foreach (var i in dsSo)
+                Ghi(zip, $"xl/worksheets/sheet{i}.xml", Sheet(dsSheet[i - 1].TieuDe, dsSheet[i - 1].Dong));
         }
         return ms.ToArray();
     }

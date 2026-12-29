@@ -37,6 +37,14 @@ public static class MaLoiLuong
     /// <summary>E9028 – quỹ service charge âm, &gt; 100 tỷ hoặc có phần lẻ (review 6A L-02; khác E9014 vì quỹ được phép = 0).</summary>
     public const string QuySvcKhongHopLe = "QUY_SVC_KHONG_HOP_LE";
 
+    // 6B – tính lương (module-6/04 §6).
+    /// <summary>E9010 – tính khi kỳ chưa chốt công.</summary>
+    public const string KyLuongChuaChotCong = "KY_LUONG_CHUA_CHOT_CONG";
+    /// <summary>E9020 – thiếu khoản hệ thống / biểu thuế / tham số (<c>chiTiet</c> = mã thiếu).</summary>
+    public const string CauHinhLuongThieu = "CAU_HINH_LUONG_THIEU";
+    /// <summary>W9001 – khóa <c>BangLuong:{id}</c> đang bị giữ (thử lại).</summary>
+    public const string DangTinhLuong = "DANG_TINH_LUONG";
+
     // Import – dùng lại mã M5 (E8017 / E8018 / E8020).
     public const string TepSaiMau = "TEP_SAI_MAU";
     public const string TepQuaNhieuDong = "TEP_QUA_NHIEU_DONG";

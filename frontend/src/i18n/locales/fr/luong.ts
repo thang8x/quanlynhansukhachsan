@@ -20,7 +20,7 @@ export default {
     tab: { bienDong: 'Variables', svcHeSo: 'Cagnotte SVC & coefficients', bangLuong: 'Paie' },
     khoaNhap: 'La période est verrouillée ou sa paie a été soumise – consultation seule.',
     canTinhLai: 'Les saisies ont changé depuis le dernier calcul – la paie doit être recalculée.',
-    chuaCoBang: 'Le calcul de la paie arrive au lot suivant (6B). Vous pouvez déjà préparer les saisies.',
+    chuaCoBang: 'Pas encore de paie pour cette période. Préparez les variations, la cagnotte SVC et les coefficients avant le calcul.',
   },
   bienDong: {
     them: 'Ajouter une variable', sua: 'Modifier la variable', import: 'Importer Excel', taiMau: 'Télécharger le modèle',

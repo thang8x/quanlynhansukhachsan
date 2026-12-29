@@ -397,8 +397,17 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.Property<bool>("DaXoa")
                         .HasColumnType("bit");
 
+                    b.Property<int>("HinhThucChiSVC")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
                     b.Property<int>("KyLuongId")
                         .HasColumnType("int");
+
+                    b.Property<string>("LyDoTraLai")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<DateTime?>("NgayCapNhat")
                         .HasColumnType("datetime2");
@@ -413,15 +422,27 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.Property<int?>("NguoiDuyetId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("NguoiKhoaId")
+                        .HasColumnType("int");
+
                     b.Property<string>("NguoiTao")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
+
+                    b.Property<int?>("NguoiTrinhId")
+                        .HasColumnType("int");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
+
+                    b.Property<int>("SoNhanVien")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ThamSoSnapshot")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("ThoiDiemDuyet")
                         .HasColumnType("datetime2");
@@ -432,7 +453,26 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.Property<DateTime?>("ThoiDiemTinh")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("ThoiDiemTrinh")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("TongBaoHiemNLD")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TongSVCChiRieng")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TongThuNhap")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal>("TongThucLinh")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TongThueTNCN")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
@@ -446,6 +486,10 @@ namespace HotelHR.Infrastructure.Data.Migrations
                         .HasFilter("[DaXoa] = 0");
 
                     b.HasIndex("NguoiDuyetId");
+
+                    b.HasIndex("NguoiKhoaId");
+
+                    b.HasIndex("NguoiTrinhId");
 
                     b.ToTable("BangLuong", (string)null);
                 });
@@ -464,11 +508,33 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.Property<int>("BoPhanId")
                         .HasColumnType("int");
 
+                    b.Property<string>("CanhBao")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("ChucDanhId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("CoCanhBaoChan")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("CongChuan")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<decimal>("CongHuongLuong")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<decimal>("CongThucTe")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
                     b.Property<bool>("DaXoa")
                         .HasColumnType("bit");
+
+                    b.Property<decimal>("DoanPhi")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("DonGiaGio")
                         .HasPrecision(18, 2)
@@ -477,6 +543,10 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.Property<decimal>("DonGiaNgay")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("HeSoHieuQua")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("decimal(4,2)");
 
                     b.Property<int>("HinhThucTraLuong")
                         .HasColumnType("int");
@@ -493,6 +563,10 @@ namespace HotelHR.Infrastructure.Data.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("LuongDongBaoHiem")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("LuongHieuQua")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
@@ -544,6 +618,10 @@ namespace HotelHR.Infrastructure.Data.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal>("ThuNhapMienThue")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal>("ThuNhapTinhThue")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -552,11 +630,43 @@ namespace HotelHR.Infrastructure.Data.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal>("ThucLinhLuong")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal>("ThueTNCN")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal>("TienSVCChiRieng")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TongKhauTruKhac")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TongLuongThoiGian")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TongOT")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TongPhuCap")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TongSVC")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal>("TongThuNhap")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TongThuongKhac")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
@@ -569,6 +679,11 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.HasIndex("HopDongId");
 
                     b.HasIndex("NhanVienId");
+
+                    b.HasIndex("BangLuongId", "BoPhanId")
+                        .HasDatabaseName("IX_BangLuongChiTiet_BangLuongId_BoPhanId");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("BangLuongId", "BoPhanId"), new[] { "ThucLinh", "TongThuNhap" });
 
                     b.HasIndex("BangLuongId", "NhanVienId")
                         .IsUnique()
@@ -7287,6 +7402,46 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.HasIndex("BoPhanId", "ThoiDiem");
 
                     b.ToTable("LichSuApDungDinhBien", (string)null);
+                });
+
+            modelBuilder.Entity("HotelHR.Domain.Entities.LichSuBangLuong", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BangLuongId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DenTrangThai")
+                        .HasColumnType("int");
+
+                    b.Property<string>("GhiChu")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("HanhDong")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NguoiThucHienId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ThoiDiem")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ThongTinThem")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TuTrangThai")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BangLuongId", "ThoiDiem");
+
+                    b.ToTable("LichSuBangLuong", (string)null);
                 });
 
             modelBuilder.Entity("HotelHR.Domain.Entities.LichSuCongTac", b =>
@@ -15581,6 +15736,16 @@ namespace HotelHR.Infrastructure.Data.Migrations
                         .HasForeignKey("NguoiDuyetId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("HotelHR.Infrastructure.Identity.NguoiDung", null)
+                        .WithMany()
+                        .HasForeignKey("NguoiKhoaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("HotelHR.Infrastructure.Identity.NguoiDung", null)
+                        .WithMany()
+                        .HasForeignKey("NguoiTrinhId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("KyLuong");
                 });
 
@@ -16373,6 +16538,15 @@ namespace HotelHR.Infrastructure.Data.Migrations
                     b.Navigation("BoPhan");
 
                     b.Navigation("MuaKinhDoanh");
+                });
+
+            modelBuilder.Entity("HotelHR.Domain.Entities.LichSuBangLuong", b =>
+                {
+                    b.HasOne("HotelHR.Domain.Entities.BangLuong", null)
+                        .WithMany()
+                        .HasForeignKey("BangLuongId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("HotelHR.Domain.Entities.LichSuCongTac", b =>

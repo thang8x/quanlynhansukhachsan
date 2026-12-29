@@ -236,6 +236,12 @@ public static class DependencyInjection
         services.AddScoped<IBienDongLuongService, BienDongLuongService>();
         services.AddScoped<IKyLuongLuongService, KyLuongLuongService>();
         services.AddScoped<IImportBienDongLuongService, ImportBienDongLuongService>();
+        // Module 6 – engine tính lương + bảng lương (6B)
+        services.AddScoped<Services.Luong.TinhLuong.INapDuLieuLuong, Services.Luong.TinhLuong.NapDuLieuLuong>();
+        services.AddScoped<Services.Luong.TinhLuong.IGhiBangLuong, Services.Luong.TinhLuong.GhiBangLuong>();
+        services.AddScoped<Services.Luong.TinhLuong.ITinhLuongService, Services.Luong.TinhLuong.TinhLuongService>();
+        services.AddScoped<Services.Luong.TinhLuong.IBangLuongTruyVanService, Services.Luong.TinhLuong.BangLuongTruyVanService>();
+        services.AddScoped<Services.Luong.TinhLuong.IXuatBangLuongService, Services.Luong.TinhLuong.XuatBangLuongService>();
         return services;
     }
 }

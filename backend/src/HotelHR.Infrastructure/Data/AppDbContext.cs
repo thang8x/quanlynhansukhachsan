@@ -82,6 +82,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<BangLuong> BangLuong => Set<BangLuong>();
     public DbSet<BangLuongChiTiet> BangLuongChiTiet => Set<BangLuongChiTiet>();
     public DbSet<KhoanLuongDong> KhoanLuongDong => Set<KhoanLuongDong>();
+    public DbSet<LichSuBangLuong> LichSuBangLuong => Set<LichSuBangLuong>();
     public DbSet<BieuThueTNCN> BieuThueTNCN => Set<BieuThueTNCN>();
     public DbSet<HeSoHieuQuaThang> HeSoHieuQuaThang => Set<HeSoHieuQuaThang>();
 
@@ -144,6 +145,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             throw new InvalidOperationException("KhoaUngDungAsync phải chạy trong transaction (TrongTransactionAsync).");
         await Database.ExecuteSqlInterpolatedAsync(
             $"EXEC sp_getapplock @Resource = {taiNguyen}, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 15000", ct);
+    }
+
+    public async Task<bool> ThuKhoaUngDungAsync(string taiNguyen, int choToiDaMs, CancellationToken ct = default)
+    {
+        if (!Database.IsSqlServer()) return true;
+        if (Database.CurrentTransaction is null)
+            throw new InvalidOperationException("ThuKhoaUngDungAsync phải chạy trong transaction (TrongTransactionAsync).");
+        var ketQua = await Database.SqlQuery<int>($"""
+            DECLARE @r int;
+            EXEC @r = sp_getapplock @Resource = {taiNguyen}, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = {choToiDaMs};
+            SELECT @r AS [Value]
+            """).ToListAsync(ct);
+        return ketQua.Count > 0 && ketQua[0] >= 0;
     }
 
     public bool LaLoiTrungKhoa(DbUpdateException ex) => ex.InnerException switch

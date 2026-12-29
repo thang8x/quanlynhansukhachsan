@@ -14,7 +14,8 @@ import { moPayload } from '@/utils/loi'
 /** Kỳ lương, biến động, quỹ SVC, hệ số hiệu quả – đợt 6A (module-6/04 §2.2, §3.2). */
 
 export const KICH_THUOC_TRANG_BIEN_DONG = 50
-const NAP_LAI = ['DanhSachKyLuong', 'ChiTietKyLuong', 'BienDongLuong', 'TongBienDongTheoKhoan', 'HeSoHieuQuaThang']
+// BangLuong: ghi đầu vào bật cờ "cần tính lại" trên bảng (6B).
+const NAP_LAI = ['DanhSachKyLuong', 'ChiTietKyLuong', 'BienDongLuong', 'TongBienDongTheoKhoan', 'HeSoHieuQuaThang', 'BangLuong']
 
 /** Danh sách kỳ theo năm và / hoặc trạng thái (VD `DA_KHOA` cho ô kỳ gốc). */
 export function useDanhSachKyLuong(nam: MaybeRefOrGetter<number | null>, trangThai: TrangThaiKyLuong | null = null) {

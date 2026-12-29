@@ -123,3 +123,29 @@
 Kết quả kiểm thử: [docs/tests/module-6/luong-6a/02-bao-cao-kiem-thu.md](../tests/module-6/luong-6a/02-bao-cao-kiem-thu.md).
 Ca chưa chạy / chưa đạt: [03-ke-hoach-kiem-thu-lai.md](../tests/module-6/luong-6a/03-ke-hoach-kiem-thu-lai.md).
 Code review 2026-12-28: 0 Critical / 0 High / 3 Medium / 3 Low – đã sửa M-01, M-02, M-03, L-02 (dòng 15–18); còn L-01 (tìm / phân trang biến động trong bộ nhớ) và L-03 (`WinDialog` thiếu tên truy cập – component dùng chung).
+
+## 8. Ghi nhận triển khai đợt 6B (2026-12-29 – chờ duyệt G5/G6/G7)
+> Mục nối thêm sau khi triển khai; không thay đổi nội dung đã duyệt ở trên. Các điểm dưới đây cần người dùng xác nhận.
+
+| # | Thiết kế | Thực tế | Lý do / ảnh hưởng |
+|---|---|---|---|
+| 1 | D6B-1 mở rộng `BangLuong` / `BangLuongChiTiet` + `LichSuBangLuong` | 1 migration `20261229031014_MoRongBangLuong` (chỉ thêm); đã áp Dev + E2E; script `database/migrations/MoRongBangLuong.sql`, `schema.sql` cập nhật | Tiền giữ `decimal(18,2)` theo quy ước dự án |
+| 2 | `NapDuLieuLuong` / `GhiBangLuong` đặt ở Infrastructure | Đặt ở Application (`Services/Luong/TinhLuong/`), chỉ dùng `IAppDbContext` | Test được trên SQLite, không cần interface trung gian |
+| 3 | `LichSuBangLuong` có navigation tới `BangLuong` | Chỉ có khóa `BangLuongId`, không navigation; không ghi `AuditLog` động (`IKhongGhiAuditDong`) | Tránh audit trùng với lịch sử thao tác bảng lương |
+| 4 | Nạp dữ liệu ≤ 12 truy vấn (P3) | Khoảng 18 truy vấn cố định (không tăng theo số NV) | Tách nhỏ để SQLite dịch được; đo lại khi chạy P1–P4 |
+| 5 | Phụ cấp HĐ chia đoạn theo hiệu lực | Dùng phiên bản phụ cấp mới nhất trong kỳ, không prorate theo đoạn | **Cần xác nhận**; ảnh hưởng NV đổi phụ cấp giữa tháng |
+| 6 | HĐ < 3 tháng khấu trừ 10 % | Áp dụng khi tổng thời hạn HĐ < 3 tháng và không có cam kết 08 | Cách hiểu "HĐ < 3 tháng" theo tổng thời hạn HĐ – **cần xác nhận** |
+| 7 | NV lương giờ | Lương thời gian = giờ làm thực tế × đơn giá giờ (`LuongCoBan` hiểu là đơn giá giờ) | **Cần xác nhận** cách hiểu `LuongCoBan` với HĐ lương giờ |
+| 8 | Miễn thuế phần chênh OT | `OT_CHENH_NGHI_BU` không tính miễn thuế lần hai | Tránh miễn trùng |
+| 9 | Cảnh báo `THIEU_BANG_CONG` / BH | Chỉ sinh khi NV có HĐ hiệu lực trong kỳ | Tránh cảnh báo giả cho NV đã nghỉ |
+| 10 | Vùng lương | Lấy từ `ThongTinDonVi.Vung` (như 6A #3) | — |
+| 11 | Khoản `LUONG_TRU_DI_MUON` | Chưa dùng (Đ.127 – không phạt tiền; muộn/sớm đã trừ qua công) | Giữ mã khoản, engine không sinh dòng |
+| 12 | Khóa tránh tính đồng thời | `ThuKhoaUngDungAsync` (sp_getapplock, timeout 0) → `DANG_TINH_LUONG` (W9001) | Đã chạy thật trên SQL Server qua E2E-M6-05/07 |
+| 13 | DTO lồng `NhanVienTomTat` / `BoPhanTomTat` | DTO phẳng (mã, họ tên, bộ phận snapshot); thêm field `nhanVien` qua type extension + DataLoader | Nhất quán 6A #5 |
+| 14 | Xuất Excel 1 sheet | `XlsxDonGian` thêm `TaoNhieuSheet` (bổ sung, không đổi `Tao`): sheet bảng lương + sheet tổng bộ phận | Helper dùng chung – chỉ thêm |
+| 15 | Dữ liệu mẫu | `LuongMauSeeder`: tạo kỳ **2 tháng trước** ở trạng thái Đã chốt công + bảng công 26/26 cho NV DEMO có HĐ | **Dev DB sẽ có thêm kỳ này ở lần khởi động API tiếp theo** (nếu bật seed demo) |
+| 16 | Nút Trình duyệt ở thanh hành động | Để lại 6C; `hanhDongDuocPhep` đã trả `TRINH` | Đúng phạm vi đợt |
+| 17 | Màn kỳ lương | Tab mặc định "Bảng lương"; Biến động / SVC & hệ số chuyển thành tab; E2E 16 cập nhật bước mở tab | — |
+| 18 | Mã thông báo | Thêm E9010, E9020, W9001, E9030–E9032, W9030–W9036, N9001, Q9001 | Theo 04 §6 |
+
+Kết quả kiểm thử: [docs/tests/module-6/luong-6b/02-bao-cao-kiem-thu.md](../tests/module-6/luong-6b/02-bao-cao-kiem-thu.md).

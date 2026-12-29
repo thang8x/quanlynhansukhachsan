@@ -81,6 +81,41 @@ public class AuditableEntityInterceptorTests
     }
 
     [Fact]
+    // module-6/03 KT-09: dòng bảng lương / khoản lương không ghi AuditLog từng dòng nhưng vẫn điền NgayTao/NguoiTao.
+    public async Task Dong_bang_luong_khong_ghi_audit_tung_dong_nhung_van_dien_thong_tin_tao()
+    {
+        await using var host = await SqliteTestHost.CreateAsync();
+        var nv = await LuongMau.NhanVienCoHopDongAsync(host);
+        var ky = await LuongMau.KyAsync(host, 2026, 3, TrangThaiKyLuong.DaChotCong);
+        var bangId = await LuongMau.BangLuongAsync(host, ky);
+        var khoanId = await LuongMau.KhoanIdAsync(host, "LUONG_TG");
+        host.CurrentUser.TenDangNhap = "ketoan01";
+
+        await using (var scope = host.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var hd = await db.HopDong.AsNoTracking().FirstAsync(h => h.NhanVienId == nv.Id);
+            db.BangLuongChiTiet.Add(new BangLuongChiTiet
+            {
+                BangLuongId = bangId, NhanVienId = nv.Id, HopDongId = hd.Id, BoPhanId = hd.BoPhanId, ChucDanhId = hd.ChucDanhId,
+                ThucLinh = 1_000_000m,
+                KhoanLuongDong = [new KhoanLuongDong { KhoanLuongId = khoanId, SoTien = 1_000_000m }],
+            });
+            await db.SaveChangesAsync();
+        }
+
+        await using (var scope = host.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var ct = await db.BangLuongChiTiet.Include(x => x.KhoanLuongDong).SingleAsync(x => x.BangLuongId == bangId);
+            Assert.Equal("ketoan01", ct.NguoiTao);
+            Assert.Equal("ketoan01", ct.KhoanLuongDong.Single().NguoiTao);
+            Assert.False(await db.AuditLog.AnyAsync(x => x.TenBang == "BangLuongChiTiet" || x.TenBang == "KhoanLuongDong"));
+            Assert.True(await db.AuditLog.AnyAsync(x => x.TenBang == "BangLuong"));
+        }
+    }
+
+    [Fact]
     public async Task Xoa_la_soft_delete_va_bi_an_khoi_truy_van()
     {
         await using var host = await SqliteTestHost.CreateAsync(seed: false);

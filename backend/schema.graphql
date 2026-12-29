@@ -40,6 +40,15 @@ type Query {
   xuatDoiSoatBangCong(nam: Int!, thang: Int!, boPhanId: Int): TepXuat!
     @authorize(policy: "BANG_CONG.XEM")
     @cost(weight: "10")
+  bangLuong(kyLuongId: Int!): BangLuong
+    @authorize(policy: "BANG_LUONG.XEM")
+    @cost(weight: "10")
+  chiTietBangLuong(id: Int!): ChiTietBangLuong
+    @authorize(policy: "BANG_LUONG.XEM")
+    @cost(weight: "10")
+  xuatBangLuong(kyLuongId: Int!): TepXuat!
+    @authorize(policy: "BANG_LUONG.XEM")
+    @cost(weight: "10")
   baoCaoTuyenDung(tuNgay: LocalDate!, denNgay: LocalDate!): BaoCaoTuyenDung!
     @authorize(policy: "TUYEN_DUNG.XEM")
     @cost(weight: "10")
@@ -1297,6 +1306,9 @@ type Mutation {
   huyTiepNhanUngVien(input: HuyTiepNhanUngVienInput!): HuyTiepNhanUngVienPayload!
     @authorize(policy: "TUYEN_DUNG.QUAN_LY")
     @cost(weight: "10")
+  tinhLuongThang(input: TinhLuongThangInput!): TinhLuongThangPayload!
+    @authorize(policy: "BANG_LUONG.TINH")
+    @cost(weight: "10")
   taoBoPhan(input: TaoBoPhanInput!): TaoBoPhanPayload!
     @authorize(policy: "TO_CHUC.QUAN_LY")
     @cost(weight: "10")
@@ -1365,6 +1377,54 @@ type BangChamCongNgay {
   tongTheoTrangThai: [SoLuongTrangThai!]!
   coMatNgayNghi: [CoMatNgayNghi!]!
   soDangTrongCa: Int!
+}
+
+type BangLuong {
+  id: Int!
+  kyLuongId: Int!
+  trangThai: TrangThaiBangLuong!
+  canTinhLai: Boolean!
+  lyDoTraLai: String
+  thoiDiemTinh: DateTime
+  nguoiTrinh: String
+  thoiDiemTrinh: DateTime
+  nguoiDuyet: String
+  thoiDiemDuyet: DateTime
+  nguoiKhoa: String
+  thoiDiemKhoa: DateTime
+  soNhanVien: Int!
+  tongThuNhap: Decimal!
+  tongBaoHiemNLD: Decimal!
+  tongThueTNCN: Decimal!
+  tongThucLinh: Decimal!
+  hinhThucChiSVC: HinhThucChiSVC!
+  tongSVCChiRieng: Decimal!
+  tongTheoBoPhan: [TongBoPhan!]!
+  canhBaoCapBang: [CanhBaoLuong!]!
+  hanhDongDuocPhep: [HanhDongBangLuong!]!
+  rowVersion: String!
+  kyLuong: KyLuongLuongTomTat! @cost(weight: "2")
+  dong(
+    boPhanId: Int
+    timKiem: String
+    chiCoCanhBao: Boolean
+    "Returns the first _n_ elements from the list."
+    first: Int
+    "Returns the elements in the list that come after the specified cursor."
+    after: String
+    "Returns the last _n_ elements from the list."
+    last: Int
+    "Returns the elements in the list that come before the specified cursor."
+    before: String
+  ): DongBangLuongConnection
+    @listSize(
+      assumedSize: 200
+      slicingArguments: ["first", "last"]
+      slicingArgumentDefaultValue: 50
+      sizedFields: ["edges", "nodes"]
+      requireOneSlicingArgument: false
+    )
+    @cost(weight: "10")
 }
 
 type BangLuongTomTat {
@@ -1548,6 +1608,14 @@ type CanhBaoKyPhep {
   ma: String!
 }
 
+type CanhBaoLuong {
+  ma: String!
+  muc: MucRangBuoc!
+  maThongBao: String!
+  nhanVienId: Int
+  chiTiet: [String!]!
+}
+
 type CapBac {
   id: Int!
   ma: String!
@@ -1558,6 +1626,11 @@ type CapBac {
   heSoDiemSVC: Decimal!
   daCauHinhKhung: Boolean!
   rowVersion: String!
+}
+
+type CapGiaTri {
+  ma: String!
+  giaTri: String!
 }
 
 type CapNhatBieuThuePayload {
@@ -1781,6 +1854,28 @@ type ChiSoCongBangNV {
   tongGio: Decimal!
 }
 
+type ChiTietBangLuong {
+  id: Int!
+  dong: DongBangLuong!
+  hopDongSo: String!
+  hinhThucTraLuong: HinhThucTraLuong!
+  luongCoBan: Decimal!
+  luongHieuQua: Decimal!
+  heSoHieuQua: Decimal!
+  luongDongBaoHiem: Decimal!
+  donGiaNgay: Decimal!
+  donGiaGio: Decimal!
+  soNguoiPhuThuoc: Int!
+  thuNhapChiuThue: Decimal!
+  thuNhapMienThue: Decimal!
+  thuNhapTinhThue: Decimal!
+  khoan: [DongKhoanLuong!]!
+  doanLuong: [DoanLuong!]!
+  cong: CongTomTat!
+  canhBao: [CanhBaoLuong!]!
+  thamSoApDung: [CapGiaTri!]!
+}
+
 type ChiTietMauVanBan {
   mauVanBan: MauVanBan!
   phienBan: [MauVanBanPhienBan!]!
@@ -1876,6 +1971,21 @@ type CongThangCuaToi {
   thang: Int!
   ngay: [NgayCong!]!
   tong: TongCongThang!
+}
+
+type CongTomTat {
+  congThucTe: Decimal!
+  phep: Decimal!
+  nghiBu: Decimal!
+  le: Decimal!
+  viecRieng: Decimal!
+  khongLuong: Decimal!
+  omThaiSan: Decimal!
+  gioDem: Decimal!
+  gioOT150: Decimal!
+  gioOT200: Decimal!
+  gioOT300: Decimal!
+  gioOTDem: Decimal!
 }
 
 type DangNhapPayload {
@@ -2049,6 +2159,14 @@ type DoanGio {
   quaNuaDem: Boolean!
 }
 
+type DoanLuong {
+  tuNgay: LocalDate!
+  denNgay: LocalDate!
+  luongCoBan: Decimal!
+  luongHieuQua: Decimal!
+  congHuongLuong: Decimal!
+}
+
 type DoanLuongApDung {
   tuNgay: LocalDate!
   denNgay: LocalDate!
@@ -2171,6 +2289,54 @@ type DongBangCongEdge {
   node: DongBangCong!
 }
 
+type DongBangLuong {
+  id: Int!
+  nhanVienId: Int!
+  maNhanVien: String!
+  hoTen: String!
+  boPhanId: Int!
+  tenBoPhan: String!
+  nhomLaoDong: NhomLaoDong!
+  congChuan: Decimal!
+  congHuongLuong: Decimal!
+  tongLuongThoiGian: Decimal!
+  tongOT: Decimal!
+  tongPhuCap: Decimal!
+  tongSVC: Decimal!
+  tongThuongKhac: Decimal!
+  tongThuNhap: Decimal!
+  khauTruBaoHiem: Decimal!
+  thueTNCN: Decimal!
+  doanPhi: Decimal!
+  tongKhauTruKhac: Decimal!
+  thucLinh: Decimal!
+  tienSVCChiRieng: Decimal!
+  thucLinhLuong: Decimal!
+  coCanhBaoChan: Boolean!
+  soCanhBao: Int!
+  nhanVien: NhanVienTomTat!
+}
+
+"A connection to a list of items."
+type DongBangLuongConnection {
+  "Information to aid in pagination."
+  pageInfo: PageInfo!
+  "A list of edges."
+  edges: [DongBangLuongEdge!]
+  "A flattened list of the nodes."
+  nodes: [DongBangLuong!]
+  "Identifies the total count of items in the connection."
+  totalCount: Int! @cost(weight: "10")
+}
+
+"An edge in a connection."
+type DongBangLuongEdge {
+  "A cursor for use in pagination."
+  cursor: String!
+  "The item at the end of the edge."
+  node: DongBangLuong!
+}
+
 type DongChotKyPhep {
   nhanVien: NhanVienTomTat! @cost(weight: "10")
   dinhMuc: Decimal!
@@ -2255,6 +2421,17 @@ type DonGiaiTrinhChamCong implements DonTuChung {
   gioVaoDeNghi: DateTime
   gioRaDeNghi: DateTime
   loaiDon: LoaiDon!
+}
+
+type DongKhoanLuong {
+  ma: String!
+  ten: String!
+  loai: LoaiKhoanLuong!
+  soLuong: Decimal
+  donGia: Decimal
+  heSo: Decimal
+  soTien: Decimal!
+  ghiChu: String
 }
 
 type DongPhieuNhuCauTuyenDungPayload {
@@ -4726,6 +4903,11 @@ type TinhLaiNgayCongPayload {
   loi: [TinhLaiNgayCongError!]
 }
 
+type TinhLuongThangPayload {
+  ketQua: TomTatTinhLuong
+  loi: [TinhLuongThangError!]
+}
+
 type TinhThanh {
   sapNhapVao: TinhThanh @cost(weight: "10")
   id: Int!
@@ -4738,6 +4920,17 @@ type TinhThanh {
   rowVersion: String!
 }
 
+type TomTatTinhLuong {
+  bangLuongId: Int!
+  soNhanVien: Int!
+  tongThucLinh: Decimal!
+  soCanhBaoChan: Int!
+  soCanhBao: Int!
+  canhBaoCapBang: [CanhBaoLuong!]!
+  thoiGianMs: Int!
+  rowVersion: String!
+}
+
 type TongBienDongTheoKhoan {
   khoanLuongId: Int!
   maKhoan: String!
@@ -4745,6 +4938,14 @@ type TongBienDongTheoKhoan {
   loaiKhoan: LoaiKhoanLuong!
   soDong: Int!
   tongTien: Decimal!
+}
+
+type TongBoPhan {
+  boPhanId: Int!
+  tenBoPhan: String!
+  soNhanVien: Int!
+  tongThuNhap: Decimal!
+  tongThucLinh: Decimal!
 }
 
 type TongChotKyPhep {
@@ -5404,6 +5605,8 @@ union ThuHoiPhuLucError = LoiNghiepVu
 union TiepNhanUngVienError = LoiNghiepVu
 
 union TinhLaiNgayCongError = LoiNghiepVu
+
+union TinhLuongThangError = LoiNghiepVu
 
 union TongHopBangCongError = LoiNghiepVu
 
@@ -7117,6 +7320,11 @@ input TinhLaiNgayCongInput {
   denNgay: LocalDate!
 }
 
+input TinhLuongThangInput {
+  kyLuongId: Int!
+  rowVersion: String
+}
+
 input TinhSoNgayNghiInput {
   donTuId: Int
   nhanVienId: Int
@@ -7369,6 +7577,15 @@ enum GioiTinh {
   KHAC
 }
 
+enum HanhDongBangLuong {
+  TINH
+  TRINH
+  DUYET
+  TRA_LAI
+  KHOA
+  DANH_DAU_TINH_LAI
+}
+
 enum HanhDongDuyet {
   GUI
   DUYET
@@ -7430,6 +7647,11 @@ enum HanhDongTuyenDung {
 enum HinhThucBuOT {
   TRA_TIEN
   NGHI_BU
+}
+
+enum HinhThucChiSVC {
+  GOP_KY_LUONG
+  CHI_RIENG
 }
 
 enum HinhThucPhongVan {

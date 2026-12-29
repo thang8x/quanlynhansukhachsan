@@ -93,7 +93,8 @@ public sealed class AuditableEntityInterceptor(ICurrentUser currentUser, TimePro
                 }
             }
 
-            if (entry.Entity is BaseEntity)
+            // Dòng sinh hàng loạt (bảng lương) – service ghi audit tổng hợp thay thế (module-6/03 KT-09).
+            if (entry.Entity is BaseEntity and not IKhongGhiAuditDong)
                 cho.Add(ChupThayDoi(entry, laXoa));
         }
 

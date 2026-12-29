@@ -233,7 +233,8 @@ Seed Lễ tân 3 ca 4 kíp + Bếp ca gãy (chỉ Dev / E2E), E2E-51..60 trên `
 
 **Trạng thái**: 🟡 Đang triển khai – G0–G4 đã duyệt (2026-12-28, kèm CR-M6-01 hình thức chi SVC). Tài liệu: [module-6/](module-6/README.md).
 - **Đợt 6A (cấu hình lương + biến động + quỹ SVC + hệ số HQ)**: đã code xong DB → BE → FE → E2E, **G5/G6/G7 đã duyệt** (2026-12-28), code review xong và đã sửa M-01, M-02, M-03, L-02 (2026-12-29). Migration `ThemCauHinhVaBienDongLuong` (chỉ thêm); BE test 924/925 (trượt `TC_TD_08` của M5 – test đo thời gian chập chờn, chạy riêng đạt); FE unit 272/272, build đạt; E2E-M6-01..04 đạt 4/4 – [báo cáo](tests/module-6/luong-6a/02-bao-cao-kiem-thu.md), [ca cần kiểm lại](tests/module-6/luong-6a/03-ke-hoach-kiem-thu-lai.md). Lưu ý cho 6C: thao tác khóa kỳ phải lấy khóa `CauHinhLuong`. Sai lệch so với thiết kế: [module-6/06 §7 – ghi nhận triển khai 6A](module-6/06-ke-hoach-trien-khai.md).
-- Kế tiếp: đợt 6B (engine tính lương + bảng nháp).
+- **Đợt 6B (engine tính lương + bảng nháp + xuất Excel)**: đã code xong DB → BE → FE → E2E (2026-12-29), **chờ duyệt G5/G6/G7**. Migration `MoRongBangLuong` (chỉ thêm); `tinhLuongThang`, `bangLuong` (+ `dong` phân trang), `chiTietBangLuong`, `xuatBangLuong`; E2E-M6-05..07 đạt, hồi quy E2E 6A đạt – [báo cáo](tests/module-6/luong-6b/02-bao-cao-kiem-thu.md). Sai lệch so với thiết kế: [06 §8](module-6/06-ke-hoach-trien-khai.md). Chưa đo hiệu năng P1–P4 (500 NV).
+- Kế tiếp: đợt 6C (trình / duyệt / khóa – khóa kỳ lấy khóa `CauHinhLuong`).
 
 | Lát cắt dọc | DB | GraphQL | UI |
 |---|---|---|---|

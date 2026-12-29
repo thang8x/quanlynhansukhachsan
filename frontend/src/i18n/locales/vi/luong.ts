@@ -20,7 +20,7 @@ export default {
     tab: { bienDong: 'Biến động', svcHeSo: 'Quỹ SVC & hệ số HQ', bangLuong: 'Bảng lương' },
     khoaNhap: 'Kỳ đã khóa hoặc bảng lương đã trình duyệt – chỉ xem, không sửa đầu vào.',
     canTinhLai: 'Đầu vào đã đổi sau lần tính gần nhất – cần tính lại bảng lương.',
-    chuaCoBang: 'Bảng lương được tính ở đợt triển khai kế tiếp (6B). Bạn có thể chuẩn bị đầu vào ngay bây giờ.',
+    chuaCoBang: 'Kỳ này chưa có bảng lương. Chuẩn bị biến động, quỹ SVC và hệ số trước khi tính.',
   },
   bienDong: {
     them: 'Thêm biến động', sua: 'Sửa biến động', import: 'Import Excel', taiMau: 'Tải mẫu',

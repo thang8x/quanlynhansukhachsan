@@ -18,6 +18,7 @@ public interface IAppDbContext
     DbSet<NhanVien> NhanVien { get; }
     DbSet<TaiLieu> TaiLieu { get; }
     DbSet<NguoiPhuThuoc> NguoiPhuThuoc { get; }
+    DbSet<HoSoThueNam> HoSoThueNam { get; }
     DbSet<ChungChi> ChungChi { get; }
     DbSet<LichSuCongTac> LichSuCongTac { get; }
     DbSet<QuyetDinhNhanSu> QuyetDinhNhanSu { get; }
@@ -53,6 +54,9 @@ public interface IAppDbContext
     DbSet<KhoanLuong> KhoanLuong { get; }
     DbSet<BienDongLuong> BienDongLuong { get; }
     DbSet<BangLuong> BangLuong { get; }
+    DbSet<BangLuongChiTiet> BangLuongChiTiet { get; }
+    DbSet<KhoanLuongDong> KhoanLuongDong { get; }
+    DbSet<LichSuBangLuong> LichSuBangLuong { get; }
     DbSet<BieuThueTNCN> BieuThueTNCN { get; }
     DbSet<HeSoHieuQuaThang> HeSoHieuQuaThang { get; }
 
@@ -114,6 +118,12 @@ public interface IAppDbContext
     /// tuần tự hóa ghi sổ số dư theo NV (module-4/02 §3.2). Provider khác (SQLite test) ⇒ không làm gì.
     /// </summary>
     Task KhoaUngDungAsync(string taiNguyen, CancellationToken ct = default);
+
+    /// <summary>
+    /// Như <see cref="KhoaUngDungAsync"/> nhưng chờ tối đa <paramref name="choToiDaMs"/> và trả <c>false</c> khi không lấy được
+    /// (mã trả về &lt; 0 của <c>sp_getapplock</c>) – dùng cho W9001 <c>DANG_TINH_LUONG</c>. SQLite ⇒ luôn <c>true</c>.
+    /// </summary>
+    Task<bool> ThuKhoaUngDungAsync(string taiNguyen, int choToiDaMs, CancellationToken ct = default);
 
     /// <summary>Lỗi lưu do vi phạm unique index / khóa chính (SQL Server 2601/2627, SQLite UNIQUE).</summary>
     bool LaLoiTrungKhoa(DbUpdateException ex);

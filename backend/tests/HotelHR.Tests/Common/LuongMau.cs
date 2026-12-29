@@ -42,6 +42,20 @@ public static class LuongMau
         return nv;
     }
 
+    /// <summary>Bảng công đã chốt của NV trong kỳ (6B – đầu vào engine).</summary>
+    public static Task<int> BangCongAsync(SqliteTestHost host, int kyLuongId, NhanVien nv, decimal congChuan = 26m, decimal congThucTe = 26m) =>
+        DbAsync(host, async db =>
+        {
+            var bc = new BangCong
+            {
+                KyLuongId = kyLuongId, NhanVienId = nv.Id, NhomLaoDong = nv.NhomLaoDong, TrangThai = TrangThaiBangCong.DaChot,
+                CongChuan = congChuan, CongThucTe = congThucTe, GioLamThucTe = congThucTe * 8, BoPhanId = nv.BoPhanId,
+            };
+            db.BangCong.Add(bc);
+            await db.SaveChangesAsync();
+            return bc.Id;
+        });
+
     /// <summary>Kế toán: toàn quyền bảng lương + sửa cấu hình lương.</summary>
     public static void DangNhapKeToan(this FakeCurrentUser user) =>
         user.DangNhap(null, (DanhSachQuyen.BangLuongXem, PhamViDuLieu.ToanKhachSan), (DanhSachQuyen.BangLuongTinh, PhamViDuLieu.ToanKhachSan),
